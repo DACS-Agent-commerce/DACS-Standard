@@ -73,7 +73,11 @@ Use Python 3.12 or newer and an isolated environment with the same cryptographic
 dependency pins as [the validation workflow](./.github/workflows/validate.yml).
 CI runs 3.12, 3.13 and 3.14. CF-1 (CORE §B.2) requires Unicode 15.0.0 or newer
 normalization data, and Python 3.11 ships Unicode 14.0.0, so its reference
-canonicalizer refuses every string value:
+canonicalizer refuses every string value. Malformed Unicode and values outside
+the pinned repertoire are rejected first; otherwise the host-version guard
+refuses the value before NFC. Inputs without string values need no NFC, but this
+does not make an older normalizer CF-1-conformant. The digest-pinned
+`conformance/data/unicode-15.0.0-DerivedAge.txt` is required at runtime:
 
 ```sh
 python3 -m venv .venv

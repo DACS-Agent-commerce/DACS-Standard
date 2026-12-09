@@ -13,7 +13,7 @@ The format used per release:
 
 ## [Unreleased]
 
-### Fixed — pinned Unicode repertoire for canonicalization (CORE §B.2; CF-1; DACS-4 §9.5.7 X402-2)
+### Changed — pinned Unicode repertoire and compatibility (CORE §B.2; CF-1; DACS-4 §9.5.7 X402-2)
 
 - Pin values-only NFC to Unicode 15.0.0 and reject string values without a
   numeric Age in that version before NFC with `UNASSIGNED-CODE-POINT`
@@ -24,7 +24,11 @@ The format used per release:
   lone surrogates, while noncharacters and private-use scalars remain admitted
   by their numeric Age. Commit the exact DerivedAge data and its digest and
   license, extend the generated canonical-JSON candidate vectors, and cover
-  the cross-runtime composition and admission order in §14.6 tests (#442).
+  the cross-runtime composition and admission order in
+  `tests/test_cf1_unicode_version.py` under [§14.6](spec/CONFORMANCE-PLAN.md)
+  (#442). CF-1's structural error classifies the refused document's
+  canonicalisation; enclosing SR-2 resolution and snapshot validation retain
+  their §5.1 result contracts, covered by `tests/test_cf1_consumer_boundaries.py`.
 - **x402 receipts (DACS-4 §9.5.7).** X402-2 already applies CF-1 to the
   complete settlement response, including `extensions` and unrecognised
   members. It now states the consequence: a receipt whose string value CF-1

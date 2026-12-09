@@ -1,4 +1,8 @@
-"""Pin existing CF-1 consumer outcomes without changing their result contracts."""
+"""Pin CORE §B.2 artifact refusal separately from §5.1 consumer results.
+
+SR2-10..SR2-12 and the declared absence policy govern resolution; bootstrap
+requires its embedded receipt to validate. No consumer result contract changes.
+"""
 
 import copy
 import json
@@ -120,6 +124,8 @@ class CF1ConsumerBoundaryTests(unittest.TestCase):
                 self.assertEqual(sr2.evaluate_resolution(case), "pass")
 
     def test_authenticated_absence_survives_a_sole_refused_receipt(self):
+        # Here pass means the requested absence check succeeded; the refused
+        # receipt proves nothing. These flags model the binding's verified policy.
         case = self._refused_direct()
         case.update(
             claimsAbsent=True,
@@ -135,6 +141,8 @@ class CF1ConsumerBoundaryTests(unittest.TestCase):
         self.assertEqual(sr2.evaluate_resolution(case), "indeterminate")
 
     def test_bootstrap_snapshot_refuses_uncanonicalizable_receipt(self):
+        # This is the reference snapshot-validity result, not the receipt's
+        # own canonicalization disposition or a cryptographic-signature verdict.
         case = copy.deepcopy(self.vectors["valid-recipe-registry-root"])
         descriptor = case["descriptors"][0]
         self.assertEqual(sr2._verify_snapshot(descriptor, case), "pass")

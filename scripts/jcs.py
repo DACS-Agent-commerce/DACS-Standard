@@ -13,16 +13,18 @@ in [1e-6, 1e21), scientific notation otherwise, and ``0`` for negative zero.
 The repository's deterministic vectors pin the exact UTF-8 bytes, including
 RFC 8785 Appendix B edge cases.
 
-From this the content hash (CORE §B.2) and the §B.7 signature payload derive. The
-module is dependency-free so a §B.2 hash reproduces from a clean clone.
+From this the content hash (CORE §B.2) and the §B.7 signature payload derive.
+The module uses only the Python standard library and the vendored runtime data
+file ``conformance/data/unicode-15.0.0-DerivedAge.txt``. Its exact bytes are
+checked against ``_AGE_SHA256`` before use; reproducing a §B.2 hash requires a
+clean clone that includes this file, not just this module.
 
 CF-1 (CORE §B.2). CF-1 binds "every JSON string *value*" to Unicode 15.0.0 NFC.
 Values outside the pinned DerivedAge repertoire are rejected before NFC, even
 if the host recognizes a later assignment. Numeric Age includes noncharacters
 and private-use code points; lone surrogates remain invalid Unicode.
-This module
-follows that literal wording: string **values** are NFC-normalised before
-serialisation; object **member names (keys)** are serialised and UTF-16-sorted
+This module follows that literal wording: string **values** are NFC-normalised
+before serialisation; object **member names (keys)** are serialised and UTF-16-sorted
 **as received**, exactly as RFC 8785 specifies (RFC 8785 performs no Unicode
 normalisation of its own). This matches the in-repo precedent — the `nfc_deep`
 helpers (test_x402_receipt_hash_vectors.py, run_lifecycle_walkthrough.py) fold

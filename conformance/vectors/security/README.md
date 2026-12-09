@@ -1106,9 +1106,9 @@ mismatch. One structural `error` case is a successful v2 receipt whose
 `extensions` carries U+105C9, assigned after Unicode 15.0.0: CF-1 refuses it
 with `UNASSIGNED-CODE-POINT`, so no receipt hash exists. Its
 `unpinnedHostNfcHash` records what a host-version NFC implementation without
-the pinned repertoire would wrongly emit. The fixtures use the official x402 v1/v2 response shapes at
-`x402-foundation/x402@22a7677` but define DACS canonicalization rather than
-treating any SDK's JSON serializer as authoritative.
+the pinned repertoire would wrongly emit. The fixtures use the official x402
+v1/v2 response shapes at `x402-foundation/x402@22a7677` but define DACS
+canonicalization rather than treating any SDK's JSON serializer as authoritative.
 
 #### Vector schema
 

@@ -118,6 +118,25 @@ class Cf1UnicodeVersionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "15.0.0 or newer"):
                 jcs.canonicalize("ascii")
 
+    def test_older_host_keeps_repertoire_precedence_and_values_only_scope(self):
+        with (
+            mock.patch.object(jcs.unicodedata, "unidata_version", "14.0.0"),
+            mock.patch.object(jcs.unicodedata, "normalize") as normalize,
+        ):
+            with self.assertRaises(jcs.UnicodeRepertoireError) as raised:
+                jcs.canonicalize(chr(0x105C9))
+            self.assertEqual(raised.exception.code, "UNASSIGNED-CODE-POINT")
+            with self.assertRaisesRegex(ValueError, "not valid UTF-8"):
+                jcs.canonicalize(chr(0xD800))
+            for value in ("", "ascii"):
+                with self.subTest(value=value):
+                    with self.assertRaisesRegex(ValueError, "15.0.0 or newer"):
+                        jcs.canonicalize(value)
+            # Keys are exact and numbers/containers need no normalization.
+            self.assertEqual(jcs.canonicalize({chr(0x105C9): [1, True, None, {}]}),
+                             '{"\U000105c9":[1,true,null,{}]}')
+            normalize.assert_not_called()
+
     def test_repertoire_guard_is_load_bearing(self):
         # Bounded mutant: without the guard the same admitted scalar reaches
         # canonical bytes. The negative test above must kill this regression.

@@ -49,7 +49,7 @@
   },
   "adapter": {
     "name": "dacs-standard-primitives",
-    "version": "issue-442-proposal.2",
+    "version": "issue-442-proposal.3",
     "repository": "https://github.com/DACS-Agent-commerce/DACS-Standard",
     "source": {
       "path": "scripts/dacs_adapter.py",
@@ -57,13 +57,13 @@
       "gitBlob": "d99fea77aed51b3381ca1db69121c23baed6bcae"
     },
     "wrappedStandard": {
-      "revision": "f07b1d8ee571854dd1b42d8118d85dcd6f12a720",
-      "tree": "55d4ca0efacdbdf6768331ec12522e97b490efa6",
+      "revision": "ede914dff9ae88dec40e636a790817739f2c537e",
+      "tree": "c41958772a48654f7a04a788287805a276ab7774",
       "primitives": [
         {
           "path": "scripts/jcs.py",
-          "sha256": "c763b30cfc4f6bbac1323a4600d632ba2647175d38eb235be259e58bea82b549",
-          "gitBlob": "cafe3237963a7d330346d6a71552c24583a85e64"
+          "sha256": "5f49c6cbb4e175df40efadb8769584206579be6ae05079a81f568bac7e229623",
+          "gitBlob": "1cc7808d49c8ac5286482243f653f23911fcc265"
         },
         {
           "path": "scripts/validate_conformance_vectors.py",

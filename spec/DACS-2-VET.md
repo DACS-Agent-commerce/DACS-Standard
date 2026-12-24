@@ -291,6 +291,15 @@ A verifier MUST check for malformed input first and then apply DGWR-1 to DGWR-4 
 
 A link that the network imported at genesis has no link transaction, so this method cannot give `pass` for it.
 
+**Rule schedule (DGWR-3).** The rule schedule lists, for each kind of transaction and each platform, the rule in force and the block from which it applies, with the notary or bot keys that the rule uses. It also states the last block up to which it is complete. The verifier MUST authenticate it from the network's own records. A statement in a recipe, by the presenter or by a node is not enough:
+
+- **Launch.** The first entries come from the deployed genesis of that network. The verifier authenticates it against the genesis hash, which has to cover the activations and the keys. A template with placeholders is not a schedule.
+- **Later changes.** Each later change of a rule or a key set needs its own authenticated record, which names the block from which it applies. A software release alone is not such a record.
+
+**Availability.** This revision names no authenticated schedule for a deployed network. The first version of the recipe `(cci-web2, demos-gcr-web2)` MUST therefore be `disabled` (§7.4.5). The steward MUST NOT publish a version as `live` before an authenticated schedule exists for its network.
+
+**`error` and `indeterminate`.** They answer two questions, in this order. `preflight_qualification` (§7.7.1) asks whether the recipe may be used. While the selected version is `disabled`, the answer is `error`, with or without an explicit `recipeVersion`, and no result of the method counts. DGWR-3 asks which rule applied, once the method runs under a usable recipe. Without an authenticated schedule that covers the inclusion block, the answer there is `indeterminate`. A later block that the schedule does not cover counts as unread (DGWR-4).
+
 **Removal and replacement (DGWR-4).** Only transactions for the same platform count, and the first matching row applies. A username matches only byte for byte, and a missing or `null` username names none. The effect of a removal follows from the removal rule in force at its block. "Unclear" means that the transaction alone does not settle the effect on this link.
 
 A link is notarized when a notarized link transaction made it. Some removals apply only to notarized links. If this link is not notarized, such a removal is "unclear" where the table says "removed".
@@ -580,7 +589,7 @@ The registry contains one or more recipe families per scheme registered in chapt
 | cmmc | verifiable-credential preferred; consensus-backed-proxy fallback against cmmcab.org public registry endpoint | CMMC AB publishes both VC issuance and a registry |
 | domain | domain-tls-control | Fresh ACME-style challenge |
 | domain | demos-gcr-domain | Persistent Demos `web2.domain` GCR binding; does not imply fresh control |
-| cci-web2 | demos-gcr-web2 | Link of a `twitter`, `github`, `discord` or `telegram` account to a Demos account; `defaultMaxAgeSec` is 31536000 (12 months). It is the outer limit and applies when a consumer sets none; `ClaimRequirement.maxAge` sets a shorter one |
+| cci-web2 | demos-gcr-web2 | Link of a `twitter`, `github`, `discord` or `telegram` account to a Demos account; `defaultMaxAgeSec` is 31536000 (12 months). It is the outer limit and applies when a consumer sets none; `ClaimRequirement.maxAge` sets a shorter one. The first version is `disabled` until an authenticated rule schedule exists (§7.3.11) |
 | platform:<provider> | oauth-attested | Provider-specific |
 | stripe-connect | oauth-attested (provider="stripe") | Stripe-specific scopes |
 

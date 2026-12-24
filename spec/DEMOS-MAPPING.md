@@ -70,6 +70,12 @@ closing block stays the closing block. This mapping declares no proof that a
 block is the newest one and no order of block timestamps. The closing block
 needs neither: an authenticated later block closes the time, and without one the
 checkpoint is unknown.
+
+The DGWR-3 rule schedule has no declared Demos source yet. A deployed genesis can
+be the start of one if it carries the fork activations and the notary and bot
+keys, and if its hash covers them. Later key changes need an authenticated
+record of their own. Until a binding revision names both, the recipe stays
+`disabled`.
 DACS-2 DGWR-1..DGWR-8 and DACS-1 WCR-1..WCR-4 hold the rules.
 
 **Stor-backed credentials.** The stor-cred:<type>:<id> scheme convention is the extensibility surface for future credentials not yet promoted to native CCI contexts. **OFAC-clear is not a CCI context** — it is a per-session freshness check that lives only in DACS-2’s CompositeVerificationRecord (it is a check, not a stable identity claim).

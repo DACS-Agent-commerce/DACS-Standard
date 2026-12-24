@@ -37,6 +37,11 @@ The format used per release:
   `defaultMaxAgeSec` 31536000 as the outer limit, which applies when a consumer
   sets none. `ClaimRequirement.maxAge` sets a shorter one. The `domain` and
   `lei` recipes are unchanged.
+- **Not usable yet** (DACS-2 §7.3.11) — the first recipe version is `disabled`
+  until an authenticated rule schedule exists: from the deployed genesis, and
+  from an authenticated record for each later change. A `disabled` recipe gives
+  `error`, and no result of the method counts. Under a usable recipe, a link
+  whose rule the schedule does not authenticate gives `indeterminate`.
 - **Claim form, metadata and presenter condition** (DACS-1 §6.3.1
   WCR-1..WCR-4) — §6.3.2 step (5), the `identityTier` derivation and
   `find_claim` (§6.3.3) point to the condition. The claim gives supporting

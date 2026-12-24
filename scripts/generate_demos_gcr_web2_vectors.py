@@ -243,6 +243,7 @@ RECIPE = {
     "recipeVersion": 1,
     "defaultMethod": {"kind": METHOD},
     "defaultMaxAgeSec": MAX_AGE_SEC,
+    "availability": "live",
 }
 
 # What a vector of each operation uses for each member that it does not state.
@@ -877,6 +878,7 @@ def use_cases() -> list[dict]:
     # Another transaction than the base link, so it has its own hash.
     notarized = link(label="notarized-source", kind="notarized-link")
     by_notary = removal(kind="notarized-removal", username=NAME)
+    disabled = {**RECIPE, "availability": "disabled"}
     agent = f"did:demos:agent:{account(OWNER)}"
     owner_key = f"key:{account(OWNER)}"
     did = f"did:demos:agent:{account(OTHER)}"
@@ -979,6 +981,17 @@ def use_cases() -> list[dict]:
         use("unread-block-between-the-second-link-and-the-check", "indeterminate", "DGWR-8",
             "The same removal. Block 1201 can't be read, so the second link may have been removed "
             "there.", demosView=settled_before(missing=(INCLUSION_BLOCK + 1,))),
+        use("recipe-not-live", "error", "CRQ-2",
+            "The latest recipe version is disabled, and the requirement names no version. The "
+            "preflight refuses it before the pass can count.", recipe=disabled),
+        use("recipe-not-live-with-an-explicit-version", "error", "RAV-3",
+            "The requirement names the disabled version itself.",
+            recipe=disabled, requirement=requirement(recipeVersion=1)),
+        use("live-recipe-with-a-schedule-that-ends-early", "indeterminate", "DGWR-8",
+            "The recipe may be used. The rule schedule is complete only up to block 1203, so block "
+            "1204 does not count as read.",
+            demosView=changed(view(last=USE_CLOSING), ruleSchedule={
+                **schedule(link()), "authenticatedThroughBlock": LATER - 1})),
         use("checkpoint-unknown-at-the-time-of-use", "indeterminate", "DGWR-8",
             "The newest block the consumer has is block 1207. Its timestamp is the time of use and not "
             "later, so nothing shows that the view is complete.",
@@ -1080,6 +1093,8 @@ def build() -> str:
             "newest one of the network, because no rule relies on that.",
             "blocksWithoutCompleteRecord lists the blocks whose rules do not satisfy DGWR-4's "
             "completeness requirement.",
+            "The recipe is live here so that the method can run. The published recipe stays disabled "
+            "until an authenticated rule schedule exists (DACS-2 §7.3.11).",
             "A link transaction and its bot attestation, if it has one, carry the account values "
             "that DGWR-2 compares. The attestation's own signature is a placeholder. The network "
             "checked the real one under its acceptance rule (DGWR-3).",

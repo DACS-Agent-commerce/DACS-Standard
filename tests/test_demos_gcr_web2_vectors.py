@@ -531,6 +531,13 @@ def use_of_pass(vector, linked, wrong):
         wrong == "looks-past-the-time-of-use") else None), "DGWR-8"
 
 
+def preflight(recipe, required):
+    """§7.7.1 preflight_qualification: the rule that refuses this recipe version, or None."""
+    if "recipeVersion" not in required:
+        return None if recipe["availability"] == "live" else "CRQ-2"
+    return "RAV-3" if recipe["availability"] in {"mocked", "disabled", "failed"} else None
+
+
 def evaluate_use(vector, wrong=None):
     """One required member, the exact presenter and the tier (DACS-1 §6.3.2, DACS-2 §7.7.1)."""
     bundle, stored, now = vector["bundle"], vector["storedResult"], vector["timeOfUse"]["at"]
@@ -538,6 +545,9 @@ def evaluate_use(vector, wrong=None):
     if (not result_signature_verifies(stored, vector["expectedVerifier"])
             and wrong != "skips-the-result-signature"):
         return "error", "CRQ-1", None
+    refusal = preflight(vector["recipe"], vector["requirement"])
+    if refusal is not None and wrong != "runs-a-recipe-that-is-not-live":
+        return "error", refusal, None
     assert linked["verifiedBy"]["contentHash"] == canonical_hash(stored)
     assert parse_claim_reference(linked["ref"]).identifier == stored["identifier"]
 
@@ -674,6 +684,10 @@ WITNESSES = {
         "post-source-with-a-notarized-removal-after-the-check",
         "source-transaction-unresolved-at-the-time-of-use",
         "unread-block-between-the-second-link-and-the-check", "record-with-a-lagging-view",
+        "live-recipe-with-a-schedule-that-ends-early",
+    },
+    "runs-a-recipe-that-is-not-live": {
+        "recipe-not-live", "recipe-not-live-with-an-explicit-version",
     },
     "reads-only-the-later-blocks": {
         "notarized-source-removed-after-the-check",
@@ -877,6 +891,7 @@ class DemosGCRWeb2VectorTests(unittest.TestCase):
              for line in table.splitlines()[2:]])
         row = next(line for line in dacs2.splitlines()
                    if line.startswith("| cci-web2 | demos-gcr-web2 |"))
+        self.assertIn("The first version is `disabled` until", row)
         stated = int(re.search(r"`defaultMaxAgeSec` is (\d+)", row).group(1))
         self.assertEqual({stated}, {
             vector["recipe"]["defaultMaxAgeSec"] for vector in self.vectors.values()})

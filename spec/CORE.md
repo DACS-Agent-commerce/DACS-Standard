@@ -1250,6 +1250,11 @@ signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
 > tuple, and compare both with its own configured pin. Such an answer only helps
 > to plan the session. It admits nobody and does not replace this exchange.
 >
+> It is best to finish open sessions before an upgrade changes the configured
+> pin. After the change, the records written before it admit nobody (CPA-8), and
+> no new challenge can replace them (CPA-2). Such a session cannot continue
+> under the new pin.
+>
 > A party that presents an authority identifier, a `domain:` name, or a DID,
 > including `did:demos:agent`, cannot use this exchange today. It needs another
 > rule 3 mechanism, or a `key:` or `cci-xm:` claim for the whole session.

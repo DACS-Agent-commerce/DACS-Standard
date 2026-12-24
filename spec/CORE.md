@@ -1237,6 +1237,13 @@ signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
 > A participant that answers for a session that never opens has told one
 > verifier which version it is configured for. Under CPA-1 it agrees to nothing.
 >
+> Under CPA-9, another pin at a single participant ends the whole session. In a
+> sealed-envelope auction, one bidder on another release costs the seller its
+> session with every other bidder. Before opening such a session, an operator
+> can ask each expected participant for its release commit and complete version
+> tuple, and compare both with its own configured pin. Such an answer only helps
+> to plan the session. It admits nobody and does not replace this exchange.
+>
 > A party that presents an authority identifier, a `domain:` name, or a DID,
 > including `did:demos:agent`, cannot use this exchange today. It needs another
 > rule 3 mechanism, or a `key:` or `cci-xm:` claim for the whole session.

@@ -317,7 +317,10 @@ class AcdcVleiVectorTests(unittest.TestCase):
             }),
             ("test_identifier", stated_identifier, {
                 "credential-changed", "issuer-credential-changed", "schema-changed", "registry-changed",
-                "event-apart-wrong-digest",
+                "event-apart-wrong-digest", "schema-in-full-wrong-identifier",
+            }),
+            ("with_schema_identifier", lambda credential, schema: credential, {
+                "schema-in-full", "issuer-schema-in-full",
             }),
             ("matches_schema", lambda value, schema: True, {
                 "edge-names-other-schema", "edge-extra-member", "required-member-missing",

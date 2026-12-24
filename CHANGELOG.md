@@ -24,6 +24,9 @@ The format used per release:
 - **Second recipe family for `lei`** — separate from the register look-up (RA-6). An
   `acdc-vlei` result counts only for a requirement that names the method. A
   requirement that names no method keeps the register look-up (AVL-14).
+- **Expanded schema** — a credential may carry its schema in full in `s`. For the
+  pin comparison and the validation, the verifier puts the schema's verified `$id`
+  in its place in a working copy (AVL-4).
 - **Holder binding** — `VLEIHolderBinding` under the new domain
   `dacs-vlei-holder-binding:v1:` signs the bundle hash and the nonce of that bundle
   presentation with the holder's current keys. Control also needs a passing and
@@ -45,7 +48,7 @@ The format used per release:
   open, an unset pin is `error` (AVL-1), and the recipe is `disabled`.
 - Additive registry entry in the unreleased DACS-2 v0.6 candidate: an older reader
   already returns `error` for a method it doesn't know (PRA-5). Candidate vector set
-  `acdc-vlei-v0.6` (191 vectors); `recipe-parser-applicability-v0.5` gains one.
+  `acdc-vlei-v0.6` (194 vectors); `recipe-parser-applicability-v0.5` gains one.
 
 ### Changed — `cci-tlsn` stored-proof check (DACS-2 §7.3.3; PSP-3)
 

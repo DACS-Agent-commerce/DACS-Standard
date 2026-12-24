@@ -160,6 +160,11 @@ def matches_schema(value: object, schema: dict) -> bool:
     )
 
 
+def with_schema_identifier(credential: dict, schema: dict) -> dict:
+    """AVL-4: a working copy whose `s` is the schema's `$id`, already verified under AVL-3."""
+    return {**credential, "s": schema["$id"]}
+
+
 def member(value: object, *path: str) -> object:
     """The value at a path of members, or None when a part of it is missing."""
     for name in path:
@@ -488,8 +493,10 @@ def check(case: dict) -> dict:
         schema = evidence["schemas"].get(stated) if isinstance(stated, str) else stated
         if not isinstance(schema, dict) or schema.get("$id") != test_identifier(schema, "$id"):
             findings.note("AVL-3", "fail")
-        elif schema["$id"] != pinned or not matches_schema({**credential, "s": schema["$id"]}, schema):
-            findings.note("AVL-4", "fail")
+        else:
+            working = with_schema_identifier(credential, schema)
+            if working["s"] != pinned or not matches_schema(working, schema):
+                findings.note("AVL-4", "fail")
         if any(not isinstance(credential.get(name), dict) for name in needed):
             findings.note("AVL-4", "fail")
 

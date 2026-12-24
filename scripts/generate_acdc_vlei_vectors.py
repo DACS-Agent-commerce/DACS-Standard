@@ -427,9 +427,17 @@ def credential_vectors(base: dict) -> None:
     changed["schemas"][ENTITY_SCHEMA["$id"]]["title"] = "TEST ONLY changed"
     add_check("schema-changed", "fail", fail(3), changed, "The schema text no longer gives the pinned identifier.")
 
+    roomy = recipe(limits={"maxBytes": 8192, "maxJsonDepth": 16, "maxEvents": 16})
     add_check("schema-in-full", "pass", [], BASE.evidence(entity={**entity, "s": ENTITY_SCHEMA}),
-              "The fully expanded form carries the schema itself; it gives the pinned identifier.",
-              use=recipe(limits={"maxBytes": 8192, "maxJsonDepth": 16, "maxEvents": 16}))
+              "The fully expanded form carries the schema itself; it gives the pinned identifier.", use=roomy)
+    add_check("issuer-schema-in-full", "pass", [], BASE.evidence(issuer={**issuer, "s": ISSUER_SCHEMA}),
+              "The issuer credential carries its schema itself. A working copy with the schema's `$id` in `s` validates.", use=roomy)
+    other = World(entity_schema=OTHER_ENTITY_SCHEMA)
+    add_check("schema-in-full-not-pinned", "fail", fail(4), other.evidence(entity={**other.entity, "s": OTHER_ENTITY_SCHEMA}),
+              "The credential carries another schema in full. Its `$id` is right, but it isn't the pinned one.", use=roomy)
+    hidden = {**OTHER_ENTITY_SCHEMA, "$id": ENTITY_SCHEMA["$id"]}
+    add_check("schema-in-full-wrong-identifier", "fail", fail(3), BASE.evidence(entity={**entity, "s": hidden}),
+              "The expanded `s` states the pinned `$id`, but it holds another schema, which gives another identifier.", use=roomy)
     add_check("entity-wrong-schema", "fail", fail(4), World(entity_schema=OTHER_ENTITY_SCHEMA).evidence(),
               "Correctly issued and sealed, but under a schema that isn't pinned.")
     add_check("issuer-wrong-schema", "fail", fail(4), World(issuer_schema=OTHER_ISSUER_SCHEMA).evidence(),

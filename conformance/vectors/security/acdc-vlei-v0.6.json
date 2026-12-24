@@ -3,8 +3,8 @@
  "spec": "DACS-2 §7.3.11 AVL-1..AVL-16 vLEI credential chain and holder binding",
  "tier": "candidate",
  "description": "Test-only model: identifiers are SHA-256 over JSON, not real self-addressing identifiers, and key events are plain JSON. The set checks the DACS rules, not ACDC, KERI or CESR encodings. All keys, identifiers, credentials and LEIs are made for this set.",
- "count": 191,
- "hash": "51aa9557e393cbd61c98f73aba79b9a0db74aa58f4a6eb37724d95084627bb93",
+ "count": 194,
+ "hash": "9dd96bab425617a497d31a2c7c79d9115aba0e969fea62e45c55ac0a9fc7cf05",
  "vectors": [
   {
    "name": "valid-chain",
@@ -1878,6 +1878,175 @@
      "credentials": {
       "legalEntity": {
        "$object": "9dea9c9a695c464937f0847396e555cc744860297c1d20293ea71d2a7df92f81"
+      },
+      "issuer": {
+       "$object": "a12dcc098987675ffbf2b28751acda88f1966e40db13e991c9637e0cc91bd494"
+      }
+     },
+     "schemas": {
+      "TEST-abEPN_ORccifBH9zdbZP2bniZaxz9PDm_VKD-Fe2Imw": {
+       "$object": "3b52793deea7c1b94c958e7380d3d92d729a055590e5b1a00471247b356604c3"
+      },
+      "TEST-WP_UjCrabEcQWTqY5qM1r79CDYbRhucy8P4-FMH_aQQ": {
+       "$object": "2cdd1633a89e4533e10f380316b21e18d253d0504c7c88c486af83c6ab362845"
+      }
+     },
+     "histories": {
+      "TEST-0VZGdGldiak1VXvHCQzdmWfRGKhiG4D_WfayK8Pll5c": {
+       "$object": "4a0bb04b689623a0c583ad196895f781cb49d602adc42bf571bc80585ce6d5c0"
+      },
+      "TEST-s118TdJniNMQ6Bs_zfWslp9KktfDnbZWqSBdjVB0PAQ": {
+       "$object": "6dca936e16cd9843a7077a277fc387efdcadb0e6d82c1c71a5b125ab1074d7d2"
+      },
+      "TEST-vr4Nek1ypYovEnxHwEL4Pbo5fMAPhDfxFh7jo8SMxpM": {
+       "$object": "d1a0bc6bfd356143e9aa50493df0e568e7d4002be505123fdce18778be2f9e5d"
+      }
+     },
+     "registries": {
+      "TEST-N9xj4rkkQXiQZWfH_BdoNNO16jc5BDBCYWhuu-12PZI": {
+       "$object": "17e875957df7786b988fad1b4b9b4d851b323f48c6c31bd9bb2a6d91816250ba"
+      },
+      "TEST-_1A9UCCc4BngVvYMH1qqMfBL7GZb0uLMQz5LnmS8kKU": {
+       "$object": "2b8273916431461c17f1b676aee26883c1403eeaae9e4b794b00c0598f28a06e"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "issuer-schema-in-full",
+   "operation": "check",
+   "expected": "pass",
+   "note": "The issuer credential carries its schema itself. A working copy with the schema's `$id` in `s` validates.",
+   "want": {
+    "findings": []
+   },
+   "input": {
+    "identifier": "TEST0000000000000001",
+    "now": 1800000000000,
+    "recipe": {
+     "$object": "621245fe6fe50e9ab471f7b6b34d564adc3846f91e53b9aab258ed0a42c1e1ec"
+    },
+    "evidence": {
+     "credentials": {
+      "legalEntity": {
+       "$object": "389e707972061b03a4a4758e917001b653a1d145f7c4048b9a7e11d0ea20872d"
+      },
+      "issuer": {
+       "$object": "07ee1121861ec1b49073e971133c09d6a91852a108d92accf08125e73ea6a5f4"
+      }
+     },
+     "schemas": {
+      "TEST-abEPN_ORccifBH9zdbZP2bniZaxz9PDm_VKD-Fe2Imw": {
+       "$object": "3b52793deea7c1b94c958e7380d3d92d729a055590e5b1a00471247b356604c3"
+      },
+      "TEST-WP_UjCrabEcQWTqY5qM1r79CDYbRhucy8P4-FMH_aQQ": {
+       "$object": "2cdd1633a89e4533e10f380316b21e18d253d0504c7c88c486af83c6ab362845"
+      }
+     },
+     "histories": {
+      "TEST-0VZGdGldiak1VXvHCQzdmWfRGKhiG4D_WfayK8Pll5c": {
+       "$object": "4a0bb04b689623a0c583ad196895f781cb49d602adc42bf571bc80585ce6d5c0"
+      },
+      "TEST-s118TdJniNMQ6Bs_zfWslp9KktfDnbZWqSBdjVB0PAQ": {
+       "$object": "6dca936e16cd9843a7077a277fc387efdcadb0e6d82c1c71a5b125ab1074d7d2"
+      },
+      "TEST-vr4Nek1ypYovEnxHwEL4Pbo5fMAPhDfxFh7jo8SMxpM": {
+       "$object": "d1a0bc6bfd356143e9aa50493df0e568e7d4002be505123fdce18778be2f9e5d"
+      }
+     },
+     "registries": {
+      "TEST-N9xj4rkkQXiQZWfH_BdoNNO16jc5BDBCYWhuu-12PZI": {
+       "$object": "17e875957df7786b988fad1b4b9b4d851b323f48c6c31bd9bb2a6d91816250ba"
+      },
+      "TEST-_1A9UCCc4BngVvYMH1qqMfBL7GZb0uLMQz5LnmS8kKU": {
+       "$object": "2b8273916431461c17f1b676aee26883c1403eeaae9e4b794b00c0598f28a06e"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "schema-in-full-not-pinned",
+   "operation": "check",
+   "expected": "fail",
+   "note": "The credential carries another schema in full. Its `$id` is right, but it isn't the pinned one.",
+   "want": {
+    "findings": [
+     [
+      "AVL-4",
+      "fail"
+     ]
+    ]
+   },
+   "input": {
+    "identifier": "TEST0000000000000001",
+    "now": 1800000000000,
+    "recipe": {
+     "$object": "621245fe6fe50e9ab471f7b6b34d564adc3846f91e53b9aab258ed0a42c1e1ec"
+    },
+    "evidence": {
+     "credentials": {
+      "legalEntity": {
+       "$object": "23f07b7e97e955f60f5937c4d4c4e82eca4d089d0640dabc0e214eeb6693e453"
+      },
+      "issuer": {
+       "$object": "a12dcc098987675ffbf2b28751acda88f1966e40db13e991c9637e0cc91bd494"
+      }
+     },
+     "schemas": {
+      "TEST-abEPN_ORccifBH9zdbZP2bniZaxz9PDm_VKD-Fe2Imw": {
+       "$object": "3b52793deea7c1b94c958e7380d3d92d729a055590e5b1a00471247b356604c3"
+      },
+      "TEST-qtYZT_5Ja5WNpHGS8gDSzzQ8ZIwqm6JuwwItcouc-v0": {
+       "$object": "09c297866d08470e45c5116ad238b1eed84c691117fe6efc5ba7afcecfdec78b"
+      }
+     },
+     "histories": {
+      "TEST-0VZGdGldiak1VXvHCQzdmWfRGKhiG4D_WfayK8Pll5c": {
+       "$object": "4a0bb04b689623a0c583ad196895f781cb49d602adc42bf571bc80585ce6d5c0"
+      },
+      "TEST-s118TdJniNMQ6Bs_zfWslp9KktfDnbZWqSBdjVB0PAQ": {
+       "$object": "6dca936e16cd9843a7077a277fc387efdcadb0e6d82c1c71a5b125ab1074d7d2"
+      },
+      "TEST-vr4Nek1ypYovEnxHwEL4Pbo5fMAPhDfxFh7jo8SMxpM": {
+       "$object": "f78c2187916eb16e648408bdf6537f02e01a9f33f8ebc1a0891befc32270f761"
+      }
+     },
+     "registries": {
+      "TEST-N9xj4rkkQXiQZWfH_BdoNNO16jc5BDBCYWhuu-12PZI": {
+       "$object": "17e875957df7786b988fad1b4b9b4d851b323f48c6c31bd9bb2a6d91816250ba"
+      },
+      "TEST-_1A9UCCc4BngVvYMH1qqMfBL7GZb0uLMQz5LnmS8kKU": {
+       "$object": "f997056855e79b3b3f2745806b5cde04a973cb1dc6b5f2c407384faa63278f02"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "schema-in-full-wrong-identifier",
+   "operation": "check",
+   "expected": "fail",
+   "note": "The expanded `s` states the pinned `$id`, but it holds another schema, which gives another identifier.",
+   "want": {
+    "findings": [
+     [
+      "AVL-3",
+      "fail"
+     ]
+    ]
+   },
+   "input": {
+    "identifier": "TEST0000000000000001",
+    "now": 1800000000000,
+    "recipe": {
+     "$object": "621245fe6fe50e9ab471f7b6b34d564adc3846f91e53b9aab258ed0a42c1e1ec"
+    },
+    "evidence": {
+     "credentials": {
+      "legalEntity": {
+       "$object": "b4962754ae576a8dbccb48074451f15da6456761219f0704226970045a05f993"
       },
       "issuer": {
        "$object": "a12dcc098987675ffbf2b28751acda88f1966e40db13e991c9637e0cc91bd494"
@@ -10418,6 +10587,7 @@
     }
    ]
   },
+  "07ee1121861ec1b49073e971133c09d6a91852a108d92accf08125e73ea6a5f4": "{\"a\":{\"LEI\":\"TEST0000000000000002\",\"d\":\"TEST-8mX0QtJk3MvQR9T2L9nOHU6idkWxyulC8R8PNEY70HA\",\"dt\":\"2026-01-01T00:00:00Z\",\"i\":\"TEST-vr4Nek1ypYovEnxHwEL4Pbo5fMAPhDfxFh7jo8SMxpM\"},\"d\":\"TEST-ZhJ08nlSVEq5_sfnElD7r0RVe_xTbGW1DBldOqvIhzc\",\"i\":\"TEST-s118TdJniNMQ6Bs_zfWslp9KktfDnbZWqSBdjVB0PAQ\",\"ri\":\"TEST-N9xj4rkkQXiQZWfH_BdoNNO16jc5BDBCYWhuu-12PZI\",\"s\":{\"$id\":\"TEST-abEPN_ORccifBH9zdbZP2bniZaxz9PDm_VKD-Fe2Imw\",\"additionalProperties\":false,\"properties\":{\"a\":{\"oneOf\":[{\"type\":\"string\"},{\"additionalProperties\":false,\"properties\":{\"LEI\":{\"type\":\"string\"},\"d\":{\"type\":\"string\"},\"dt\":{\"type\":\"string\"},\"i\":{\"type\":\"string\"}},\"required\":[\"d\",\"i\",\"dt\",\"LEI\"],\"type\":\"object\"}]},\"d\":{\"type\":\"string\"},\"i\":{\"type\":\"string\"},\"r\":{\"oneOf\":[{\"type\":\"string\"},{\"additionalProperties\":false,\"properties\":{\"d\":{\"type\":\"string\"},\"terms\":{\"type\":\"string\"}},\"required\":[\"d\",\"terms\"],\"type\":\"object\"}]},\"ri\":{\"type\":\"string\"},\"s\":{\"type\":\"string\"}},\"required\":[\"d\",\"i\",\"ri\",\"s\"],\"title\":\"TEST ONLY issuer credential\",\"type\":\"object\"}}",
   "0868822c54b6b38d4f9d07596edc939ced7fce1267c6a2aa3a3d3f75ecd7e2e8": {
    "readAt": 1799999940000,
    "readBy": "verifier",
@@ -11293,6 +11463,7 @@
     "$object": "acfc2c5cc86252e649355ca418bea7587d5184166f43ca977b264b941f5c9577"
    }
   },
+  "23f07b7e97e955f60f5937c4d4c4e82eca4d089d0640dabc0e214eeb6693e453": "{\"a\":{\"LEI\":\"TEST0000000000000001\",\"d\":\"TEST-YkSt84zrmogdnVJ8-Gawc_DIlrZM-wAbgA5rVtE96w4\",\"dt\":\"2026-02-01T00:00:00Z\",\"i\":\"TEST-BkSpfUOXOc9n5ZLbWMP2OG1SukwO_a5wB_Fjs3dna1I\"},\"d\":\"TEST-p-_R_Bj7vxHI2GQg0qgoW1ry7SZffid-NBo7Y-PKPtA\",\"e\":{\"d\":\"TEST-M7TLKid9keYvNHIPLeCfhItGBDcgrlpMEYhijE6ZiBE\",\"qvi\":{\"n\":\"TEST-ZhJ08nlSVEq5_sfnElD7r0RVe_xTbGW1DBldOqvIhzc\",\"s\":\"TEST-abEPN_ORccifBH9zdbZP2bniZaxz9PDm_VKD-Fe2Imw\"}},\"i\":\"TEST-vr4Nek1ypYovEnxHwEL4Pbo5fMAPhDfxFh7jo8SMxpM\",\"r\":\"TEST-3sxKL_iv8i4yBAK7RCZLwa-YfsgpCNftUAlVNT_wjfo\",\"ri\":\"TEST-_1A9UCCc4BngVvYMH1qqMfBL7GZb0uLMQz5LnmS8kKU\",\"s\":{\"$id\":\"TEST-qtYZT_5Ja5WNpHGS8gDSzzQ8ZIwqm6JuwwItcouc-v0\",\"additionalProperties\":false,\"properties\":{\"a\":{\"oneOf\":[{\"type\":\"string\"},{\"additionalProperties\":false,\"properties\":{\"LEI\":{\"type\":\"string\"},\"d\":{\"type\":\"string\"},\"dt\":{\"type\":\"string\"},\"i\":{\"type\":\"string\"}},\"required\":[\"d\",\"i\",\"dt\",\"LEI\"],\"type\":\"object\"}]},\"d\":{\"type\":\"string\"},\"e\":{\"oneOf\":[{\"type\":\"string\"},{\"additionalProperties\":false,\"properties\":{\"d\":{\"type\":\"string\"},\"qvi\":{\"additionalProperties\":false,\"properties\":{\"n\":{\"type\":\"string\"},\"s\":{\"const\":\"TEST-abEPN_ORccifBH9zdbZP2bniZaxz9PDm_VKD-Fe2Imw\",\"type\":\"string\"}},\"required\":[\"n\",\"s\"],\"type\":\"object\"}},\"required\":[\"d\",\"qvi\"],\"type\":\"object\"}]},\"i\":{\"type\":\"string\"},\"r\":{\"oneOf\":[{\"type\":\"string\"},{\"additionalProperties\":false,\"properties\":{\"d\":{\"type\":\"string\"},\"terms\":{\"type\":\"string\"}},\"required\":[\"d\",\"terms\"],\"type\":\"object\"}]},\"ri\":{\"type\":\"string\"},\"s\":{\"type\":\"string\"}},\"required\":[\"d\",\"i\",\"ri\",\"s\",\"e\",\"r\"],\"title\":\"TEST ONLY other legal entity credential\",\"type\":\"object\"}}",
   "247e067b41665e3bebee1430a37e15e33750a00422728bd0aa91891f809020e3": [
    {
     "$object": "d21d720e9bce75d83edacfc144b1978d9d96e08b6ada279c1560fbeaa1deb7e5"
@@ -15672,6 +15843,7 @@
     "$object": "22bb34cb391173a59702487daa9d7a69343ebfad3279bba653ab8fc834d76e6a"
    }
   ],
+  "b4962754ae576a8dbccb48074451f15da6456761219f0704226970045a05f993": "{\"a\":{\"LEI\":\"TEST0000000000000001\",\"d\":\"TEST-YkSt84zrmogdnVJ8-Gawc_DIlrZM-wAbgA5rVtE96w4\",\"dt\":\"2026-02-01T00:00:00Z\",\"i\":\"TEST-BkSpfUOXOc9n5ZLbWMP2OG1SukwO_a5wB_Fjs3dna1I\"},\"d\":\"TEST-tTpyvlTr1GZ-L2WI0WicQ-hQrksTJ5a7GifPO-4_HW4\",\"e\":{\"d\":\"TEST-M7TLKid9keYvNHIPLeCfhItGBDcgrlpMEYhijE6ZiBE\",\"qvi\":{\"n\":\"TEST-ZhJ08nlSVEq5_sfnElD7r0RVe_xTbGW1DBldOqvIhzc\",\"s\":\"TEST-abEPN_ORccifBH9zdbZP2bniZaxz9PDm_VKD-Fe2Imw\"}},\"i\":\"TEST-vr4Nek1ypYovEnxHwEL4Pbo5fMAPhDfxFh7jo8SMxpM\",\"r\":\"TEST-3sxKL_iv8i4yBAK7RCZLwa-YfsgpCNftUAlVNT_wjfo\",\"ri\":\"TEST-_1A9UCCc4BngVvYMH1qqMfBL7GZb0uLMQz5LnmS8kKU\",\"s\":{\"$id\":\"TEST-WP_UjCrabEcQWTqY5qM1r79CDYbRhucy8P4-FMH_aQQ\",\"additionalProperties\":false,\"properties\":{\"a\":{\"oneOf\":[{\"type\":\"string\"},{\"additionalProperties\":false,\"properties\":{\"LEI\":{\"type\":\"string\"},\"d\":{\"type\":\"string\"},\"dt\":{\"type\":\"string\"},\"i\":{\"type\":\"string\"}},\"required\":[\"d\",\"i\",\"dt\",\"LEI\"],\"type\":\"object\"}]},\"d\":{\"type\":\"string\"},\"e\":{\"oneOf\":[{\"type\":\"string\"},{\"additionalProperties\":false,\"properties\":{\"d\":{\"type\":\"string\"},\"qvi\":{\"additionalProperties\":false,\"properties\":{\"n\":{\"type\":\"string\"},\"s\":{\"const\":\"TEST-abEPN_ORccifBH9zdbZP2bniZaxz9PDm_VKD-Fe2Imw\",\"type\":\"string\"}},\"required\":[\"n\",\"s\"],\"type\":\"object\"}},\"required\":[\"d\",\"qvi\"],\"type\":\"object\"}]},\"i\":{\"type\":\"string\"},\"r\":{\"oneOf\":[{\"type\":\"string\"},{\"additionalProperties\":false,\"properties\":{\"d\":{\"type\":\"string\"},\"terms\":{\"type\":\"string\"}},\"required\":[\"d\",\"terms\"],\"type\":\"object\"}]},\"ri\":{\"type\":\"string\"},\"s\":{\"type\":\"string\"}},\"required\":[\"d\",\"i\",\"ri\",\"s\",\"e\",\"r\"],\"title\":\"TEST ONLY other legal entity credential\",\"type\":\"object\"}}",
   "b55e7954e7a2c5a32a3ab7f3562dd533629eb43e307596efa3fdfed5da946cdd": {
    "readAt": 1799996399999,
    "readBy": "verifier",

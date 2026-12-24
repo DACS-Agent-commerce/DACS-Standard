@@ -52,6 +52,14 @@ KNOWN_METHODS = {
     "verifiable-credential", "tlsnotary", "zktls",
     "consensus-backed-proxy", "oauth-attested", "evm-rpc",
     "domain-tls-control", "self-signed", "demos-gcr-domain",
+    "acdc-vlei",
+}
+VLEI_METHOD = {
+    "kind": "acdc-vlei", "protocol": "test-protocol",
+    "rootIssuer": "test-root-issuer", "rootDelegator": "test-root-delegator",
+    "legalEntitySchema": "test-legal-entity-schema",
+    "issuerSchema": "test-issuer-schema", "maxStateAgeSec": 3600,
+    "limits": {"maxBytes": 4096, "maxJsonDepth": 8, "maxEvents": 16},
 }
 PARSER_METHODS = {
     "verifiable-credential", "tlsnotary", "zktls",
@@ -559,6 +567,30 @@ def verification_method_valid(method):
         return isinstance(challenge_type, str) and challenge_type in {
             "http-01", "dns-01", "tls-alpn-01"
         }
+    if kind == "acdc-vlei":
+        # null is an unset pin: a valid shape that AVL-1 makes unusable.
+        limits = method.get("limits")
+        return (
+            all(
+                name in method
+                and (method[name] is None or isinstance(method[name], str))
+                for name in ("protocol", "rootIssuer", "rootDelegator")
+            )
+            and all(
+                isinstance(method.get(name), str)
+                for name in ("legalEntitySchema", "issuerSchema")
+            )
+            and "maxStateAgeSec" in method
+            and (
+                method["maxStateAgeSec"] is None
+                or safe_number(method["maxStateAgeSec"])
+            )
+            and isinstance(limits, dict)
+            and all(
+                safe_number(limits.get(name))
+                for name in ("maxBytes", "maxJsonDepth", "maxEvents")
+            )
+        )
     # self-signed and demos-gcr-domain have no variant-specific fields.
     return True
 
@@ -1890,13 +1922,46 @@ def qualify_result(
 COMMITTED_RESULTS_ONLY = object()
 
 
+def selectable(artifact, req):
+    """DACS-2 AVL-14: an ``acdc-vlei`` result needs a requirement naming it."""
+
+    parameters = req.get("parameters") or {}
+    return (
+        artifact.get("method") != "acdc-vlei"
+        or parameters.get("verificationMethod") == "acdc-vlei"
+    )
+
+
 def committed_results(value, req):
     """DACS-2 §7.7.1 find_all_results(record, cr.scheme) over the committed set."""
 
     return [
         item for item in value["resolvedResults"]
         if item["artifact"].get("scheme") == req.get("scheme")
+        and selectable(item["artifact"], req)
     ]
+
+
+def requirement_outcome(
+    value, claim, req, recipes, result_context, decision_time,
+    *, registered_schemes=None,
+):
+    """``result_outcome`` for a ClaimRequirement: AVL-14 comes first."""
+
+    reference = claim.get("verifiedBy")
+    if well_formed_result_ref(reference):
+        resolved = (resolved_by_ref(value) or {}).get(canonical_bytes(reference))
+        if resolved is not None and not selectable(resolved["artifact"], req):
+            return "not-applicable"
+    return result_outcome(
+        value,
+        claim,
+        req,
+        recipes,
+        result_context,
+        decision_time,
+        registered_schemes=registered_schemes,
+    )
 
 
 def member_outcomes(
@@ -1925,7 +1990,7 @@ def member_outcomes(
     )
     if not value.get(COMMITTED_RESULTS_ONLY):
         return [
-            result_outcome(
+            requirement_outcome(
                 value,
                 claim,
                 req,
@@ -2037,7 +2102,7 @@ def qualification_preflight(
             for item in current
         )
     return all(
-        result_outcome(
+        requirement_outcome(
             value,
             claim,
             req,
@@ -5700,6 +5765,15 @@ class Dacs1VetGoldenInputTests(unittest.TestCase):
             ("domain challenge object", {
                 "kind": "domain-tls-control", "challengeType": {},
             }),
+            ("vlei pins missing", {"kind": "acdc-vlei"}),
+            ("vlei root delegator missing", {
+                key: value for key, value in VLEI_METHOD.items()
+                if key != "rootDelegator"
+            }),
+            ("vlei root issuer", {**VLEI_METHOD, "rootIssuer": 1}),
+            ("vlei schema unset", {**VLEI_METHOD, "issuerSchema": None}),
+            ("vlei state age boolean", {**VLEI_METHOD, "maxStateAgeSec": True}),
+            ("vlei limits", {**VLEI_METHOD, "limits": {"maxBytes": 1}}),
         ]
 
         self.assertFalse(verification_method_valid({
@@ -5777,6 +5851,8 @@ class Dacs1VetGoldenInputTests(unittest.TestCase):
             {"kind": "domain-tls-control", "challengeType": "tls-alpn-01"},
             {"kind": "self-signed", "futureSignedPolicy": {"version": 2}},
             {"kind": "demos-gcr-domain"},
+            VLEI_METHOD,
+            {**VLEI_METHOD, "protocol": None, "rootIssuer": None, "maxStateAgeSec": None},
         ]
         for method in valid_methods:
             with self.subTest(method=method["kind"]):
@@ -5877,6 +5953,55 @@ class Dacs1VetGoldenInputTests(unittest.TestCase):
             "verificationMethod": "tlsnotary"
         }
         self.assertEqual("fail", execute_once(changed, self.document))
+
+    def test_vlei_result_counts_only_for_a_requirement_naming_it(self):
+        # DACS-2 AVL-14: otherwise it isn't a candidate and its recipe isn't
+        # resolved, so an unusable recipe can't turn the decision into `error`.
+        _, evaluation = self._case_evaluation(
+            "vet-control-existence-only-lei-supporting-context"
+        )
+        for availability, method, expected in (
+            ("live", "acdc-vlei", "pass"),
+            ("live", None, "fail"),
+            ("live", "consensus-backed-proxy", "fail"),
+            ("disabled", "acdc-vlei", "error"),
+            ("disabled", None, "fail"),
+        ):
+            with self.subTest(availability=availability, method=method):
+                document = copy.deepcopy(self.document)
+                context = document["trustedContext"]
+                recipe = copy.deepcopy(next(
+                    item for item in context["recipeRegistry"]["recipes"]
+                    if item["scheme"] == "lei" and item["recipeVersion"] == 1
+                ))
+                for member in ("alternatives", "parserRules"):
+                    recipe.pop(member, None)
+                recipe.update(
+                    recipeVersion=9,  # RA-3: unique across the scheme's families
+                    defaultMethod=copy.deepcopy(VLEI_METHOD),
+                    availability=availability,
+                )
+                resign_recipe(recipe)
+                context["recipeRegistry"]["recipes"].append(recipe)
+                append_recipe_authorities(context, recipe)
+                source = copy.deepcopy(evaluation)
+                member = source["input"]["requirement"]["required"][0]
+                member.pop("recipeVersion")
+                if method is not None:
+                    member["parameters"] = {"verificationMethod": method}
+                changed = rebuild_direct_result(
+                    source,
+                    document,
+                    lambda artifact: artifact.update(
+                        method="acdc-vlei", recipeVersion=9
+                    ),
+                )
+                set_result_attestation_family(
+                    document, changed["input"]["resolvedResults"][0]
+                )
+                self.assertEqual(expected, execute_once(changed, document))
+                committed = committed_results(changed["input"], member)
+                self.assertEqual(method == "acdc-vlei", bool(committed))
 
     def test_selector_cannot_be_laundered_through_a_oneof_verified_member(self):
         # The presented key is presence-only; a DIFFERENT same-scheme key has

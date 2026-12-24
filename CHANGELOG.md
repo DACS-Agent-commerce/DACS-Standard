@@ -13,6 +13,40 @@ The format used per release:
 
 ## [Unreleased]
 
+### Added — `acdc-vlei` method for vLEI credentials (DACS-2 v0.6 §7.3.11, §7.4.1–§7.4.3, §7.7.1; DACS-1 v0.8 §6.3.2, §6.3.3; CORE v0.3 §B.7)
+
+- **AVL-1..AVL-16** — a method-native check of a Legal Entity vLEI credential and
+  the credential of its Qualified vLEI Issuer. The pin `rootIssuer` is GLEIF's
+  External Delegated identifier, and `rootDelegator` is the Root identifier above
+  it. The rules cover pins and limits, identifiers, schemas, key histories with
+  witnesses and delegation, issuance, the chain, withdrawal of both credentials,
+  the age of state, and the LEI.
+- **Second recipe family for `lei`** — separate from the register look-up (RA-6). An
+  `acdc-vlei` result counts only for a requirement that names the method. A
+  requirement that names no method keeps the register look-up (AVL-14).
+- **Holder binding** — `VLEIHolderBinding` under the new domain
+  `dacs-vlei-holder-binding:v1:` signs the bundle hash and the nonce of that bundle
+  presentation with the holder's current keys. Control also needs a passing and
+  fresh result and a current state reading (AVL-16). Without them a pass is
+  existence only.
+- **Events outside the listed history** — a key event that the verifier's own reading
+  returns outside the listed history is ignored only when the verifier knows that it
+  doesn't count; otherwise the result is `indeterminate` (AVL-6). Missing witness
+  signatures or a missing seal of the delegator don't show that. Registry events
+  count in whatever order they're returned. One without a seal is ignored, so a
+  withdrawal whose seal isn't in the issuer's history as read isn't noticed (AVL-7).
+- **No grace period** — a withdrawn issuer credential is `fail` at once (AVL-9). The
+  GLEIF framework also has a statement that lets Legal Entity credentials stand for
+  up to 90 days; those are refused.
+- **Signer and witness minimums** — AVL-5 checks the thresholds that key events state.
+  The framework's minimum numbers for a Qualified vLEI Issuer are left to GLEIF's own
+  qualification and delegation.
+- **Not usable yet** — the `protocol`, `rootIssuer` and `maxStateAgeSec` pins are
+  open, an unset pin is `error` (AVL-1), and the recipe is `disabled`.
+- Additive registry entry in the unreleased DACS-2 v0.6 candidate: an older reader
+  already returns `error` for a method it doesn't know (PRA-5). Candidate vector set
+  `acdc-vlei-v0.6` (191 vectors); `recipe-parser-applicability-v0.5` gains one.
+
 ### Changed — `cci-tlsn` stored-proof check (DACS-2 §7.3.3; PSP-3)
 
 - **Stored-proof check** — the §7.3.3 `tlsnotary` procedure is unchanged. A new

@@ -35,6 +35,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 
 | Set | Spec surface | Vectors | Verdicts used |
 | --- | --- | --- | --- |
+| [`acdc-vlei-v0.6.json`](acdc-vlei-v0.6.json) | DACS-2 §7.3.11 AVL-1..AVL-16 vLEI credential chain and holder binding | 191 | `accept` / `error` / `fail` / `indeterminate` / `pass` / `reject` |
 | [`agreement-listing-v0.1.json`](agreement-listing-v0.1.json) | DACS §8.5.2 | 30 | `accept` / `indeterminate` / `reject` |
 | [`alternative-payment-projection-v0.1.json`](alternative-payment-projection-v0.1.json) | DACS-1 §6.3.4 LRR; DACS-3 §8.5.2; DACS-4 §9.9.1 APR-1..APR-8; DACS-5 §10.4.3 | 45 | `fail` / `indeterminate` / `pass` |
 | [`ap2-handler-safety-v0.6.json`](ap2-handler-safety-v0.6.json) | DACS-4 v0.8 current composed profile (JID-1 boundary declared at v0.7): §9.5.6 AP2-3/AP2-6/AP2-7 plus CORE §11.1.2 and JID-1 | 66 | `error` / `fail` / `pass` |
@@ -79,7 +80,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`rail-availability-selection-v0.1.json`](rail-availability-selection-v0.1.json) | DACS-4 §9.4.4 (RAV-R1/R2/R3/R5); DACS-1 §6.3.4 (LRR-6) | 28 | `error` / `fail` / `indeterminate` / `pass` |
 | [`raw-json-profile-v0.1.json`](raw-json-profile-v0.1.json) | CORE §B.2 CF-5 raw JSON admission | 59 | `accept` / `reject` |
 | [`receipt-rederivation-v0.3.json`](receipt-rederivation-v0.3.json) | DACS-5 §10.5 ReplayableReputationDerivation replay (authenticated per-copy validation) + §10.5.3 (1)-(3); round-6 blockers #1/#2 | 16 | `fail` / `pass` |
-| [`recipe-parser-applicability-v0.5.json`](recipe-parser-applicability-v0.5.json) | DACS-2 §7.4.1/§7.6 PRA-1..PRA-5 parser applicability | 22 | `error` / `pass` |
+| [`recipe-parser-applicability-v0.5.json`](recipe-parser-applicability-v0.5.json) | DACS-2 §7.4.1/§7.6 PRA-1..PRA-5 parser applicability | 23 | `error` / `pass` |
 | [`registry-bootstrap-v0.1.json`](registry-bootstrap-v0.1.json) | CORE §5 RegistryBootstrapDescriptor; DACS-1 §6.3.4 LRR-2; DACS-2 §7.4.3; DACS-4 §9.4.3 | 79 | `fail` / `indeterminate` / `pass` |
 | [`reputation-authenticated-window-v0.6.json`](reputation-authenticated-window-v0.6.json) | DACS-5 v0.6 §10.5 AWT-1..AWT-8 authenticated outcome window | 185 | `error` / `fail` / `indeterminate` / `pass` |
 | [`reputation-participation-admission-v0.7.json`](reputation-participation-admission-v0.7.json) | DACS-5 v0.7 §10.3.2/§10.5 SPA-1..SPA-8 exact participation and rating admission | 170 | `fail` / `indeterminate` / `pass` |
@@ -2340,6 +2341,48 @@ Execute with:
 
 ```sh
 python3 -m unittest tests.test_cci_tlsn_stored_proof_check_vectors -v
+```
+
+### `acdc-vlei-v0.6.json` — DACS-2 §7.3.11 AVL-1..AVL-16
+
+191 vectors for the `acdc-vlei` method, with keys, identifiers, credentials and
+LEIs made for this set. **The set checks the DACS rules over a test-only protocol.**
+An identifier is `TEST-` plus a Base64URL SHA-256 over JSON. A key event is plain
+JSON with Ed25519 signatures. The encodings of ACDC, KERI and CESR aren't covered.
+A pass doesn't show that an implementation can read a real vLEI credential.
+
+- **`check`:** the credential chain (AVL-1..AVL-13). `want.findings` lists each
+  rule that didn't hold and its outcome.
+- **`control`:** whether a result, a state reading and a `VLEIHolderBinding` give
+  control in one presentation (AVL-15, AVL-16). `reject` means no control;
+  `want.resultDecision` stays as it was, and `want.part` names what failed first.
+- **`replay`:** the same decision, repeated later from what the verifier kept.
+- **`select`:** whether a result counts for a requirement: the method (AVL-14), its
+  age and the state reading (AVL-16).
+
+What the set takes as given:
+
+- CRQ-1 authentication of the result, and its recipe version.
+- How a nonce was issued and admitted. `ledger` states it for each presentation of
+  the session. The check only reads it.
+- How state was obtained. `readBy`, `readable` and `readAt` state it.
+- The framework's minimum numbers of signers and witnesses. AVL-5 doesn't check them,
+  and the histories in this set use two witnesses.
+- When a recovery may replace another event. In the test protocol a rotation that
+  names the event may replace it, unless that event is a rotation too. It replaces
+  only the event it names. The pinned KERI version has rules of its own.
+- Which events the source lists as the history or registry (`events`), and which it
+  returns apart from them (`otherEvents`).
+- Its schemas use only the JSON Schema keywords that `matches_schema` in
+  `scripts/acdc_vlei_reference.py` evaluates.
+
+`{"$object": <hash>}` refers to `objects`, stored once under the SHA-256 of its
+RFC 8785 form; `resolve` in the same script checks each hash.
+
+Execute with:
+
+```sh
+python3 -m unittest tests.test_acdc_vlei_vectors -v
 ```
 
 ## Status

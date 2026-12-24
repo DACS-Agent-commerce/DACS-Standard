@@ -4,13 +4,13 @@
 
 ## Chapter 7 — DACS-2: Vet
 
-**Stage:** Vet (2nd of 5). **Status:** Draft — **DACS-2 v0.6** on the common DACS v0.1 baseline. v0.6 is an affected document in the declared CORE §11.1.2 **breaking pre-v1 corrective candidate**: existing Vet execution now requires authenticated current-profile invocation, aggregation, time, signer, result-set, registry, and receipt authority and rejects unsigned or caller-projected substitutes. The correction preserves the signed `VerifyResult` and `CompositeVerificationRecord` shapes and their domains, but the v0.6 label alone does not establish interoperability with pre-correction v0.6 execution behavior or conformance evidence. The existing unreleased v0.6 candidate also enforces exact `presentedBy` control independently of selector/member qualification, requalifies load-bearing result-backed presenter control or status at trusted current time, and requires a production `verifierIdentity` to prove control of the exact independently expected identity. A reusable `VerifyResult` v1 remains eligible for VP-C1..VP-C3 qualification after current-profile admission; it does not itself assert a producing profile. v0.6 also makes recipe-family ownership, exact numeric version selection, authenticated definition matching, and no-older-live fallback executable while leaving CORE registry-bootstrap activation to a future profile, and evaluates presence-only `ClaimRequirement` members against the exact signed `IdentityBundle` under PCR-1..PCR-6 while excluding them from `VerifyResult` evidence. v0.5 makes `parserRules` conditional on the selected method's declared evaluation mode and rejects parser/method confusion before invocation; v0.4 registers the persistent Demos `demos-gcr-domain` method and permits distinct recipe families for one claim scheme; v0.3 adds complete `ClaimRequirement` qualification before §7.7.1 decision classification and binds Vet progression and terminal verification to the CORE §5.1 SR-2 lifecycle; v0.2 pins that a `VerifyResult` establishes **existence/validity, never control** — §7.3.2 area; and the `lei` **registration-status → decision** mapping, §7.4.1. **Depends on:** SR-2 (required), SR-3 (required for consensus-backed-proxy and evm-rpc methods); composes with W3C VC, TLSNotary, zkTLS / Reclaim. **Used by:** DACS-1 (claim verification), DACS-3 (pre-negotiation gate), DACS-5 (audit references).
+**Stage:** Vet (2nd of 5). **Status:** Draft — **DACS-2 v0.6** on the common DACS v0.1 baseline. v0.6 is an affected document in the declared CORE §11.1.2 **breaking pre-v1 corrective candidate**: existing Vet execution now requires authenticated current-profile invocation, aggregation, time, signer, result-set, registry, and receipt authority and rejects unsigned or caller-projected substitutes. The correction preserves the signed `VerifyResult` and `CompositeVerificationRecord` shapes and their domains, but the v0.6 label alone does not establish interoperability with pre-correction v0.6 execution behavior or conformance evidence. The existing unreleased v0.6 candidate also enforces exact `presentedBy` control independently of selector/member qualification, requalifies load-bearing result-backed presenter control or status at trusted current time, and requires a production `verifierIdentity` to prove control of the exact independently expected identity. A reusable `VerifyResult` v1 remains eligible for VP-C1..VP-C3 qualification after current-profile admission; it does not itself assert a producing profile. v0.6 also registers the method-native `acdc-vlei` method (§7.3.11), an additive registry entry that isn't usable until its open recipe pins are set. v0.6 also makes recipe-family ownership, exact numeric version selection, authenticated definition matching, and no-older-live fallback executable while leaving CORE registry-bootstrap activation to a future profile, and evaluates presence-only `ClaimRequirement` members against the exact signed `IdentityBundle` under PCR-1..PCR-6 while excluding them from `VerifyResult` evidence. v0.5 makes `parserRules` conditional on the selected method's declared evaluation mode and rejects parser/method confusion before invocation; v0.4 registers the persistent Demos `demos-gcr-domain` method and permits distinct recipe families for one claim scheme; v0.3 adds complete `ClaimRequirement` qualification before §7.7.1 decision classification and binds Vet progression and terminal verification to the CORE §5.1 SR-2 lifecycle; v0.2 pins that a `VerifyResult` establishes **existence/validity, never control** — §7.3.2 area; and the `lei` **registration-status → decision** mapping, §7.4.1. **Depends on:** SR-2 (required), SR-3 (required for consensus-backed-proxy and evm-rpc methods); composes with W3C VC, TLSNotary, zkTLS / Reclaim. **Used by:** DACS-1 (claim verification), DACS-3 (pre-negotiation gate), DACS-5 (audit references).
 
 ### 7.1 Abstract
 
 DACS-2 specifies how a party's claimed credentials are verified against authoritative sources during the Vet stage. It defines:
 
-- A **verification method registry** — a closed set (`verifiable-credential`, `tlsnotary`, `zktls`, `consensus-backed-proxy`, `oauth-attested`, `evm-rpc`, `domain-tls-control`, `self-signed`, `demos-gcr-domain`), each with input/output shape, trust model, and substrate requirements.
+- A **verification method registry** — a closed set (`verifiable-credential`, `tlsnotary`, `zktls`, `consensus-backed-proxy`, `oauth-attested`, `evm-rpc`, `domain-tls-control`, `self-signed`, `demos-gcr-domain`, `acdc-vlei`), each with input/output shape, trust model, and substrate requirements.
 - A **recipe registry** — a versioned, anchored lookup binding a DACS-1 claim scheme (`lei`, `finra-crd`, `domain`, …) to the method and parsing rules used to verify it.
 - A **uniform VerifyResult** — the method-agnostic, anchored record the rest of the stack consumes (decision, attestation reference, extracted data).
 - A **composite verification record** — the anchored artifact Vet produces, aggregating freshness checks, supplementary signals, and deal-specific claims; referenced by DACS-5.
@@ -36,9 +36,9 @@ Two further design failures DACS-2 avoids:
 - Treating each method as its own protocol. The uniform `VerifyResult` is the lingua franca — methods produce it, the stack consumes it.
 - Forcing one method onto all credentials. Public-registry credentials fit consensus-backed proxy/SR-3; private-data fit TLSNotary/zkTLS; cooperative-issuer fit W3C VC. The recipe registry routes each scheme; the stack stays method-agnostic.
 
-### 7.3 Verification methods (v0.5 closed registry)
+### 7.3 Verification methods (v0.6 closed registry)
 
-The v0.5 method set is closed. New methods are added in subsequent versions of DACS-2 by the governance process in chapter 11.
+The v0.6 method set is closed. New methods are added in subsequent versions of DACS-2 by the governance process in chapter 11.
 
 #### 7.3.1 Common contract
 
@@ -232,6 +232,87 @@ This method verifies a persistent domain-to-Demos-account binding already record
 
 On successful checks the method anchors the VerifyResult under CM-2 and returns `pass`. **Trust model:** Demos validator consensus and Ed25519; the historical TLS fetch is preserved as provenance, not re-performed. **Substrate:** Demos SR-2 resolution/finality.
 
+#### 7.3.11 acdc-vlei
+
+```
+type ACDCVLEIMethodInput = {
+  recipe: Recipe
+  identifier: string                   // the claim's canonical LEI
+  credentials: {
+    legalEntity: string                // Legal Entity vLEI credential, as received
+    issuer: string                     // Qualified vLEI Issuer credential, as received
+  }
+}
+
+type VLEIHolderBinding = {
+  holderBindingVersion: "1"
+  claim: ClaimReference                // the `lei` claim whose control is decided
+  holder: string                       // `holder` from the passing result
+  bundleHash: string                   // §6.3.2 bundle_hash of the presented bundle
+  sessionNonce: string                 // the nonce of this bundle presentation (§6.3.2)
+  signatures: { keyIndex: number; value: string }[]   // omitted from the hash
+}
+```
+
+This method checks a vLEI (verifiable Legal Entity Identifier). GLEIF's Root identifier delegates its External Delegated identifier. That one delegates the identifier of each Qualified vLEI Issuer and issues that issuer's credential [G1 5.5, 6.2; G4 6.5]. The qualified issuer issues the Legal Entity credential [G3 6.1]. The recipe's `protocol` pin names the exact ACDC, KERI and CESR versions that apply. Marks such as [G1 5.5] name a document and section in the source list below; every rule without a mark is set by DACS.
+
+- **(AVL-1) Pins.** A pin comes only from the signed recipe (§7.4.1), never from a caller, a presenter or a credential. Each text pin is a non-empty string; `maxStateAgeSec` and each limit is a positive JSON safe integer. If a pin is absent, `null` or outside these bounds, the check, a requirement that selects this method (AVL-14) and a control decision (AVL-16) MUST each give `error` before a source is read. Such a recipe MUST be `disabled`.
+- **(AVL-2) Limits.** The presenter answers for what it supplies: a credential that isn't JSON under CF-5, or exceeds `maxBytes` or `maxJsonDepth`, is `fail`. A key history or registry with more than `maxEvents` events is `error`; each is counted on its own. Every event that the verifier's own reading (AVL-10) returns for a key history or registry counts, also one returned as another version of an event. Events that only the presenter supplies are left out before counting. The chain is exactly the two credentials in the input, and the method follows no other link.
+- **(AVL-3) Identifiers.** The verifier MUST recompute the identifier of both credentials, of each of their blocks given in full, and of both schemas. A mismatch is `fail`. An identifier is a Blake3-256 digest [G2 2 item 4]. It covers the most compact form, in which each block is replaced by its own identifier [A Self-addressing Identifier (SAID) Fields].
+- **(AVL-4) Schemas and blocks.** The Legal Entity credential's `s` MUST equal `legalEntitySchema`, and the issuer credential's `s` MUST equal `issuerSchema`. A different schema, or a credential that doesn't validate against its schema, is `fail`. The presenter MUST give `a` of both credentials and `e` of the Legal Entity credential in full. A compact form may leave them out [G2 3], but here a missing block is `fail`. `s` and `r` may be given in full or as identifiers.
+- **(AVL-5) Key histories.** The verifier MUST verify the key histories of `rootDelegator`, of `rootIssuer` and of each credential's issuer from their first event. The issuer credential's issuer MUST be delegated by `rootDelegator`, and the Legal Entity credential's issuer by `rootIssuer`. A history that doesn't verify is `fail`. Each event follows the one before it by number and digest, and a rotation uses keys that were committed to before [K Tetrad bindings]. An event counts only with all of these [K Validation]:
+  - valid signatures of distinct controller keys that reach the signing threshold in force, which MUST be positive;
+  - valid signatures of distinct witnesses that reach the threshold the event itself states [K Backer threshold field];
+  - for an inception or rotation of a delegated identifier, its seal in the delegator's verified history [K Delegated event validation].
+
+  Events backed by a ledger registrar in place of witnesses [G1 6.3] can't be checked under this rule and are `indeterminate`.
+
+  This rule checks the thresholds that the events state, not the framework's minimum numbers of signers [G1 6.2] and witnesses [G1 6.3.1] for a Qualified vLEI Issuer. Those minimums are left to GLEIF's own qualification and delegation of the issuer.
+- **(AVL-6) Two versions.** Two different verified events at one position of a key history MUST NOT yield `pass` until they're reconciled [K Duplicity]. They're reconciled only when one is a recovery that the pinned protocol lets replace the other [K Superseding Recovery]; the history then continues from the recovery. Otherwise, or if the verifier can't tell, the result is `indeterminate`. The verifier's own reading can also return key events that aren't in the history it lists. Such an event is ignored only when the verifier knows that it doesn't count; in every other case the result is `indeterminate`. The verifier knows it only when one of these holds:
+  - a recovery in the listed history replaced the event;
+  - the event is well-formed, and at its place it fails AVL-5 for a reason that lies in the event itself or in what its controller supplied. Examples are a wrong digest, keys that weren't committed to before, and too few valid controller signatures. What others add can be missing from the reading, so too few valid witness signatures or a missing seal of the delegator is no such reason. The event's place is known when it's a first event, or when the event whose digest it names is in the listed history, or was returned and replaced by such a recovery.
+
+  So a malformed event, a verified event after the last listed one, and an event whose earlier event is missing are all `indeterminate`. The same holds for an event that lacks only its delegator's seal, enough valid witness signatures, or both, unless a listed recovery replaced it.
+- **(AVL-7) Issuance.** The registry of a credential is the one its `ri` names. A registry event counts only with its seal in the issuer's verified key history [A Transaction event logs (TELs) as ACDC state registries]. An event has a seal when the digest it states or its recomputed digest is sealed. If the two differ, the registry doesn't verify, unless every one of them that is sealed also belongs to an event returned unchanged. An event without a seal is ignored, also a malformed one, unless a sealed event follows it, directly or through others. So a withdrawal whose seal isn't in the issuer's history as read isn't noticed. The remaining events, listed or returned as another version and in whatever order, MUST follow each other by number and digest. A registry that doesn't verify, or has no counting issuance of the credential, is `fail`.
+- **(AVL-8) Chain.** The Legal Entity credential's `e.qvi.n` MUST equal the issuer credential's `d`, and its `i` MUST equal the issuer credential's `a.i` [G3 9.1; A Edge Section]. The issuer credential's `i` MUST equal `rootIssuer`. A mismatch is `fail`.
+- **(AVL-9) Withdrawal.** The verifier MUST check both credentials for withdrawal. A withdrawn credential is `fail` at once, whichever of the two it is. The framework makes two statements. A credential doesn't verify once one above it is revoked [G4 9 item 3]. Legal Entity credentials are invalid once a grace period has ended, 90 days after that revocation [G3 6.7 item 6]. This rule follows the first, so it refuses credentials that the second lets stand for up to 90 days.
+- **(AVL-10) State.** The verifier MUST read key histories and registries itself; state supplied only by the presenter doesn't count as read. State is `indeterminate` when it can't be read, when its read time is later than the check, or when it was read more than `maxStateAgeSec` before the check.
+- **(AVL-11) LEI.** The Legal Entity credential's `a.LEI`, the LEI of its holder [G3 9.1], MUST equal `identifier` character by character, with no case folding or trimming. A mismatch is `fail`.
+- **(AVL-12) Precedence.** An outcome under AVL-1 or AVL-2 ends the check. Every other rule MUST be evaluated as far as its own inputs are there. A rule that depends on state under AVL-6 or AVL-10 is itself `indeterminate`. Otherwise a `fail` MUST stand over an `indeterminate`.
+- **(AVL-13) Result.** A `pass` MUST set `data.acdcVlei` to the verified `holder` (`a.i` of the Legal Entity credential), `credential`, `registry`, `issuer`, `issuerCredential`, `issuerRegistry` and `stateReadAt`. `stateReadAt` is the earliest time, in unix ms, at which a history or registry used by the check was read. `validUntil`, when emitted, MUST be between `verifiedAt` and `verifiedAt + recipe.defaultMaxAgeSec * 1000`.
+- **(AVL-14) Selection.** The result method MUST be `acdc-vlei`. The result counts only for a requirement whose `parameters.verificationMethod` is `acdc-vlei`. For any other requirement it isn't a candidate under CRQ-2 or DACS-1 §6.3.3, and its recipe isn't resolved. A `lei` requirement that names no method therefore keeps the register look-up. A register look-up doesn't satisfy a requirement that names `acdc-vlei`.
+- **(AVL-15) Holder binding.** The holder signs `"dacs-vlei-holder-binding:v1:" || binding_hash`, where `binding_hash` follows §B.2 with `signatures` omitted. The verifier MUST accept the binding only when all of these hold:
+  - it passes CF-5, `maxBytes` and `maxJsonDepth`, and has the exact closed shape above. Each `keyIndex` is a non-negative integer, and each `value` is an Ed25519 signature in SIG-6 form;
+  - `claim` is CF-3-equal to the claim whose control is decided, which is `presentedBy` or another claim of the bundle used as controlled. `holder` equals `data.acdcVlei.holder`;
+  - `bundleHash` equals the recomputed hash of the presented bundle;
+  - `sessionNonce` equals the nonce admitted for exactly this bundle presentation, taken from its SN-4 admission. The check doesn't consume a nonce again. A nonce of another presentation is refused, also within one session;
+  - valid signatures of distinct current keys of the holder, each at position `keyIndex` of its key list, reach the holder's signing threshold. The holder's history is read and verified under AVL-2, AVL-5, AVL-6 and AVL-10. If the holder's identifier is delegated, so is its delegator's history, and that delegator MUST NOT itself be delegated.
+- **(AVL-16) Use and control.** A `pass` alone is existence only. Each use of a `pass`, for control or for a requirement, needs a state reading that is at most `maxStateAgeSec` old at that moment. The check's own reading counts while it's young enough. A new reading repeats AVL-2, AVL-5 to AVL-7, AVL-9 and AVL-10 for the credentials named in the result, and only a reading without a finding counts. Without such a reading the `pass` gives no control and doesn't count for the requirement, and the verifier runs the method again. The claim is controlled under DACS-1 §6.3.2 step (6) only when the result is also passing and fresh and a binding under AVL-15 was accepted for this presentation. A missing or rejected binding doesn't change the result.
+
+**Carriage.** The presenter sends the binding beside the bundle, for `bundleToVet` or `verifierIdentity`; it isn't a member of the bundle, the result or the composite record. The verifier MUST keep the accepted binding, the holder's history and the state reading it used with the admitted presentation, as long as SN-4 requires. A later reader repeats the decision at its original time from what was kept, so a later key rotation doesn't undo it. If something it needs is missing, the decision is `indeterminate`.
+
+**Age.** `defaultMaxAgeSec` is the outer limit of a result's age and applies when the consumer sets nothing (§7.6.1). `ClaimRequirement.maxAge` only tightens it, for the requirement that sets it (VP-C3). A withdrawal is noticed only at the next reading of the state.
+
+**What a pass proves.** The legal entity with this LEI held a valid vLEI when the state was read. With an accepted binding, its holder also took part in this session. It doesn't prove that the entity is trustworthy [G3 9.1], or which person acted.
+
+**Sources.** Read on 24 December 2026:
+
+| Mark | Document | Version |
+| --- | --- | --- |
+| G1 | GLEIF vLEI Ecosystem Governance Framework v4.0, Technical Requirements Part 1: KERI Infrastructure | 1.4, 2026-03-25 |
+| G2 | same, Technical Requirements Part 2: vLEI Credentials | 1.2, 2026-03-25 |
+| G3 | same, Legal Entity vLEI Credential Framework | 1.5, 2026-03-25 |
+| G4 | same, Qualified vLEI Issuer Identifier Governance Framework and vLEI Credential Framework | 1.6, 2026-03-25 |
+| A | [Authentic Chained Data Containers](https://trustoverip.github.io/kswg-acdc-specification/), Trust over IP | 1.1 |
+| K | [Key Event Receipt Infrastructure](https://trustoverip.github.io/kswg-keri-specification/), Trust over IP | 1.1 |
+| S | [GLEIF-IT/vLEI-schema](https://github.com/GLEIF-IT/vLEI-schema), commit `97850396f504bf8c4e19a42af3290e4b2618f50e` | schemas 1.0.0 |
+
+> **Note (non-normative).** Unconfirmed, and therefore open: which ACDC, KERI and CESR versions the published credentials follow (G2 1.1 names no version, and A calls the registry field `rd` where S requires `ri`); the value of GLEIF's External identifier; how the identifier in `ri` is derived; a maximum age of withdrawal state; and the form of an LEI, because ISO 17442 wasn't available. S labels both `a.i` and `a.LEI` "LE Issuer AID"; reading `a.i` as the holder follows A Edge Section.
+
+> **Note (non-normative).** The binding follows the challenge pattern of G1 6.10; its domain and the bundle hash are DACS's own. It's a separate document because `bundle_hash` covers `verifiedBy.contentHash`: a result can't contain the hash of a bundle that refers to it. A verifier notices only what its sources show; G1 3 recommends watchers for that. Credentials for persons in a role aren't covered.
+
+**Trust model:** GLEIF's pinned identifiers; the qualified issuer; the sources the verifier reads for key histories and registries. **Substrate:** SR-2.
+
 ### 7.4 Recipe registry
 
 A recipe binds a DACS-1 claim scheme to one verification-method family plus method-applicable evaluation rules and defaults. A scheme MAY have multiple recipe families when the methods prove materially different properties; the family identity is `(scheme, defaultMethod.kind)`.
@@ -329,6 +410,8 @@ type VerificationMethod =
 
   | { kind: "demos-gcr-domain" }
 
+  | { kind: "acdc-vlei"; protocol: string | null; rootIssuer: string | null; rootDelegator: string | null; legalEntitySchema: string; issuerSchema: string; maxStateAgeSec: number | null; limits: { maxBytes: number; maxJsonDepth: number; maxEvents: number } }  // null = unset pin (AVL-1)
+
 type IndeterminatePredicate =
 
   | { jsonPath: string } | { selector: string } | { xPath: string } | { matcher: string }
@@ -353,7 +436,8 @@ already produces the decision and output data.
   parser-consuming methods are `verifiable-credential`, `tlsnotary`, `zktls`,
   `consensus-backed-proxy`, and `evm-rpc`. The method-native methods are
   `oauth-attested`, `domain-tls-control`, `self-signed`, and
-  `demos-gcr-domain`. A later method registration MUST declare exactly one of
+  `demos-gcr-domain`. DACS-2 v0.6 adds the method-native `acdc-vlei`.
+  A later method registration MUST declare exactly one of
   these evaluation modes as part of that method's normative definition.
 - **(PRA-2) Recipe-shape validity and compatibility.** If `defaultMethod` or
   any member of `alternatives` is parser-consuming, `parserRules` is REQUIRED
@@ -391,7 +475,7 @@ already produces the decision and output data.
   `parserRules` follows PRA-2's read rule and PRA-3/PRA-4: the member is inert
   and never becomes a verifier input.
 
-**Existence/validity, never control (normative).** A DACS-2 `VerifyResult` establishes that the identifier is **real and currently valid at its authority** — it does **not**, and a `decision: "pass"` MUST NOT be read to, establish that the presenter *controls* the identifier. Control is a **DACS-1** property (DACS-1 §6.3.2 step (6)): proven by the bundle presentation signature (`key:`), the anchored address-key linkage (`cci-xm:`), or a credential **holder-binding** proof (§7.3.2) for VC/vLEI claims. A bare-registry method (`consensus-backed-proxy`, e.g. `lei` at GLEIF) resolves a *public* identifier with no key-binding, so it can only ever establish existence — never control — whatever it resolves and wherever the result is stored.
+**Existence/validity, never control (normative).** A DACS-2 `VerifyResult` establishes that the identifier is **real and currently valid at its authority** — it does **not**, and a `decision: "pass"` MUST NOT be read to, establish that the presenter *controls* the identifier. Control is a **DACS-1** property (DACS-1 §6.3.2 step (6)): proven by the bundle presentation signature (`key:`), the anchored address-key linkage (`cci-xm:`), or a credential **holder-binding** proof (§7.3.2, §7.3.11 AVL-15) for VC/vLEI claims. A bare-registry method (`consensus-backed-proxy`, e.g. `lei` at GLEIF) resolves a *public* identifier with no key-binding, so it can only ever establish existence — never control — whatever it resolves and wherever the result is stored.
 
 **ParserSpec semantics (normative).** When PRA-3 selects a parser-consuming method, the verifier applies the recipe's ParserSpec to that method's authenticated disclosed content to produce a decision and an optional extracted-data map:
 
@@ -451,7 +535,7 @@ recipe.parserRules = {
 
 A consumer requiring a *current* LEI applies its own risk policy to `indeterminate` (DACS-3 retry-vs-proceed-vs-block); the recipe MUST NOT pre-collapse it to `fail`. **`RETIRED → indeterminate` is a steward decision:** a wound-down entity *was* validly registered, so it reads as "validly-issued, not-current" rather than a false claim — `fail` is the documented alternate under a strict "valid-today" reading. `resolvedEntity` is the NFC-normalized `entity.legalName.name` (the `dataMap.legalName` above). The mapping was source-grounded against **LEI-CDF 3.1** and confirmed by independent implementations converging on the ISSUED / LAPSED / RETIRED rows.
 
-#### 7.4.2 v0.4 recipe registry contents
+#### 7.4.2 v0.6 recipe registry contents
 
 The registry contains one or more recipe families per scheme registered in chapter 6. Each recipe is anchored via SR-2 at a steward-controlled address. Implementations MUST resolve recipes from the canonical addresses listed in the recipe-registry index document (`dacs2:registry:v0.1` until the steward publishes its signed successor). Default methods per family:
 
@@ -461,6 +545,7 @@ The registry contains one or more recipe families per scheme registered in chapt
 | did | verifiable-credential (DID-bound) or self-signed (key-bound) | Per DID method |
 | erc8004 | evm-rpc | Reads token owner |
 | lei | consensus-backed-proxy against api.gleif.org/api/v1/lei-records/{identifier} | JSON parser; GLEIF JSON-API |
+| lei | acdc-vlei | vLEI credential chain; a separate family (RA-6), never an alternative of the register look-up; only for a requirement that names it (AVL-14); not usable until the steward sets the open pins (AVL-1) |
 | finra-crd | consensus-backed-proxy against api.brokercheck.finra.org/search/individual/{identifier} | JSON; FINRA BrokerCheck JSON API (not the HTML site) |
 | sam-uei | consensus-backed-proxy against api.sam.gov/entity-information/v3/entities?ueiSAM={identifier} | JSON; SAM.gov Entity API |
 | ofac-clear | consensus-backed-proxy against sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML | XML; full SDN List download; negativeMatch: true; parser searches for {identifier} entity |
@@ -471,6 +556,28 @@ The registry contains one or more recipe families per scheme registered in chapt
 | domain | demos-gcr-domain | Persistent Demos `web2.domain` GCR binding; does not imply fresh control |
 | platform:<provider> | oauth-attested | Provider-specific |
 | stripe-connect | oauth-attested (provider="stripe") | Stripe-specific scopes |
+
+*Recipe values (`lei`, `acdc-vlei`):*
+
+```
+defaultMethod: {
+  kind: "acdc-vlei",
+  protocol: null,          // open: exact ACDC, KERI and CESR versions
+  rootIssuer: null,        // open: GLEIF's External Delegated identifier, which issues the
+                           // qualified issuers' credentials (G1 5.5); not the Root identifier
+  // GLEIF's Root identifier, published in G1 5.1; it delegates rootIssuer:
+  rootDelegator: "EDP1vHcw_wc4M__Fj53-cJaBnZZASd-aMTaSyWEQ-PC2",
+  // $id values in GLEIF-IT/vLEI-schema, schema version 1.0.0,
+  // commit 97850396f504bf8c4e19a42af3290e4b2618f50e:
+  legalEntitySchema: "ENPXp1vQzRF6JwIuS-mp2U8Uf1MoADoP_GqQ62VsDZWY",
+  issuerSchema: "EBfdlu8R27Fbx-ehrqwImnK-8Cm79sqbAQ4MmvEAYqao",
+  maxStateAgeSec: null,    // open: no source names a maximum age
+  // proposed by DACS; maxEvents also refuses an issuer with a longer history or registry:
+  limits: { maxBytes: 1048576, maxJsonDepth: 16, maxEvents: 1000 }
+}
+defaultMaxAgeSec: 31536000 // outer limit, set by DACS: the published schema has no end date
+availability: "disabled"   // until every pin is set (AVL-1)
+```
 
 **Authority API stability.** The endpoints above are the canonical structured-data endpoints offered by each authority as of v0.1 publication. Authority APIs change; recipes MUST be re-anchored when endpoint URLs or response formats change materially. See §7.4.4 for the recipe-track governance that makes this operational.
 
@@ -494,7 +601,8 @@ A verifier MUST resolve a recipe by:
 2. deriving the exact recipe family required by the listing or authenticated
    evidence. Its identity is `(scheme, defaultMethod.kind)`. A listing selects
    the method with `ClaimRequirement.parameters.verificationMethod`, while Demos
-   GCR metadata selects `demos-gcr-domain` only when no method was required;
+   GCR metadata selects `demos-gcr-domain` only when no method was required.
+   For `lei`, `acdc-vlei` is derived only when the listing names it (AVL-14);
 3. derive NFC comparison keys without changing index or definition bytes, then
    match entries whose `id` is the claim scheme. If the requirement carries a
    `recipeVersion`, select the one entry with that exact numeric version without
@@ -524,7 +632,7 @@ A verifier MUST resolve a recipe by:
    the pin operationally, but because it is off-chain, mutable, and unsigned
    (§10.3.2), it is not replay authority.
 
-A consumer of an existing VerifyResult selects its recipe by the exact triple `(scheme, method, recipeVersion)`. It MUST reject an ambiguous or missing family and MUST NOT silently substitute a different method. For `domain`, a requirement whose `parameters.verificationMethod` is `domain-tls-control` is therefore not satisfied by `demos-gcr-domain`, and vice versa.
+A consumer of an existing VerifyResult selects its recipe by the exact triple `(scheme, method, recipeVersion)`. It MUST reject an ambiguous or missing family and MUST NOT silently substitute a different method. For `domain`, a requirement whose `parameters.verificationMethod` is `domain-tls-control` is therefore not satisfied by `demos-gcr-domain`, and vice versa. For `lei`, AVL-14 applies.
 
 This mirrors the rail-side `railVersion` pin (§9.3) and is the mechanism that protects an in-flight session from a steward shipping a recipe revision mid-session.
 
@@ -1190,6 +1298,8 @@ preflight_qualification(record, cr, registry):
 
   scopedResults := find_all_results(record, cr.scheme)
 
+  if cr.parameters.verificationMethod != "acdc-vlei": remove every "acdc-vlei" result from scopedResults (AVL-14)
+
   selectedMethods := {cr.parameters.verificationMethod} when present, otherwise the distinct r.method values in scopedResults
 
   for selectedMethod in selectedMethods:
@@ -1357,7 +1467,7 @@ equal-predicate cache provenance. `find_all_results` and
 references, hashes, signatures, recipe authority, attestations, and governing
 freshness windows have passed those checks. Before classification, the verifier MUST bind the composite record and registry pin to authenticated authority for the same `jobId`. During production the authority is the orchestrator-owned active `SessionContext` supplied at the CORE §B.5 phase-handler boundary, not a caller-deserialised assertion. The required `VetCredentialsInput.sessionContext` MUST be that context; `VetCredentialsInput.jobId` and `sessionContext.jobId` MUST equal `record.jobId`; and its separate `recipeRegistryVersion` MUST exactly equal `sessionContext.recipeRegistryVersion` before registry resolution. Production aggregation MUST use the exact `VetCredentialsInput.requirement` carried at that phase boundary; a separately supplied aggregation projection is not an input and cannot substitute for it. This execution binding fixes the bytes evaluated and later covered by `requirementHash`; it does not by itself authenticate who authored or accepted a complementary non-Listing requirement. A producer or ST-11 auditor MUST NOT treat the phase input, Composite signature, or `requirementHash` as proof of that requirement's cross-party provenance. During replay or later consumption the authority is a cryptographically verified, signed `AttestationBundle` or `FaultAttestationBundle`: its `jobId` MUST equal `record.jobId`, its `vetRecords` MUST contain the exact `AttestationRef` being aggregated, and that reference MUST dereference to the same hash- and signature-verified §7.7.2 record. The CORE-canonical hash of the `BundleRequirement` being aggregated MUST equal that signed record's `requirementHash`. Every projected result participating in aggregation MUST be obtained by dereferencing a `VerifyResultRef` committed by that record and validating its content hash and signature. The resolved set MUST correspond one-to-one with the complete ordered union of the record's `freshness` and `dealSpecific` references: no committed reference may be omitted, duplicated, or replaced, and no uncommitted result may be introduced. (`supplementary` contains `SupplementarySignal` values, not `VerifyResultRef` values, and remains outside this result-resolution set.) Caller-supplied requirements or result projections cannot substitute for authenticated bytes. Replay derives the existing numeric registry pin only from the verified bundle's `recipeRegistryVersion`; this is bundle-authenticated version selection, not CORE descriptor-authenticated historical replay. An unsigned `SessionRecord` MUST NOT supply replay authority. A standalone record, a missing or mismatched production input, a production pin mismatch, a missing/invalid/substituted replay bundle, record reference, requirement, or result projection, or a missing, invalid, or unresolvable registry snapshot fails aggregation closed as `error`. A consumer MUST NOT infer the registry version from the record, an unsigned session record, or current registry state. It also MUST NOT infer or attach a registry-bootstrap descriptor hash to this existing replay contract. The `ClaimRequirement.maxAge` predicate is an additional listing-declared bound and cannot widen that baseline window. A result-resolution failure retains its existing rejected or `indeterminate` disposition and MUST NOT be converted into an applicable result.
 
-(CRQ-2) A verifier MUST derive one effective recipe family and expected version for every candidate result under a `ClaimRequirement`. The selected method is `cr.parameters.verificationMethod` when the listing selects one, otherwise `r.method` from the authenticated evidence. Under RA-6 it MUST resolve to exactly one owning family `(cr.scheme, Recipe.defaultMethod.kind)`; an alternative method retains that owning family rather than creating a separate family. If the listing selects a method, `r.method` MUST equal it. The expected version is the explicit numeric `cr.recipeVersion` when present, otherwise the unique greatest numeric version for that exact family in the authenticated registry snapshot selected by CRQ-1's production or replay authority. Entry lookup and scheme equality use derived NFC keys without changing authenticated bytes, and versions are never coerced. Every selected family and explicit or implicit version MUST resolve before any requirement is classified. Missing family metadata, an absent explicit version, an unavailable or unclassifiable possibly-latest family candidate, or an absent implicit latest version returns `error`; it MUST NOT become an empty applicable set or a counterparty `fail`. Eligibility is applied only after unique version selection. If the implicit latest entry is not `live`, aggregation returns `error` and MUST NOT fall back to an older live version. An explicit version is checked under RAV-1 through RAV-4. Once this preflight succeeds, the verifier applies method and exact-version equality plus age qualification before a result participates in decision classification. An omitted `ClaimRequirement.recipeVersion` therefore does not disable family-aware version qualification. A `pass` additionally satisfies its `ClaimRequirement` only when `parameters_match` is true; `verificationMethod` is matched against `r.method`, while every other required parameter is matched against authenticated `r.data`. A missing authenticated parameter value therefore makes that `pass` a constraint failure. An applicable current-session `error` or `indeterminate` retains its decision without requiring extracted data that the unsuccessful or inconclusive verification may not have produced; VP-C1 separately prevents an unbound cross-session non-pass from carrying a predicate-sensitive decision into this set. A result outside the selected method family, resolved effective recipe version, or age bound is not current evidence for that requirement and does not participate, regardless of its decision. `verificationRequired` remains the DACS-1 policy controlling whether verification is required; it does not create a field on `VerifyResult`.
+(CRQ-2) A verifier MUST derive one effective recipe family and expected version for every candidate result under a `ClaimRequirement`. The selected method is `cr.parameters.verificationMethod` when the listing selects one, otherwise `r.method` from the authenticated evidence. An `acdc-vlei` result is a candidate only when the listing selects that method (AVL-14). Under RA-6 it MUST resolve to exactly one owning family `(cr.scheme, Recipe.defaultMethod.kind)`; an alternative method retains that owning family rather than creating a separate family. If the listing selects a method, `r.method` MUST equal it. The expected version is the explicit numeric `cr.recipeVersion` when present, otherwise the unique greatest numeric version for that exact family in the authenticated registry snapshot selected by CRQ-1's production or replay authority. Entry lookup and scheme equality use derived NFC keys without changing authenticated bytes, and versions are never coerced. Every selected family and explicit or implicit version MUST resolve before any requirement is classified. Missing family metadata, an absent explicit version, an unavailable or unclassifiable possibly-latest family candidate, or an absent implicit latest version returns `error`; it MUST NOT become an empty applicable set or a counterparty `fail`. Eligibility is applied only after unique version selection. If the implicit latest entry is not `live`, aggregation returns `error` and MUST NOT fall back to an older live version. An explicit version is checked under RAV-1 through RAV-4. Once this preflight succeeds, the verifier applies method and exact-version equality plus age qualification before a result participates in decision classification. An omitted `ClaimRequirement.recipeVersion` therefore does not disable family-aware version qualification. A `pass` additionally satisfies its `ClaimRequirement` only when `parameters_match` is true; `verificationMethod` is matched against `r.method`, while every other required parameter is matched against authenticated `r.data`. A missing authenticated parameter value therefore makes that `pass` a constraint failure. An applicable current-session `error` or `indeterminate` retains its decision without requiring extracted data that the unsuccessful or inconclusive verification may not have produced; VP-C1 separately prevents an unbound cross-session non-pass from carrying a predicate-sensitive decision into this set. A result outside the selected method family, resolved effective recipe version, or age bound is not current evidence for that requirement and does not participate, regardless of its decision. `verificationRequired` remains the DACS-1 policy controlling whether verification is required; it does not create a field on `VerifyResult`.
 
 For CRQ-2, a selected alternative method is not a new family. The verifier MUST derive its unique owning `(scheme, defaultMethod.kind)` family from authenticated Recipe definitions under RA-6, including each definition’s `alternatives`. It then performs numeric version selection within that owning family, preserving the selected method for `VerifyResult.method` matching. An explicit pin MUST also belong to that family and support that method. Missing or ambiguous ownership remains `error`; a caller-provided alias or latest hint cannot establish ownership.
 
@@ -1521,7 +1631,7 @@ Re-running vet-credentials with the same inputs MUST produce the same composite-
 
 | Role | Requirements |
 | --- | --- |
-| Method implementer | CM-1 through CM-5 |
+| Method implementer | CM-1 through CM-5; AVL-1 through AVL-16 for `acdc-vlei` |
 | Recipe author | RA-1 through RA-6; PRA-1 through PRA-5; PSP field semantics (§7.4.1) when declaring a ParserSpec |
 | Recipe-availability consumer | RAV-1 through RAV-4 |
 | Recipe steward (availability & governance) | RAV-5 through RAV-7; GOV-2; PA-1 through PA-3 |
@@ -1533,7 +1643,7 @@ Re-running vet-credentials with the same inputs MUST produce the same composite-
 
 **Method-pluggable registry vs single method.** No single approach fits every credential (cooperative-issuer → W3C VC; private-data → zkTLS; public-registry → consensus-backed proxy). The registry routes by type; the stack consumes a uniform `VerifyResult`.
 
-**Closed method set vs open.** An open registry makes conformance untestable (a verifier could declare an arbitrary method producing unvalidatable results). v0.5 ships nine methods covering the established attestation patterns; new ones come via the steward's acceptance process, as in DACS-1.
+**Closed method set vs open.** An open registry makes conformance untestable (a verifier could declare an arbitrary method producing unvalidatable results). v0.6 registers ten methods covering the established attestation patterns; new ones come via the steward's acceptance process, as in DACS-1.
 
 **Recipe-family-per-scheme vs general-purpose protocol.** A general-purpose fetch endpoint would lose the structured parser rules, success-criterion semantics, and negative-match pattern recipes encode. Recipes are small, family-scoped within a scheme, and capture each authority's messy response format.
 

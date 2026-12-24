@@ -180,7 +180,7 @@
       "status": "golden",
       "reason": "steward-corrected from §B.7 + executable exact-membership predicate",
       "want": {
-        "count": 46,
+        "count": 47,
         "separators": [
           "dacs-agreement:v1:",
           "dacs-amendment:v1:",
@@ -227,7 +227,8 @@
           "dacs-sealed-selection-receipt:v1:",
           "dacs-session-binding:v1:",
           "dacs-transcript:v1:",
-          "dacs-verifyresult:v1:"
+          "dacs-verifyresult:v1:",
+          "dacs-vlei-holder-binding:v1:"
         ],
         "historicalImport": {
           "operation": "legacy-import",

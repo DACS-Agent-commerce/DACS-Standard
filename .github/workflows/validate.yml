@@ -101,6 +101,9 @@ jobs:
       - name: Verify domain-claim GCR vectors are deterministic
         run: python3 scripts/generate_domain_gcr_vectors.py --check
 
+      - name: Verify vLEI credential vectors are deterministic
+        run: python3 scripts/generate_acdc_vlei_vectors.py --check
+
       - name: Verify SR-2 resolution vectors are deterministic
         run: python3 scripts/generate_sr2_resolution_vectors.py --check
       - name: Verify phase-bound delivery vectors are deterministic

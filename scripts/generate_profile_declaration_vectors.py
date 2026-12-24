@@ -566,6 +566,15 @@ def binding_and_signer() -> list[dict]:
     padded["signature"]["value"] += "=="
     padded_unreadable = declaration(UNREADABLE, BUYER, "claim", signer_key="wallet")
     padded_unreadable["signature"]["value"] += "=="
+
+    def before_the_read(name: str, note: str, check: str, **envelope) -> dict:
+        """The linkage is unreadable, so a verifier that reads it refuses for that instead."""
+        return vector(name, note, [
+            issue("buyer", UNREADABLE, "claim"),
+            receive("buyer", UNREADABLE,
+                    declaration(UNREADABLE, BUYER, "claim", signer_key="wallet",
+                                signature_extra=envelope), refuse("CPA-6", check))])
+
     return [
         seller_case("jobid-of-another-session", "The right nonce, but another jobId is signed.",
                     by_seller(jobId=OTHER_JOB), refuse("CPA-6", "bound-jobId")),
@@ -605,6 +614,16 @@ def binding_and_signer() -> list[dict]:
                    issue("buyer", UNREADABLE, "claim"),
                    receive("buyer", UNREADABLE, padded_unreadable,
                            refuse("CPA-6", "signature-encoding"))]),
+        before_the_read("one-byte-signature-value-for-an-unreadable-linkage",
+                        "The value has the SIG-6 spelling but decodes to one byte. No Ed25519 "
+                        "signature has that length, so the SR-1 linkage is not read.",
+                        "signature-length", value="AA"),
+        before_the_read("unsupported-signature-algorithm-for-an-unreadable-linkage",
+                        "ComponentSignature registers this algorithm, but the buyer verifies "
+                        "Ed25519 only, so it does not read the SR-1 linkage. A verifier that "
+                        "supports the algorithm reads it and refuses too: the linkage is "
+                        "unreadable.",
+                        "signature-algorithm", algorithm="ecdsa-secp256k1"),
         claim_case("lei-claim-has-no-control-key",
                    "A registry lookup would show that the identifier exists, not who controls it.",
                    LEI, "wallet", refuse("CPA-6", "control-key")),

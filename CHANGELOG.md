@@ -38,7 +38,8 @@ The format used per release:
   other profile or archival path is selected. A new `jobId` stays possible. A
   failure before the pin comparison allows a new challenge. Only a `key:` claim,
   or a `cci-xm:` claim with a finalized, unrevoked SR-1 key linkage, can use a
-  declaration.
+  declaration. The linkage is read only after the spelling, the algorithm and
+  the decoded length of the signature value have passed.
 - **Record** — it admits only while the configured pin of the party that relies
   on it equals the recorded pin. `PROFILE.md` alone states which pin is
   admissible for live operation.
@@ -48,7 +49,7 @@ The format used per release:
   optional mechanism, a new artifact type, and the new domain
   `dacs-profile-declaration:v1:`. No released field, signed shape, domain, or
   document version changes. Candidate vector set
-  `profile-declaration-admission-v0.3` (112 vectors). The §B.7 registry golden
+  `profile-declaration-admission-v0.3` (114 vectors). The §B.7 registry golden
   grows from 46 to 47 separators, and the walkthrough pins follow.
 
 ### Changed — `cci-tlsn` stored-proof check (DACS-2 §7.3.3; PSP-3)

@@ -1179,10 +1179,16 @@ signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
     §6.3.2 step 6 binds to it.
 
   The verifier MAY read that linkage before admission, but only after the first
-  two checks have passed and `signature.value` has the SIG-6 form. It MUST read
-  it from finalized SR-1 state, current and not revoked under DACS-1 §6.6, and
-  never from an index alone. A linkage that it cannot read this way fails the
-  check.
+  two checks and all of these have passed:
+  - `signature.value` has the SIG-6 spelling;
+  - the verifier supports `signature.algorithm`, so that it can verify the
+    signature once it has the key;
+  - the decoded value has a length that this algorithm allows.
+
+  A declaration that fails one of these three fails CPA-6 without a read. The
+  verifier MUST read the linkage from finalized SR-1 state, current and not
+  revoked under DACS-1 §6.6, and never from an index alone. A linkage that it
+  cannot read this way fails the check.
 
   The verifier MUST refuse every other claim. The step 6 proofs for VC, vLEI,
   and `domain:` claims need an artifact that rule 3 withholds until admission.

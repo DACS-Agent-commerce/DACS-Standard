@@ -223,8 +223,8 @@
     },
     "linkagesNote": "What the verifier reads for each claim. `read` is where the answer comes from: the substrate, an index alone, or nowhere (`unavailable`). The lei, did and domain entries are keys that an implementation could find somewhere; CPA-6 gives them no meaning, so a verifier that uses them accepts what it must refuse."
   },
-  "count": 112,
-  "hash": "6eec94081c2aa55baf6c6c9b4738bbf5bd5e2ac55adf4da8b033f76f267df1dd",
+  "count": 114,
+  "hash": "d05512eec28134faea5459626b7ed98602f4058ecc9c3de322e7cd0904ee101f",
   "vectors": [
     {
       "name": "both-directions-admitted",
@@ -3289,6 +3289,76 @@
             "verdict": "reject",
             "rule": "CPA-6",
             "check": "signature-encoding"
+          }
+        }
+      ]
+    },
+    {
+      "name": "one-byte-signature-value-for-an-unreadable-linkage",
+      "expected": "reject",
+      "note": "The value has the SIG-6 spelling but decodes to one byte. No Ed25519 signature has that length, so the SR-1 linkage is not read.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x0000000000000000000000000000000000000118",
+          "expected": [
+            "cci-xm:evm:8453:0x0000000000000000000000000000000000000118"
+          ],
+          "nonce": "b14f495e09e293e06748516439fcc7f6",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x0000000000000000000000000000000000000118",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"cci-xm:evm:8453:0x0000000000000000000000000000000000000118\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b14f495e09e293e06748516439fcc7f6\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"cci-xm:evm:8453:0x0000000000000000000000000000000000000118\",\"value\":\"AA\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-6",
+            "check": "signature-length"
+          }
+        }
+      ]
+    },
+    {
+      "name": "unsupported-signature-algorithm-for-an-unreadable-linkage",
+      "expected": "reject",
+      "note": "ComponentSignature registers this algorithm, but the buyer verifies Ed25519 only, so it does not read the SR-1 linkage. A verifier that supports the algorithm reads it and refuses too: the linkage is unreadable.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x0000000000000000000000000000000000000118",
+          "expected": [
+            "cci-xm:evm:8453:0x0000000000000000000000000000000000000118"
+          ],
+          "nonce": "b14f495e09e293e06748516439fcc7f6",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x0000000000000000000000000000000000000118",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"cci-xm:evm:8453:0x0000000000000000000000000000000000000118\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b14f495e09e293e06748516439fcc7f6\",\"signature\":{\"algorithm\":\"ecdsa-secp256k1\",\"signer\":\"cci-xm:evm:8453:0x0000000000000000000000000000000000000118\",\"value\":\"uWLCyq4L29NdOuBw3TruKcCIAuDZv72KEjgGxaTn2TLeoelQMBws4kun4Nzv1DvRxhXwxCyBXTCh5SNOk_4DCw\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-6",
+            "check": "signature-algorithm"
           }
         }
       ]

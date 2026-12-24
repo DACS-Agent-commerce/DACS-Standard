@@ -318,10 +318,14 @@ REFUSED_AGAIN_LATER = {
     "not-an-object": (ReadsAnyValue, "nonce-issued"),
     "declaration-used-twice": (without("nonce-unconsumed"), "record-new"),
     "jobid-in-lowercase": (without("spelling"), "bound-jobId"),
-    "unknown-signature-algorithm": (without("spelling"), "signature"),
+    "unknown-signature-algorithm": (without("spelling"), "signature-algorithm"),
     "nonce-missing": (AnyNonce, "closed-members"),
     "padded-signature-value-for-an-unreadable-linkage": (
-        without("signature-encoding"), "linkage-readable"),
+        LenientSignatureValue, "linkage-readable"),
+    "one-byte-signature-value-for-an-unreadable-linkage": (
+        without("signature-length"), "linkage-readable"),
+    "unsupported-signature-algorithm-for-an-unreadable-linkage": (
+        without("signature-algorithm"), "linkage-readable"),
     "module-missing": (without("closed-members"), "modules-equal"),
     "module-added": (without("closed-members"), "modules-equal"),
     "release-is-a-tag-name": (without("spelling"), "release-equal"),
@@ -439,8 +443,11 @@ class Ledger(unittest.TestCase):
                 self.assertEqual(received[:kept], party.evidence)
                 self.assertEqual(records, len(party.records))
 
-    def test_linkage_is_read_only_after_the_checks_that_need_no_lookup(self):
-        """CPA-4 and CPA-6: a read needs an open nonce, a closed and bound record, and SIG-6."""
+    def linkage_reads(self, change):
+        """Send a changed declaration and then the right one under one challenge.
+
+        Returns the check that refused the first, and the reads after each of the two.
+        """
         reads = []
 
         class Linkages(dict):
@@ -449,22 +456,44 @@ class Ledger(unittest.TestCase):
                 return super().__getitem__(claim)
 
         issued, received, _ = VECTORS["cci-xm-claim-admitted-through-its-linkage"]["steps"]
+        party = P.Party(DATA["fixture"]["parties"]["buyer"],
+                        Linkages(DATA["fixture"]["linkages"]))
+        P.apply_step(party, issued)
         declared = json.loads(received["received"])
-        unread = (
-            {**declared, "sessionNonce": "00" * 16}, {**declared, "note": "open"},
-            {**declared, "jobId": "01J00000000000000000000002"},
-            {**declared, "signature": {**declared["signature"], "signer": declared["verifier"]}},
-            {**declared, "signature": {**declared["signature"],
-                                       "value": declared["signature"]["value"] + "=="}},
-        )
-        for document, count in [*((document, 0) for document in unread), (declared, 1)]:
-            with self.subTest(count=count, nonce=document["sessionNonce"], members=len(document)):
-                reads.clear()
-                party = P.Party(DATA["fixture"]["parties"]["buyer"],
-                                Linkages(DATA["fixture"]["linkages"]))
-                P.apply_step(party, issued)
-                P.apply_step(party, {**received, "received": json.dumps(document)})
-                self.assertEqual(count, len(reads))
+        changed = {**declared, **change,
+                   "signature": {**declared["signature"], **change.get("signature", {})}}
+        first = P.apply_step(party, {**received, "received": json.dumps(changed)})
+        after_the_first = len(reads)
+        P.apply_step(party, received)
+        return first.check, after_the_first, len(reads)
+
+    def test_linkage_is_read_only_after_the_checks_that_need_no_lookup(self):
+        """CPA-4..CPA-6: nonce, closed and bound record, then SIG-6, algorithm and length."""
+        def zeros(length):
+            return base64.urlsafe_b64encode(bytes(length)).decode("ascii").rstrip("=")
+
+        for change, check in (
+            ({"sessionNonce": "00" * 16}, "nonce-issued"),
+            ({"note": "open"}, "closed-members"),
+            ({"release": "main"}, "spelling"),
+            ({"jobId": "01J00000000000000000000002"}, "bound-jobId"),
+            ({"signature": {"signer": "key:00"}}, "signer-is-participant"),
+            ({"signature": {"value": zeros(64) + "=="}}, "signature-encoding"),
+            ({"signature": {"value": zeros(1)}}, "signature-length"),
+            ({"signature": {"value": zeros(63)}}, "signature-length"),
+            ({"signature": {"value": zeros(65)}}, "signature-length"),
+            ({"signature": {"algorithm": "ecdsa-secp256k1"}}, "signature-algorithm"),
+            ({"signature": {"algorithm": "sr1-aggregate"}}, "signature-algorithm"),
+        ):
+            with self.subTest(change=change):
+                self.assertEqual((check, 0), self.linkage_reads(change)[:2])
+
+    def test_a_challenge_allows_one_linkage_read_without_a_valid_signature(self):
+        """What the checks before the read leave open: whoever knows the challenge can
+        cause its one read with 64 arbitrary bytes. The attempt consumes the nonce."""
+        zero_bytes = {"signature": {"value": "A" * 86}}
+        self.assertEqual(("signature", 1, 1), self.linkage_reads(zero_bytes))
+        self.assertEqual((None, 1, 1), self.linkage_reads({}))
 
     def test_record_holds_the_own_pin_and_no_received_object(self):
         party = self.buyer_after("both-directions-admitted")

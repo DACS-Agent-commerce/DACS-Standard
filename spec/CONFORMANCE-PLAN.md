@@ -181,15 +181,17 @@ A cross-cutting test category that every conforming implementation runs once:
   pin, and admission records. Admit a `key:` and a `cci-xm:` participant, in
   both directions. Refuse a declaration that is reused, late, relayed,
   reflected, open, wrongly signed, or without a supported control key, and one
-  that states another pin. Consume the nonce on the first attempt, also a
-  failed one. After an authenticated other pin, refuse the whole session: no
-  challenge, open challenge, or record for that `jobId` admits any participant.
-  After a failure in CPA-4..CPA-6, allow a new challenge. Answer no challenge
-  whose `jobId` is refused or, on first contact, already known. Refuse a second
-  open challenge, a second record, and a record under another configured pin.
-  Use only the verifier's own record as trusted context, never the declaration,
-  and refuse a declaration as conformance or rule 5 evidence. After admission,
-  run the later artifact checks unchanged.
+  that states another pin. Read an SR-1 linkage only after the spelling, the
+  algorithm, and the decoded length of the signature value have passed. Consume
+  the nonce on the first attempt, also a failed one. After an authenticated
+  other pin, refuse the whole session: no challenge, open challenge, or record
+  for that `jobId` admits any participant. After a failure in CPA-4..CPA-6,
+  allow a new challenge. Answer no challenge whose `jobId` is refused or, on
+  first contact, already known. Refuse a second open challenge, a second record,
+  and a record under another configured pin. Use only the verifier's own record
+  as trusted context, never the declaration, and refuse a declaration as
+  conformance or rule 5 evidence. After admission, run the later artifact checks
+  unchanged.
 
 ### 14.7 Governance (GOV-1..GOV-3)
 

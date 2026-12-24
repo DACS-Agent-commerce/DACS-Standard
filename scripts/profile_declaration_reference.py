@@ -8,8 +8,8 @@ can prove that it reached its own gate and none before it.
 
 The model takes the nonce, the clock reading and the SR-1 linkage as inputs; a
 deployment gets them from its random source, its trusted clock and SR-1. Only
-Ed25519 is implemented. Every other algorithm refuses here, which does not
-narrow the algorithms that ``ComponentSignature`` registers.
+Ed25519 is implemented. Every other algorithm refuses here, before any linkage is
+read, which does not narrow the algorithms that ``ComponentSignature`` registers.
 """
 from __future__ import annotations
 
@@ -39,6 +39,7 @@ MEMBERS = {
 }
 SIGNATURE_MEMBERS = {"algorithm", "signer", "value"}
 ALGORITHMS = {"ed25519", "ecdsa-secp256k1", "sr1-aggregate"}
+SIGNATURE_LENGTHS = {"ed25519": 64}  # the algorithms implemented here, decoded length in bytes
 
 JOB_ID = re.compile(r"[0-7][0-9A-HJKMNP-TV-Z]{25}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
@@ -272,15 +273,20 @@ class Party:
         ))
 
     def _signed(self, document: dict) -> None:
+        """CPA-6: every check that needs no lookup comes before the linkage read."""
         signature = document["signature"]
+        algorithm = signature["algorithm"]
         self._require("CPA-6", "signer-is-participant",
                       signature["signer"] == document["participant"])
         value = self._decode(signature["value"])
         self._require("CPA-6", "signature-encoding", value is not None)
+        self._require("CPA-6", "signature-algorithm", algorithm in SIGNATURE_LENGTHS)
+        self._require("CPA-6", "signature-length",
+                      len(value) == SIGNATURE_LENGTHS.get(algorithm, len(value)))
         key = self._control_key(document["participant"])
         self._require("CPA-6", "control-key", key is not None)
         self._require("CPA-6", "signature",
-                      signature["algorithm"] == "ed25519"
+                      algorithm == "ed25519"
                       and self._verifies(key, value, signed_bytes(document)))
 
     @staticmethod

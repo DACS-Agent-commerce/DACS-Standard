@@ -76,6 +76,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`phase-kind-divergence-v0.3.json`](phase-kind-divergence-v0.3.json) | DACS-5 §10.4.3 / §10.5.1 guard (ii) shared-index phase-kind divergence | 1 | `reject` |
 | [`presence-only-claim-requirement-v0.7.json`](presence-only-claim-requirement-v0.7.json) | DACS-1 §6.3.3 PCR-1..PCR-6; DACS-2 §7.7.1 | 60 | `error` / `fail` / `indeterminate` / `pass` |
 | [`private-deliverables-v0.1.json`](private-deliverables-v0.1.json) | DACS-4 §9.3 / §9.6.1 / §9.6.2 (DV-1..DV-6) | 16 | `ACL-dropped` / `clean-negative` / `fail` / `indeterminate` / `pass` / `readable` |
+| [`profile-declaration-admission-v0.3.json`](profile-declaration-admission-v0.3.json) | CORE §11.1.2 CPA-1..CPA-10; §B.8 SN-1..SN-4; §B.7 | 67 | `accept` / `reject` |
 | [`rail-availability-selection-v0.1.json`](rail-availability-selection-v0.1.json) | DACS-4 §9.4.4 (RAV-R1/R2/R3/R5); DACS-1 §6.3.4 (LRR-6) | 28 | `error` / `fail` / `indeterminate` / `pass` |
 | [`raw-json-profile-v0.1.json`](raw-json-profile-v0.1.json) | CORE §B.2 CF-5 raw JSON admission | 59 | `accept` / `reject` |
 | [`receipt-rederivation-v0.3.json`](receipt-rederivation-v0.3.json) | DACS-5 §10.5 ReplayableReputationDerivation replay (authenticated per-copy validation) + §10.5.3 (1)-(3); round-6 blockers #1/#2 | 16 | `fail` / `pass` |
@@ -2340,6 +2341,50 @@ Execute with:
 
 ```sh
 python3 -m unittest tests.test_cci_tlsn_stored_proof_check_vectors -v
+```
+
+### `profile-declaration-admission-v0.3.json` — CORE §11.1.2 CPA-1..CPA-10
+
+Sequences of steps for the signed `ProfileDeclaration`, one way to establish the
+rule 3 profile admission of one participant. Each step runs at the party named
+in `at`, which keeps its own challenge ledger, configured pin and admission
+records. `expected` is the verdict of the last step. The rule text has one
+refusal outcome, so every refusal is `reject`; `want.rule` and `want.check` name
+the first check that refuses, for diagnosis.
+
+- **Accepted:** both directions, a `key:` and a `cci-xm:` participant, the exact
+  expiry instant, a new challenge after a failed attempt, and the
+  orchestrator's own record that rule 3 already allowed.
+- **Refused:** a nonce from another session, participant or purpose, or used
+  before; a late, relayed or reflected declaration; an open, repeated or
+  differently spelled record; a wrong signer, domain or key; a claim without a
+  supported control key; and any other pin.
+- **Record scope:** the record covers one session, one participant and one
+  direction. The declaration alone is not context.
+
+Keys, pins and clock readings are synthetic. The reference evaluator
+`scripts/profile_declaration_reference.py` implements Ed25519 only and takes the
+SR-1 linkage as input. Eight refused records are also refused by a later check,
+because they differ from the verifier's pin or lack a member; the test lists
+them. For every other refusal, the test has an implementation that is wrong in
+that one point and accepts the case. In three of these cases two checks refuse
+the record, and the wrong implementation lacks both.
+
+#### Vector schema
+| field | meaning |
+|-------|---------|
+| `name`, `expected`, `note` | case id, verdict of the last step, and the reason |
+| `steps[].at` / `op` | the party, and `issue`, `answer`, `receive`, `act`, `present` (the nonce step of a bundle presentation), `orchestrator-record` or `next-path` |
+| `steps[].received` | the exact received JSON text of the declaration |
+| `steps[].now` / `expiresAt` | the verifier's clock on receipt, and the recorded expiry, in Unix milliseconds |
+| `steps[].others` | the claims that the other participants present when the party wants to act |
+| `steps[].want` | the outcome of that step |
+
+Execute with:
+
+```sh
+python3 scripts/generate_profile_declaration_vectors.py --check
+python3 -m unittest discover -s tests -p test_profile_declaration_admission_vectors.py -v
 ```
 
 ## Status

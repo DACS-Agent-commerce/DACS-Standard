@@ -244,6 +244,7 @@ type DemosGCRWeb2MethodInput = {
 type DemosGCRWeb2Data = DemosGCRWeb2Metadata & {   // VerifyResult.data.demosGcrWeb2
   checkedThrough: { blockNumber: number; timestamp: number }
 }
+// VerifyResult.data also has platform and userId as top-level members (DGWR-2).
 ```
 
 This method verifies that Demos recorded a link between a platform account and a Demos account. The platforms are `twitter`, `github`, `discord` and `telegram`. The method is method-native under PRA-1 (§7.4.1).
@@ -261,7 +262,7 @@ A transaction **names a user number** when it carries a non-negative safe intege
 A verifier MUST check for malformed input first and then apply DGWR-1 to DGWR-4 in order. The first outcome that is not a match is the decision.
 
 - **(DGWR-1) Authenticated resolution.** The verifier MUST resolve `metadata.sourceTransaction` through the Demos binding. It MUST authenticate the transaction, its committed result, the finality of its block and the timestamp of that block. A list of links from a node or an Indexer is discovery data only. Evidence that is unavailable, unresolved or not finalized MUST give `indeterminate`, never `fail`.
-- **(DGWR-2) Exact match.** The source transaction MUST be a confirmed link transaction. Its linked account MUST also be its sender. Whatever its kind, if it carries a bot attestation, the attestation MUST name that same account. Every value in `identifier` and `metadata` MUST equal its authenticated source in the table below. A resolved difference in an account or a value, another kind of transaction or a result other than `confirmed` MUST give `fail`. Malformed `identifier` or `metadata` MUST give `error`. A confirmed link transaction whose username has no claim form (DACS-1 WCR-1), or whose user number is in another form, MUST give `error` before any value is compared. A passing result MUST copy the authenticated values and `checkedThrough`, and nothing else, to `data.demosGcrWeb2`.
+- **(DGWR-2) Exact match.** The source transaction MUST be a confirmed link transaction. Its linked account MUST also be its sender. Whatever its kind, if it carries a bot attestation, the attestation MUST name that same account. Every value in `identifier` and `metadata` MUST equal its authenticated source in the table below. A resolved difference in an account or a value, another kind of transaction or a result other than `confirmed` MUST give `fail`. Malformed `identifier` or `metadata` MUST give `error`. A confirmed link transaction whose username has no claim form (DACS-1 WCR-1), or whose user number is in another form, MUST give `error` before any value is compared. A passing result MUST copy the authenticated values and `checkedThrough`, and nothing else, to `data.demosGcrWeb2`. It MUST also write `platform` and `userId` as top-level members of `data`, equal to the members of `data.demosGcrWeb2`. A result in which one of these two copies is missing or differs is not a pass, and a consumer MUST count it as `error`.
 - **(DGWR-3) Acceptance rule.** The verifier MUST authenticate which acceptance rule the network enforced for the link transaction at the inclusion block. That rule follows from the kind of transaction, the block number and the network's authenticated rule schedule. It MUST be a rule listed below for the platform. An unlisted, unknown or unauthenticated rule MUST give `indeterminate`. When no authenticated rule schedule is available, every link MUST give `indeterminate`.
 - **(DGWR-4) Later state.** The verifier MUST read every block from the inclusion block to the checkpoint at `fetchedAt`. It MUST ignore every transaction in a later block. An unknown checkpoint, or one before the inclusion block, MUST give `indeterminate`. A block counts as read only if its transactions, their results and the rules in force are authenticated. Those rules MUST make the account's confirmed link and removal transactions a complete record of changes to its links. A confirmed later transaction of the account that removes or replaces the link MUST give `fail`. If none was found, an unclear transaction or an unread block MUST give `indeterminate`. "Later" means later in ledger order, also within one block. `checkedThrough` MUST state the number and timestamp of the checkpoint.
 - **(DGWR-5) Evidence time.** `verifiedAt` MUST be the authenticated inclusion time. `fetchedAt` MUST be the query time, fixed before the DGWR-4 read, and MUST NOT precede `verifiedAt`. `validUntil`, when emitted, MUST NOT precede `verifiedAt` or exceed `verifiedAt + recipe.defaultMaxAgeSec * 1000`. Reading the same source transaction again MUST NOT move `verifiedAt`. `ClaimRequirement.maxAge` counts from `verifiedAt`. `defaultMaxAgeSec` is the outer limit, and it is the limit that applies when a consumer sets no `maxAge`.
@@ -280,6 +281,8 @@ A verifier MUST check for malformed input first and then apply DGWR-1 to DGWR-4 
 | `proofDigest` | SHA-256 over the RFC 8785 form of the proof value in the signed body of the link transaction, as lowercase hex. A proof carried as a string is hashed as that JSON string and not parsed. |
 | `sourceTransaction` | the transaction hash and the number of the inclusion block |
 | `recordedAt` | the authenticated timestamp of the inclusion block in Unix milliseconds |
+
+**Requirement parameters (DGWR-2).** A verified `ClaimRequirement` can name `platform`, `userId` or both in `parameters`, as strings in the form of the metadata. `parameters_match` (§7.7.1) compares them with the top-level copies in the result. For this method `scheme_specific_match` (DACS-1 §6.3.3) makes the same comparison. A requirement that names only the method accepts a link of any of the four platforms.
 
 **Accepted rules (DGWR-3).** In each row, "the account" is the linked account, which is also the sender (DGWR-2).
 
@@ -330,6 +333,8 @@ A link that was removed and made again passes only with its new source transacti
 
 ```json
 {
+  "platform": "github",
+  "userId": "1234567",
   "demosGcrWeb2": {
     "platform": "github",
     "username": "Example-User",

@@ -196,7 +196,8 @@ def claim(md: dict | None = None, ref: str | None = None) -> dict:
 
 
 def result_data(md: dict, through: int = CHECKPOINT, shift: int = 0) -> dict:
-    return {"demosGcrWeb2": {
+    """The values, and the two copies that a requirement can name (DGWR-2)."""
+    return {"platform": md["platform"], "userId": md["userId"], "demosGcrWeb2": {
         **copy.deepcopy(md),
         "checkedThrough": {
             "blockNumber": through, "timestamp": block_time(through, shift) * 1000},
@@ -233,9 +234,10 @@ def verify_result(*, signer: Ed25519PrivateKey = VERIFIER, signed_digest: str | 
     }}
 
 
-def requirement(method: str = METHOD, **changes: object) -> dict:
+def requirement(method: str = METHOD, *, asks: dict | None = None, **changes: object) -> dict:
+    """``asks`` holds the parameters besides the method."""
     return {"scheme": SCHEME, "verificationRequired": True,
-            "parameters": {"verificationMethod": method}, **changes}
+            "parameters": {"verificationMethod": method, **(asks or {})}, **changes}
 
 
 RECIPE = {
@@ -883,6 +885,16 @@ def use_cases() -> list[dict]:
     owner_key = f"key:{account(OWNER)}"
     did = f"did:demos:agent:{account(OTHER)}"
     removed = later(removal(userId=NUMBER))
+    telegram = link("telegram")
+    attested = metadata(telegram)
+
+    def telegram_use(name: str, expected: str, rule: str, note: str, data: dict,
+                     **members: object) -> dict:
+        return use(name, expected, rule, note, md=attested,
+                   result=verify_result(identifier="telegram:example_user", data=data),
+                   demosView=view(source=telegram, last=USE_CLOSING),
+                   requirement=requirement(asks={"platform": "github"}), **members)
+
     return [
         use("presented-under-the-linked-account", "pass", "WCR-3",
             "The linked Demos account signs the bundle itself."),
@@ -1041,6 +1053,19 @@ def use_cases() -> list[dict]:
         use("consumer-max-age-cannot-widen", "fail", "DGWR-5",
             "A maxAge of two years does not extend the outer limit.",
             requirement=requirement(maxAge=2 * MAX_AGE_SEC), timeOfUse=now(EXPIRY + 1)),
+        use("requirement-for-github-with-a-github-link", "pass", "CRQ-2",
+            "The requirement asks for the platform github, and the result names it.",
+            requirement=requirement(asks={"platform": "github"})),
+        telegram_use("requirement-for-github-with-a-telegram-link", "fail", "CRQ-2",
+                     "The Telegram link counts for this bundle, and the requirement asks for the "
+                     "platform github.", result_data(attested), tier="verified"),
+        use("requirement-for-the-user-number", "pass", "CRQ-2",
+            "The requirement asks for the user number of the link, as a decimal string.",
+            requirement=requirement(asks={"userId": NUMBER})),
+        telegram_use("stored-pass-with-a-copy-of-another-platform", "error", "DGWR-2",
+                     "The verifier signed a result whose top-level platform is github while the link "
+                     "is one of telegram. The copy would satisfy the requirement.",
+                     {**result_data(attested), "platform": "github"}),
     ]
 
 

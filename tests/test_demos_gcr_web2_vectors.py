@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from dacs_reference import (  # noqa: E402
     canonical_hash, exact_safe_integer, parse_claim_reference, presentation_nonce,
 )
-from generate_demos_gcr_web2_vectors import OWNER  # noqa: E402
+from generate_demos_gcr_web2_vectors import OWNER, VERIFIER, sign  # noqa: E402
 
 VECTORS = ROOT / "conformance" / "vectors" / "security" / "demos-gcr-web2-v0.6.json"
 METHOD = "demos-gcr-web2"
@@ -29,6 +29,7 @@ PLATFORMS = {"twitter", "github", "discord", "telegram"}
 METADATA_FIELDS = {
     "platform", "username", "userId", "account", "proofDigest", "sourceTransaction", "recordedAt",
 }
+COPIES = ("platform", "userId")    # DGWR-2: also top-level members of the result data
 ACCEPTED_RULES = {
     "platform-post": {"twitter", "github", "discord"},
     "notarized-response": {"twitter", "github", "discord"},
@@ -369,12 +370,18 @@ def run_method(claim, demos_view, fetched_at, wrong=None, rows=None):
         "decision": "pass",
         "verifiedAt": fetched_at if wrong == "renews-on-every-read" else authenticated["recordedAt"],
         "fetchedAt": fetched_at,
-        "data": {"demosGcrWeb2": {
+        "data": {**{name: authenticated[name] for name in COPIES}, "demosGcrWeb2": {
             **authenticated,
             "checkedThrough": {
                 "blockNumber": last["number"], "timestamp": last["timestamp"] * 1000},
         }},
     }
+
+
+def copies_agree(data):
+    """DGWR-2: the top-level members that a requirement can name equal the values below them."""
+    return all(name in data and compact(data[name]) == compact(data["demosGcrWeb2"][name])
+               for name in COPIES)
 
 
 # --- an offered result: DGWR-2, DGWR-4, DGWR-5 and DGWR-7 ---
@@ -415,7 +422,8 @@ def evaluate_result(vector, wrong=None):
     own_data = dict(own["data"]["demosGcrWeb2"])
     if offered_data.pop("checkedThrough", None) != own_data.pop("checkedThrough"):
         return "reject", "DGWR-4"
-    if offered_data != own_data or set(offered["data"]) != {"demosGcrWeb2"}:
+    if (offered_data != own_data or set(offered["data"]) != {*COPIES, "demosGcrWeb2"}
+            or not copies_agree(offered["data"])):
         return "reject", "DGWR-2"
     if any(offered[name] != own[name] for name in ("verifiedAt", "fetchedAt")):
         return "reject", "DGWR-5"
@@ -538,6 +546,14 @@ def preflight(recipe, required):
     return "RAV-3" if recipe["availability"] in {"mocked", "disabled", "failed"} else None
 
 
+def parameters_match(result, required):
+    """§7.7.1: the method, and every other parameter against the top-level member of data."""
+    return all(
+        result["method"] == value if name == "verificationMethod"
+        else name in result["data"] and compact(result["data"][name]) == compact(value)
+        for name, value in required["parameters"].items())
+
+
 def evaluate_use(vector, wrong=None):
     """One required member, the exact presenter and the tier (DACS-1 §6.3.2, DACS-2 §7.7.1)."""
     bundle, stored, now = vector["bundle"], vector["storedResult"], vector["timeOfUse"]["at"]
@@ -548,6 +564,8 @@ def evaluate_use(vector, wrong=None):
     refusal = preflight(vector["recipe"], vector["requirement"])
     if refusal is not None and wrong != "runs-a-recipe-that-is-not-live":
         return "error", refusal, None
+    if not copies_agree(stored["data"]) and wrong != "trusts-the-copies":
+        return "error", "DGWR-2", None
     assert linked["verifiedBy"]["contentHash"] == canonical_hash(stored)
     assert parse_claim_reference(linked["ref"]).identifier == stored["identifier"]
 
@@ -558,6 +576,10 @@ def evaluate_use(vector, wrong=None):
     max_age = vector["requirement"].get("maxAge")
     if max_age is not None and now > issued + max_age * 1000:
         outcome, rule = "fail", "DGWR-5"
+    # CRQ-2: a pass with another value satisfies nothing here. Its tier stays.
+    if (outcome == "pass" and not parameters_match(stored, vector["requirement"])
+            and wrong != "ignores-the-other-parameters"):
+        outcome, rule = "fail", "CRQ-2"
 
     # WCR-4: only the exact key: claim controls itself here; the link never does.
     scheme, identifier = parse_claim_reference(bundle["presentedBy"]).identity
@@ -700,6 +722,8 @@ WITNESSES = {
         "record-with-a-complete-view", "reconstruction-at-the-same-generated-at",
     },
     "lets-the-link-control": {"link-as-presented-by"},
+    "ignores-the-other-parameters": {"requirement-for-github-with-a-telegram-link"},
+    "trusts-the-copies": {"stored-pass-with-a-copy-of-another-platform"},
 }
 
 
@@ -844,6 +868,48 @@ class DemosGCRWeb2VectorTests(unittest.TestCase):
                 self.assertEqual(("fail", "DGWR-2"), run_method(
                     claim, vector["demosView"], vector["fetchedAt"])[:2])
 
+    def test_both_copies_are_required_and_equal(self):
+        for operation, name, member, accepted, refused in (
+            ("admit-result", "conforming-result", "offeredResult", "accept", "reject"),
+            ("use", "requirement-for-github-with-a-github-link", "storedResult", "pass", "error"),
+        ):
+            vector = self.vectors[name]
+            self.assertEqual(operation, vector["operation"])
+            self.assertEqual(accepted, self.evaluate(vector)[0])
+            for copied in COPIES:
+                # The number 1234567 is not the decimal string that DGWR-2 copies.
+                for value in (None, "other", 1234567):
+                    with self.subTest(operation=operation, copy=copied, value=value):
+                        result = without(vector[member], "signature")
+                        result["data"] = without(result["data"], copied)
+                        if value is not None:
+                            result["data"][copied] = value
+                        signed = {**vector, member: {**result, "signature": {
+                            **vector[member]["signature"],
+                            "value": sign(
+                                VERIFIER, "dacs-verifyresult:v1:", canonical_hash(result))}}}
+                        self.assertEqual((refused, "DGWR-2"), self.evaluate(signed)[:2])
+
+    def test_parameters_select_a_platform_or_a_user_number(self):
+        github = self.vectors["requirement-for-github-with-a-github-link"]["storedResult"]
+        telegram = self.vectors["requirement-for-github-with-a-telegram-link"]["storedResult"]
+        whole = github["data"]["demosGcrWeb2"]
+        for asked, for_github, for_telegram in (
+            ({}, True, True),
+            ({"platform": "github"}, True, False),
+            ({"platform": "telegram"}, False, True),
+            ({"userId": "1234567"}, True, False),
+            ({"userId": 1234567}, False, False),
+            ({"platform": "github", "userId": "4234567"}, False, False),
+            ({"demosGcrWeb2": {"platform": "github"}}, False, False),
+            ({"demosGcrWeb2": whole}, True, False),
+            ({"username": "Example-User"}, False, False),
+        ):
+            required = {"parameters": {"verificationMethod": METHOD, **asked}}
+            for result, expected in ((github, for_github), (telegram, for_telegram)):
+                with self.subTest(asked=asked, platform=result["data"]["platform"]):
+                    self.assertEqual(expected, parameters_match(result, required))
+
     def test_excluded_characters_are_those_of_the_reference_parser(self):
         for code in range(0x3100):
             username = f"a{chr(code)}b"
@@ -876,6 +942,10 @@ class DemosGCRWeb2VectorTests(unittest.TestCase):
         for number in range(1, 5):
             self.assertIn(f"- **(WCR-{number}) ", dacs1)
         self.assertIn("method-native under PRA-1", section)
+        self.assertIn("write `platform` and `userId` as top-level members of `data`", section)
+        example = json.loads(section.split("```json\n")[1].split("```")[0])
+        self.assertEqual({*COPIES, "demosGcrWeb2"}, set(example))
+        self.assertTrue(copies_agree(example))
         self.assertIn('| { kind: "demos-gcr-web2" }', dacs2)
         for label, platforms in (
             ("Platform post", ACCEPTED_RULES["platform-post"]),

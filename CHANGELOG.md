@@ -33,6 +33,10 @@ The format used per release:
   only after a new read of the blocks after `checkedThrough`. The consumer
   resolves the source transaction itself, because its kind decides which
   removals apply, and reads the earlier evidence that settles another username.
+- **Requirement on a platform or a user number** (DACS-2 §7.3.11 DGWR-2) — a
+  passing result repeats `platform` and `userId` as top-level members of `data`,
+  so `ClaimRequirement.parameters` can name them. A result in which a copy is
+  missing or differs is not a pass and counts as `error`.
 - **Recipe family `(cci-web2, demos-gcr-web2)`** (DACS-2 §7.4.2) — with
   `defaultMaxAgeSec` 31536000 as the outer limit, which applies when a consumer
   sets none. `ClaimRequirement.maxAge` sets a shorter one. The `domain` and

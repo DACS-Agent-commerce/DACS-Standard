@@ -223,8 +223,8 @@
     },
     "linkagesNote": "What the verifier reads for each claim. `read` is where the answer comes from: the substrate, an index alone, or nowhere (`unavailable`). The lei, did and domain entries are keys that an implementation could find somewhere; CPA-6 gives them no meaning, so a verifier that uses them accepts what it must refuse."
   },
-  "count": 114,
-  "hash": "d05512eec28134faea5459626b7ed98602f4058ecc9c3de322e7cd0904ee101f",
+  "count": 115,
+  "hash": "8e35912056c64edca2802bcc10fab588f6ee19e51917aaa7df9b7be3d5e38b8f",
   "vectors": [
     {
       "name": "both-directions-admitted",
@@ -4945,6 +4945,103 @@
             "verdict": "reject",
             "rule": "CPA-8",
             "check": "record-pin-current"
+          }
+        }
+      ]
+    },
+    {
+      "name": "own-pin-changed-and-changed-back",
+      "expected": "accept",
+      "note": "The buyer changes its own configured pin and later changes it back. CPA-8 compares the record with the pin at the time of the action, so the record admits nobody in between and admits the seller again afterwards.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"-Sm5SgxCnfHglfEz0Uk7dRwP_hHLzESnyLSwiPthA5ioeUvNquJL9UCbJ-p0G_YDM0c3dpFWVzBQm4Xw33rxAA\"}}",
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "configure",
+          "release": {
+            "tag": "v0.0-fixture-older",
+            "tagObject": "8512846b48f0b67c50256cb72a2342caaf8fe825",
+            "commit": "efe9ca7d9f44ebfff11746b6228aede1533199a4"
+          },
+          "moduleVersions": {
+            "core": "0.1",
+            "dacs1": "0.3",
+            "dacs2": "0.2",
+            "dacs3": "0.3",
+            "dacs4": "0.3",
+            "dacs5": "0.3"
+          },
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "act",
+          "jobId": "01J00000000000000000000001",
+          "others": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-8",
+            "check": "record-pin-current"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "configure",
+          "release": {
+            "tag": "v0.0-fixture",
+            "tagObject": "9c1275d7988d2adca98cd323a83fe56ea148732d",
+            "commit": "7ce5c543c1117feb707a0e360f9b26ad82191c56"
+          },
+          "moduleVersions": {
+            "core": "0.3",
+            "dacs1": "0.8",
+            "dacs2": "0.6",
+            "dacs3": "0.6",
+            "dacs4": "0.8",
+            "dacs5": "0.7"
+          },
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "act",
+          "jobId": "01J00000000000000000000001",
+          "others": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "want": {
+            "verdict": "accept"
           }
         }
       ]

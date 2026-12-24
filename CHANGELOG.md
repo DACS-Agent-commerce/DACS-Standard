@@ -41,15 +41,16 @@ The format used per release:
   declaration. The linkage is read only after the spelling, the algorithm and
   the decoded length of the signature value have passed.
 - **Record** — it admits only while the configured pin of the party that relies
-  on it equals the recorded pin. `PROFILE.md` alone states which pin is
-  admissible for live operation.
+  on it equals the recorded pin. A pin that changes and changes back makes the
+  record usable again. `PROFILE.md` alone states which pin is admissible for
+  live operation.
 - **What it proves** — what the participant states, not how its implementation
   behaves. It is not conformance evidence.
 - **Compatibility** — additive within the unreleased CORE v0.3 candidate: an
   optional mechanism, a new artifact type, and the new domain
   `dacs-profile-declaration:v1:`. No released field, signed shape, domain, or
   document version changes. Candidate vector set
-  `profile-declaration-admission-v0.3` (114 vectors). The §B.7 registry golden
+  `profile-declaration-admission-v0.3` (115 vectors). The §B.7 registry golden
   grows from 46 to 47 separators, and the walkthrough pins follow.
 
 ### Changed — `cci-tlsn` stored-proof check (DACS-2 §7.3.3; PSP-3)

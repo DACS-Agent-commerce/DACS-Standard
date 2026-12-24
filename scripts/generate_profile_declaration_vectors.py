@@ -726,9 +726,16 @@ def comparison_and_refusal() -> list[dict]:
 
 
 def record_scope() -> list[dict]:
-    """CPA-8 and CPA-10: what an admission record does not cover."""
+    """CPA-8 and CPA-10: what an admission record covers, and what it does not."""
     admitted = [TO_SELLER, receive("buyer", SELLER, by_seller())]
     absent = refuse("CPA-10", "record-exists")
+    older = {"tag": "v0.0-fixture-older", "tagObject": object_name("older-tag"),
+             "commit": OLD_PIN["release"]}
+
+    def configure(release: dict, modules: dict) -> dict:
+        return {"at": "buyer", "op": "configure", "release": release,
+                "moduleVersions": modules, "want": ACCEPT}
+
     return [
         vector("declaration-is-not-context",
                "The declaration exists, but the buyer has not checked it and has no record.",
@@ -760,12 +767,15 @@ def record_scope() -> list[dict]:
         vector("own-pin-changed-after-admission",
                "The buyer changes its own configured pin. The seller's record names the pin "
                "before the change.", [
-                   *admitted,
-                   {"at": "buyer", "op": "configure",
-                    "release": {"tag": "v0.0-fixture-older", "tagObject": object_name("older-tag"),
-                                "commit": OLD_PIN["release"]},
-                    "moduleVersions": OLD_PIN["moduleVersions"], "want": ACCEPT},
+                   *admitted, configure(older, OLD_PIN["moduleVersions"]),
                    act("buyer", [SELLER], refuse("CPA-8", "record-pin-current"))]),
+        vector("own-pin-changed-and-changed-back",
+               "The buyer changes its own configured pin and later changes it back. CPA-8 "
+               "compares the record with the pin at the time of the action, so the record "
+               "admits nobody in between and admits the seller again afterwards.", [
+                   *admitted, configure(older, OLD_PIN["moduleVersions"]),
+                   act("buyer", [SELLER], refuse("CPA-8", "record-pin-current")),
+                   configure(RELEASE, MODULES), act("buyer", [SELLER])]),
         vector("orchestrator-record-for-another-pin",
                "The orchestrator admitted the seller for a pin that the buyer is not configured "
                "for.", [

@@ -222,6 +222,13 @@ class OwnClaimByIdentity(P.Party):
         return P.cf3(claim) == P.cf3(self.claim)
 
 
+class DropsItsRecordsAtAPinChange(P.Party):
+    """Removes a record for good instead of comparing its pin at each action."""
+    def configure(self, release, module_versions):
+        self.records.clear()
+        return super().configure(release, module_versions)
+
+
 class FallsBackToTheArchive(P.Party):
     def next_path(self, job_id, participant):
         path = super().next_path(job_id, participant)
@@ -356,6 +363,7 @@ STEP_WITNESSES = {
     "unreadable-linkage-allows-a-new-challenge": without(
         "linkage-readable", "linkage-authoritative"),
     "declaration-adds-no-second-record": without("record-new"),
+    "own-pin-changed-and-changed-back": DropsItsRecordsAtAPinChange,
 }
 
 

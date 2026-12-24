@@ -3,8 +3,8 @@
  "spec": "DACS-2 §7.3.11 AVL-1..AVL-16 vLEI credential chain and holder binding",
  "tier": "candidate",
  "description": "Test-only model: identifiers are SHA-256 over JSON, not real self-addressing identifiers, and key events are plain JSON. The set checks the DACS rules, not ACDC, KERI or CESR encodings. All keys, identifiers, credentials and LEIs are made for this set.",
- "count": 194,
- "hash": "9dd96bab425617a497d31a2c7c79d9115aba0e969fea62e45c55ac0a9fc7cf05",
+ "count": 195,
+ "hash": "094865201dfc83ec9a81bcd7cbd566d0fa0e15b107a1a1ca369d1cd2774461ee",
  "vectors": [
   {
    "name": "valid-chain",
@@ -5865,6 +5865,59 @@
       },
       "TEST-_1A9UCCc4BngVvYMH1qqMfBL7GZb0uLMQz5LnmS8kKU": {
        "$object": "0d76fc9766cb1c359c3d98c612a5c4a0ba71024d3940b2a24c0b7d95a4e40981"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "registry-complete-beside-unrelated-seal",
+   "operation": "check",
+   "expected": "pass",
+   "note": "The issuer's history also seals something that no returned event states. Nothing ties that seal to this registry, whose events are all returned.",
+   "want": {
+    "findings": []
+   },
+   "input": {
+    "identifier": "TEST0000000000000001",
+    "now": 1800000000000,
+    "recipe": {
+     "$object": "4c435eb32ff1fe369bcbc39bd78a3df028ef4a656b481613e889a9525d86eb88"
+    },
+    "evidence": {
+     "credentials": {
+      "legalEntity": {
+       "$object": "389e707972061b03a4a4758e917001b653a1d145f7c4048b9a7e11d0ea20872d"
+      },
+      "issuer": {
+       "$object": "a12dcc098987675ffbf2b28751acda88f1966e40db13e991c9637e0cc91bd494"
+      }
+     },
+     "schemas": {
+      "TEST-abEPN_ORccifBH9zdbZP2bniZaxz9PDm_VKD-Fe2Imw": {
+       "$object": "3b52793deea7c1b94c958e7380d3d92d729a055590e5b1a00471247b356604c3"
+      },
+      "TEST-WP_UjCrabEcQWTqY5qM1r79CDYbRhucy8P4-FMH_aQQ": {
+       "$object": "2cdd1633a89e4533e10f380316b21e18d253d0504c7c88c486af83c6ab362845"
+      }
+     },
+     "histories": {
+      "TEST-0VZGdGldiak1VXvHCQzdmWfRGKhiG4D_WfayK8Pll5c": {
+       "$object": "4a0bb04b689623a0c583ad196895f781cb49d602adc42bf571bc80585ce6d5c0"
+      },
+      "TEST-s118TdJniNMQ6Bs_zfWslp9KktfDnbZWqSBdjVB0PAQ": {
+       "$object": "6dca936e16cd9843a7077a277fc387efdcadb0e6d82c1c71a5b125ab1074d7d2"
+      },
+      "TEST-vr4Nek1ypYovEnxHwEL4Pbo5fMAPhDfxFh7jo8SMxpM": {
+       "$object": "a8dbdd33c41279de019b56e63a3a980ed8f3a4fcc7018d1e9fa5c968ea435578"
+      }
+     },
+     "registries": {
+      "TEST-N9xj4rkkQXiQZWfH_BdoNNO16jc5BDBCYWhuu-12PZI": {
+       "$object": "17e875957df7786b988fad1b4b9b4d851b323f48c6c31bd9bb2a6d91816250ba"
+      },
+      "TEST-_1A9UCCc4BngVvYMH1qqMfBL7GZb0uLMQz5LnmS8kKU": {
+       "$object": "2b8273916431461c17f1b676aee26883c1403eeaae9e4b794b00c0598f28a06e"
       }
      }
     }
@@ -11857,6 +11910,17 @@
     }
    ]
   },
+  "300b9a49df6b14666436cef21cab962aaa8d2775fd71657c5d7eda562a16ba7f": [
+   {
+    "$object": "d21d720e9bce75d83edacfc144b1978d9d96e08b6ada279c1560fbeaa1deb7e5"
+   },
+   {
+    "$object": "7f7c392a65265c4ddf698dd853633a4f05cb62d6aef1efb46bb568f16242c9a4"
+   },
+   {
+    "$object": "ea8c34dd49247da02d227dd1cd3bfbcd3e8fca42446eb3ed4383d2b2ca481d12"
+   }
+  ],
   "305884463eeddedcb151e5b24892c337acf6500cec9d764ca181f13f5409a961": [
    {
     "$object": "143b87912ff937a690251142eb6fb3081abca223a2a302e2a6e41d141e736297"
@@ -15560,6 +15624,14 @@
    "credential": "TEST-tTpyvlTr1GZ-L2WI0WicQ-hQrksTJ5a7GifPO-4_HW4",
    "type": "issued"
   },
+  "a8dbdd33c41279de019b56e63a3a980ed8f3a4fcc7018d1e9fa5c968ea435578": {
+   "readAt": 1799999940000,
+   "readBy": "verifier",
+   "readable": true,
+   "events": {
+    "$object": "300b9a49df6b14666436cef21cab962aaa8d2775fd71657c5d7eda562a16ba7f"
+   }
+  },
   "a935207a8502ba4b2b080f1ce193a92138d2ac601986bc773ce4b940a0e66469": {
    "controller": "TEST-s118TdJniNMQ6Bs_zfWslp9KktfDnbZWqSBdjVB0PAQ",
    "position": 0,
@@ -16995,6 +17067,40 @@
    "events": {
     "$object": "e7665f2901b654db8321b69d0dd2ba38ea972587782ffe25a9b25461be55e7be"
    }
+  },
+  "ea8c34dd49247da02d227dd1cd3bfbcd3e8fca42446eb3ed4383d2b2ca481d12": {
+   "controller": "TEST-vr4Nek1ypYovEnxHwEL4Pbo5fMAPhDfxFh7jo8SMxpM",
+   "position": 2,
+   "prior": "TEST-GIR44Xuga6lQ9lO7lwPl0MyotGrC_0MvZyZPfriyrvI",
+   "seals": [
+    "TEST-seal-of-something-else"
+   ],
+   "witnesses": [
+    "b241122e8bfdce910eb89aecc655a536e9ae8989b6c6968971562ebd70e465b0",
+    "76f34a8047b59d8af82f53a5efc3081a8eb0bc80fff35d7191fd4c234dc7f4be"
+   ],
+   "witnessThreshold": 2,
+   "d": "TEST-gmeFmSK_GVXudADRA9nTDY0sy3WNre1DLJJt2zLxekI",
+   "signatures": [
+    {
+     "keyIndex": 0,
+     "value": "KlEvnfkQOlC2LTNhhVHtAwEToyRxuSeomkWdcbcMGU1OMdTpxN2NzItQ8inrQr6rrlG8lek1WdY9Aj9BH6zMCw"
+    },
+    {
+     "keyIndex": 1,
+     "value": "bNcz0cwViQ7lPJfiPETKl-2T8W-f6g4Rls1Gc_P77HGpw_gwLKIfxsFsMjRs6jUmX_i5hU8Dfkvi93pS7VRzBA"
+    }
+   ],
+   "witnessSignatures": [
+    {
+     "keyIndex": 0,
+     "value": "575dfEDcHOSX-ZJ2mnFGbuG59y5mVsSsm9Jf0vpVOzXacfsQuKUErLayzDFZwSLvkZz0QKAZxMc6F8r1cUDtCA"
+    },
+    {
+     "keyIndex": 1,
+     "value": "jXXrAMAvL7eLSBPF3x-rAIJn6QnuTr1UZoFgT_M2vO4J8uwUB9jt3qVhsKnm7kqZgne8ZWxl77CRe6CcVZJ-Aw"
+    }
+   ]
   },
   "ede14317160d4a50c76555682c8748108c41810bdf8a4e91db7fd6cc967c5ba2": [
    {

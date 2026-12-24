@@ -201,6 +201,10 @@ class AcdcVleiVectorTests(unittest.TestCase):
                 if event["d"] in seals and event["credential"] == credential
             }
 
+        def every_seal_needs_an_event(record, registry, credential, seals):
+            shown = {event.get("d") for event in returned(record)}
+            return registry_events(record, registry, credential, seals) if seals <= shown else None
+
         def altered(event):
             return event.get("d") != identifier(event)
 
@@ -298,6 +302,7 @@ class AcdcVleiVectorTests(unittest.TestCase):
             }),
             ("registry_events", returned_order_needed, {"registry-sealed-out-of-order"}),
             ("registry_events", registry_order_unchecked, {"registry-event-missing"}),
+            ("registry_events", every_seal_needs_an_event, {"registry-complete-beside-unrelated-seal"}),
             ("remaining_events", lambda record, seals: returned(record), {
                 "registry-unsealed-listed-beside-sealed", "registry-other-event-malformed",
             }),

@@ -38,6 +38,9 @@ The format used per release:
   signatures or a missing seal of the delegator don't show that. Registry events
   count in whatever order they're returned. One without a seal is ignored, so a
   withdrawal whose seal isn't in the issuer's history as read isn't noticed (AVL-7).
+  Nor is a sealed event that the reading doesn't return. How a seal shows which
+  registry it belongs to is an open point; once it's settled, a missing event of this
+  registry is meant to give `indeterminate`.
 - **No grace period** — a withdrawn issuer credential is `fail` at once (AVL-9). The
   GLEIF framework also names a latest date for treating Legal Entity credentials as
   invalid, 90 days after the revocation. It doesn't oblige a validator to accept them
@@ -49,7 +52,7 @@ The format used per release:
   open, an unset pin is `error` (AVL-1), and the recipe is `disabled`.
 - Additive registry entry in the unreleased DACS-2 v0.6 candidate: an older reader
   already returns `error` for a method it doesn't know (PRA-5). Candidate vector set
-  `acdc-vlei-v0.6` (194 vectors); `recipe-parser-applicability-v0.5` gains one.
+  `acdc-vlei-v0.6` (195 vectors); `recipe-parser-applicability-v0.5` gains one.
 
 ### Changed — `cci-tlsn` stored-proof check (DACS-2 §7.3.3; PSP-3)
 

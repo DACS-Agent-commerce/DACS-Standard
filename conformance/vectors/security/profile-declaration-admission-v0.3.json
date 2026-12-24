@@ -4,7 +4,8 @@
   "spec": "CORE §11.1.2 CPA-1..CPA-10; §B.8 SN-1..SN-4; §B.7",
   "decisionModel": "Each vector is a sequence of steps. A step runs at the party named in `at`, which keeps its own ledger, pin and records. `expected` is the verdict of the last step. `accept`: the step succeeds; `reject`: it is refused. The rule text has one refusal outcome, so `want.rule` and `want.check` only name the first check that refuses.",
   "fixture": {
-    "scope": "Synthetic parties, keys, pins and clock readings. No value names a published release or a live deployment.",
+    "scope": "Synthetic parties, keys, pins and clock readings. No value names a live deployment.",
+    "pinNote": "The tag, the tag object and the commit are test values. They name no release, and PROFILE.md does not make them admissible for live operation. An accepted vector shows only that both sides state the same pin.",
     "parties": {
       "buyer": {
         "claim": "key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79",
@@ -124,28 +125,93 @@
       }
     },
     "linkages": {
-      "cci-xm:evm:8453:0x00000000000000000000000000000000000000a1": "7dc6af53bae1b0ebe506789d9f8872a7915ad5def21b41cd35c79c05601b906e",
-      "cci-xm:evm:8453:0x00000000000000000000000000000000000000b2": "74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
-      "cci-xm:evm:8453:0x00000000000000000000000000000000000000d4": "77bd1c9734d04600eed24b3649b236c0e0cf31b44b304e847c06c51d8aa36200",
-      "lei:5493001KJTIIGC8Y1R12": "7dc6af53bae1b0ebe506789d9f8872a7915ad5def21b41cd35c79c05601b906e",
-      "did:example:profile-declaration-fixture": "7dc6af53bae1b0ebe506789d9f8872a7915ad5def21b41cd35c79c05601b906e"
+      "cci-xm:evm:8453:0x00000000000000000000000000000000000000a1": {
+        "key": "7dc6af53bae1b0ebe506789d9f8872a7915ad5def21b41cd35c79c05601b906e",
+        "read": "substrate",
+        "state": "finalized",
+        "revoked": false
+      },
+      "cci-xm:evm:8453:0x00000000000000000000000000000000000000b2": {
+        "key": "74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+        "read": "substrate",
+        "state": "finalized",
+        "revoked": false
+      },
+      "cci-xm:evm:8453:0x00000000000000000000000000000000000000d4": {
+        "key": "77bd1c9734d04600eed24b3649b236c0e0cf31b44b304e847c06c51d8aa36200",
+        "read": "substrate",
+        "state": "finalized",
+        "revoked": false
+      },
+      "cci-xm:evm:8453:0x00000000000000000000000000000000000000e5": {
+        "key": "7dc6af53bae1b0ebe506789d9f8872a7915ad5def21b41cd35c79c05601b906e",
+        "read": "substrate",
+        "state": "included",
+        "revoked": false
+      },
+      "cci-xm:evm:8453:0x00000000000000000000000000000000000000f6": {
+        "key": "7dc6af53bae1b0ebe506789d9f8872a7915ad5def21b41cd35c79c05601b906e",
+        "read": "substrate",
+        "state": "finalized",
+        "revoked": true
+      },
+      "cci-xm:evm:8453:0x0000000000000000000000000000000000000107": {
+        "key": "7dc6af53bae1b0ebe506789d9f8872a7915ad5def21b41cd35c79c05601b906e",
+        "read": "index",
+        "state": "finalized",
+        "revoked": false
+      },
+      "cci-xm:evm:8453:0x0000000000000000000000000000000000000118": {
+        "key": "7dc6af53bae1b0ebe506789d9f8872a7915ad5def21b41cd35c79c05601b906e",
+        "read": "unavailable",
+        "state": "finalized",
+        "revoked": false
+      },
+      "lei:5493001KJTIIGC8Y1R12": {
+        "key": "7dc6af53bae1b0ebe506789d9f8872a7915ad5def21b41cd35c79c05601b906e",
+        "read": "substrate",
+        "state": "finalized",
+        "revoked": false
+      },
+      "did:example:profile-declaration-fixture": {
+        "key": "7dc6af53bae1b0ebe506789d9f8872a7915ad5def21b41cd35c79c05601b906e",
+        "read": "substrate",
+        "state": "finalized",
+        "revoked": false
+      },
+      "did:demos:agent:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6": {
+        "key": "74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+        "read": "substrate",
+        "state": "finalized",
+        "revoked": false
+      },
+      "domain:profile-declaration.example": {
+        "key": "7dc6af53bae1b0ebe506789d9f8872a7915ad5def21b41cd35c79c05601b906e",
+        "read": "substrate",
+        "state": "finalized",
+        "revoked": false
+      }
     },
-    "linkagesNote": "Current SR-1 address-key linkages for the cci-xm entries. The lei and did entries are keys that an implementation could find somewhere; CPA-6 gives them no meaning, so a verifier that uses them accepts what it must refuse."
+    "linkagesNote": "What the verifier reads for each claim. `read` is where the answer comes from: the substrate, an index alone, or nowhere (`unavailable`). The lei, did and domain entries are keys that an implementation could find somewhere; CPA-6 gives them no meaning, so a verifier that uses them accepts what it must refuse."
   },
-  "count": 67,
-  "hash": "39d8c15561b97c731d31b0fed324bb3d4aa7ce4b53eb0239452971fc7eee7cd9",
+  "count": 102,
+  "hash": "cb5cb0ad4c57d3f9ebb625dbf0aeb1e2822ae8da9885c20492d545e6421ff03a",
   "vectors": [
     {
       "name": "both-directions-admitted",
       "expected": "accept",
-      "note": "Buyer and seller each issue a challenge, check the other's declaration against their own pin, and write their own record.",
+      "note": "Buyer and seller each issue a challenge for the same jobId, check the other's declaration against their own pin, and write their own record.",
       "steps": [
         {
           "at": "buyer",
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -156,7 +222,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79",
+          "expected": [
+            "key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79"
+          ],
           "nonce": "c997208c048627871efc4d89893a9480",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -218,7 +288,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "cci-xm:evm:8453:0x00000000000000000000000000000000000000a1",
+          "expected": [
+            "cci-xm:evm:8453:0x00000000000000000000000000000000000000a1"
+          ],
           "nonce": "b14f495e09e293e06748516439fcc7f6",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -249,6 +323,50 @@
       ]
     },
     {
+      "name": "key-claim-with-parameters",
+      "expected": "accept",
+      "note": "Parameters do not change which key a key claim names. The challenge and the declaration carry the CF-2 form, with the parameters sorted by key.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6?a-b=1&a=2",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6?a-b=1&a=2"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6?a=2&a-b=1\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6?a=2&a-b=1\",\"value\":\"FKuAeKxOE4mEXoe4iC_9nqik31r86WgequLrACJKjpsrHpD133SIPzpdf0fgY33XYoNbppdSiMeAHlrsADW_CA\"}}",
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "act",
+          "jobId": "01J00000000000000000000001",
+          "others": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "want": {
+            "verdict": "accept"
+          }
+        }
+      ]
+    },
+    {
       "name": "received-at-the-expiry-instant",
       "expected": "accept",
       "note": "Late means later than the recorded expiry; the exact instant is not late.",
@@ -258,7 +376,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -287,7 +409,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -329,7 +455,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -340,7 +470,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000002",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "723a55625cd9c087a652f8326075afde",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -382,7 +516,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -406,8 +544,12 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "45df82d64519b7a1496f48895bf3ada8",
-          "expiresAt": 1800000120000,
+          "now": 1800000060001,
+          "expiresAt": 1800000120001,
           "want": {
             "verdict": "accept"
           }
@@ -426,6 +568,100 @@
       ]
     },
     {
+      "name": "new-challenge-after-an-unanswered-one",
+      "expected": "accept",
+      "note": "Nobody answered the first challenge. After its expiry it is no longer open.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "45df82d64519b7a1496f48895bf3ada8",
+          "now": 1800000060001,
+          "expiresAt": 1800000120001,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000060002,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"45df82d64519b7a1496f48895bf3ada8\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"WE86cQVBLGuyXPMM1VKEDJCZMYKOfVpL6cwQ1_NL5KfGZCybtxAZ0VJ9AwoHKphS_OkACw8S45OYGVOp_5iHBg\"}}",
+          "want": {
+            "verdict": "accept"
+          }
+        }
+      ]
+    },
+    {
+      "name": "unparsed-bytes-leave-the-challenge-open",
+      "expected": "accept",
+      "note": "Bytes that fail CF-5 are no attempt. The right declaration still finds its challenge.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"-Sm5SgxCnfHglfEz0Uk7dRwP_hHLzESnyLSwiPthA5ioeUvNquJL9UCbJ-p0G_YDM0c3dpFWVzBQm4Xw33rxAA\"}}{}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-4",
+            "check": "raw-json"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"-Sm5SgxCnfHglfEz0Uk7dRwP_hHLzESnyLSwiPthA5ioeUvNquJL9UCbJ-p0G_YDM0c3dpFWVzBQm4Xw33rxAA\"}}",
+          "want": {
+            "verdict": "accept"
+          }
+        }
+      ]
+    },
+    {
       "name": "unauthenticated-other-pin-does-not-refuse-the-session",
       "expected": "accept",
       "note": "A forged declaration with another pin fails its signature. It is no observation of the participant's pin, so a new challenge may follow.",
@@ -435,7 +671,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -459,7 +699,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "45df82d64519b7a1496f48895bf3ada8",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -472,6 +716,202 @@
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
           "now": 1800000000000,
           "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"45df82d64519b7a1496f48895bf3ada8\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"WE86cQVBLGuyXPMM1VKEDJCZMYKOfVpL6cwQ1_NL5KfGZCybtxAZ0VJ9AwoHKphS_OkACw8S45OYGVOp_5iHBg\"}}",
+          "want": {
+            "verdict": "accept"
+          }
+        }
+      ]
+    },
+    {
+      "name": "late-other-pin-does-not-refuse-the-session",
+      "expected": "accept",
+      "note": "The clock is checked before the pin. A late declaration fails CPA-4, so its other pin has no effect and a new challenge may follow.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000060001,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"efe9ca7d9f44ebfff11746b6228aede1533199a4\",\"moduleVersions\":{\"core\":\"0.1\",\"dacs1\":\"0.3\",\"dacs2\":\"0.2\",\"dacs3\":\"0.3\",\"dacs4\":\"0.3\",\"dacs5\":\"0.3\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"qHscqfIgBV4a4dnS8TJXGVmZQSfalhChfZlG2t77ydDDWK0j64Rqqre8DaxKrVXIPX6dTnYYV9Rz-OehgVQMBg\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-4",
+            "check": "not-late"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "45df82d64519b7a1496f48895bf3ada8",
+          "now": 1800000060001,
+          "expiresAt": 1800000120001,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000060002,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"45df82d64519b7a1496f48895bf3ada8\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"WE86cQVBLGuyXPMM1VKEDJCZMYKOfVpL6cwQ1_NL5KfGZCybtxAZ0VJ9AwoHKphS_OkACw8S45OYGVOp_5iHBg\"}}",
+          "want": {
+            "verdict": "accept"
+          }
+        }
+      ]
+    },
+    {
+      "name": "new-session-after-a-refused-one",
+      "expected": "accept",
+      "note": "Another pin refuses one jobId. A new session with a new jobId is not affected.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"efe9ca7d9f44ebfff11746b6228aede1533199a4\",\"moduleVersions\":{\"core\":\"0.1\",\"dacs1\":\"0.3\",\"dacs2\":\"0.2\",\"dacs3\":\"0.3\",\"dacs4\":\"0.3\",\"dacs5\":\"0.3\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"qHscqfIgBV4a4dnS8TJXGVmZQSfalhChfZlG2t77ydDDWK0j64Rqqre8DaxKrVXIPX6dTnYYV9Rz-OehgVQMBg\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-7",
+            "check": "release-equal"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000002",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "723a55625cd9c087a652f8326075afde",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000002",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000002\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"723a55625cd9c087a652f8326075afde\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"7PXlMmsPrY4ec7AIcZDDIFMe5T4vwXU_3sAqnpOeMquLalUKaXC2m-BT_-UQJwRzPLmcvW6ozGj48V8qjTLlCQ\"}}",
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "act",
+          "jobId": "01J00000000000000000000002",
+          "others": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "want": {
+            "verdict": "accept"
+          }
+        }
+      ]
+    },
+    {
+      "name": "unreadable-linkage-allows-a-new-challenge",
+      "expected": "accept",
+      "note": "The verifier cannot read the SR-1 linkage. It writes no record, and the session is not refused.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x0000000000000000000000000000000000000118",
+          "expected": [
+            "cci-xm:evm:8453:0x0000000000000000000000000000000000000118"
+          ],
+          "nonce": "b14f495e09e293e06748516439fcc7f6",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x0000000000000000000000000000000000000118",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"cci-xm:evm:8453:0x0000000000000000000000000000000000000118\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b14f495e09e293e06748516439fcc7f6\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"cci-xm:evm:8453:0x0000000000000000000000000000000000000118\",\"value\":\"uWLCyq4L29NdOuBw3TruKcCIAuDZv72KEjgGxaTn2TLeoelQMBws4kun4Nzv1DvRxhXwxCyBXTCh5SNOk_4DCw\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-6",
+            "check": "linkage-readable"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "act",
+          "jobId": "01J00000000000000000000001",
+          "others": [
+            "cci-xm:evm:8453:0x0000000000000000000000000000000000000118"
+          ],
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-10",
+            "check": "record-exists"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x0000000000000000000000000000000000000118",
+          "expected": [
+            "cci-xm:evm:8453:0x0000000000000000000000000000000000000118"
+          ],
+          "nonce": "45df82d64519b7a1496f48895bf3ada8",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
           }
@@ -506,6 +946,61 @@
       ]
     },
     {
+      "name": "declaration-adds-no-second-record",
+      "expected": "accept",
+      "note": "The orchestrator wrote its record while the challenge was open. The declaration adds none, so the first record stays the only one and stays usable.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "orchestrator-record",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"-Sm5SgxCnfHglfEz0Uk7dRwP_hHLzESnyLSwiPthA5ioeUvNquJL9UCbJ-p0G_YDM0c3dpFWVzBQm4Xw33rxAA\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-8",
+            "check": "record-new"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "act",
+          "jobId": "01J00000000000000000000001",
+          "others": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "want": {
+            "verdict": "accept"
+          }
+        }
+      ]
+    },
+    {
       "name": "every-other-participant-has-a-record",
       "expected": "accept",
       "note": "With three participants the buyer admits each of the other two.",
@@ -515,7 +1010,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -526,7 +1025,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231",
+          "expected": [
+            "key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231"
+          ],
           "nonce": "e604a9e2d4cbf1f294cde7d11376f4b9",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -618,6 +1121,44 @@
       ]
     },
     {
+      "name": "answer-on-first-contact",
+      "expected": "accept",
+      "note": "The seller intends a session with this buyer and learns the jobId from the challenge.",
+      "steps": [
+        {
+          "at": "seller",
+          "op": "answer",
+          "jobId": null,
+          "verifier": "key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79",
+          "challenge": {
+            "jobId": "01J00000000000000000000001",
+            "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+            "verifier": "key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79",
+            "sessionNonce": "b8e353a081ce4cc457a00519d2118a53"
+          },
+          "want": {
+            "verdict": "accept",
+            "declaration": {
+              "profileDeclarationVersion": "1",
+              "jobId": "01J00000000000000000000001",
+              "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+              "verifier": "key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79",
+              "release": "7ce5c543c1117feb707a0e360f9b26ad82191c56",
+              "moduleVersions": {
+                "core": "0.3",
+                "dacs1": "0.8",
+                "dacs2": "0.6",
+                "dacs3": "0.6",
+                "dacs4": "0.8",
+                "dacs5": "0.7"
+              },
+              "sessionNonce": "b8e353a081ce4cc457a00519d2118a53"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "challenge-to-itself",
       "expected": "reject",
       "note": "Participant and verifier are the same party.",
@@ -627,7 +1168,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79",
+          "expected": [
+            "key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "reject",
@@ -647,7 +1192,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -658,7 +1207,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231",
+          "expected": [
+            "key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "reject",
@@ -678,7 +1231,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "reject",
@@ -698,12 +1255,240 @@
           "op": "issue",
           "jobId": "01j00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "reject",
             "rule": "JID-3",
             "check": "jobid-grammar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "challenge-asked-for-by-a-stranger",
+      "expected": "reject",
+      "note": "The third party asks for a challenge in the session of buyer and seller. The buyer's own context does not expect it there.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "e604a9e2d4cbf1f294cde7d11376f4b9",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-2",
+            "check": "expected-participant"
+          }
+        }
+      ]
+    },
+    {
+      "name": "second-open-challenge",
+      "expected": "reject",
+      "note": "The first challenge is neither consumed nor expired.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "45df82d64519b7a1496f48895bf3ada8",
+          "now": 1800000060000,
+          "expiresAt": 1800000120000,
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-2",
+            "check": "no-open-challenge"
+          }
+        }
+      ]
+    },
+    {
+      "name": "second-open-challenge-under-another-parameter",
+      "expected": "reject",
+      "note": "A parameter does not make the seller a second CF-3 participant.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6?jurisdiction=US",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6?jurisdiction=US"
+          ],
+          "nonce": "45df82d64519b7a1496f48895bf3ada8",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-2",
+            "check": "no-open-challenge"
+          }
+        }
+      ]
+    },
+    {
+      "name": "challenge-when-a-record-exists",
+      "expected": "reject",
+      "note": "The seller is admitted. Another declaration could only add a duplicate.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"-Sm5SgxCnfHglfEz0Uk7dRwP_hHLzESnyLSwiPthA5ioeUvNquJL9UCbJ-p0G_YDM0c3dpFWVzBQm4Xw33rxAA\"}}",
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "45df82d64519b7a1496f48895bf3ada8",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-2",
+            "check": "no-record"
+          }
+        }
+      ]
+    },
+    {
+      "name": "answer-to-a-malformed-jobid",
+      "expected": "reject",
+      "note": "On first contact only JID-1 stops the lowercase jobId.",
+      "steps": [
+        {
+          "at": "seller",
+          "op": "answer",
+          "jobId": null,
+          "verifier": "key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79",
+          "challenge": {
+            "jobId": "01j00000000000000000000001",
+            "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+            "verifier": "key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79",
+            "sessionNonce": "b8e353a081ce4cc457a00519d2118a53"
+          },
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-3",
+            "check": "jobid-grammar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "answer-to-a-short-nonce",
+      "expected": "reject",
+      "note": "The nonce has 30 of at least 32 characters.",
+      "steps": [
+        {
+          "at": "seller",
+          "op": "answer",
+          "jobId": "01J00000000000000000000001",
+          "verifier": "key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79",
+          "challenge": {
+            "jobId": "01J00000000000000000000001",
+            "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+            "verifier": "key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79",
+            "sessionNonce": "b8e353a081ce4cc457a00519d2118a"
+          },
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-3",
+            "check": "nonce-form"
+          }
+        }
+      ]
+    },
+    {
+      "name": "answer-to-a-verifier-in-another-spelling",
+      "expected": "reject",
+      "note": "The uppercase scheme names the right verifier, but not in CF-2 form.",
+      "steps": [
+        {
+          "at": "seller",
+          "op": "answer",
+          "jobId": "01J00000000000000000000001",
+          "verifier": "key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79",
+          "challenge": {
+            "jobId": "01J00000000000000000000001",
+            "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+            "verifier": "KEY:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79",
+            "sessionNonce": "b8e353a081ce4cc457a00519d2118a53"
+          },
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-3",
+            "check": "claim-form"
           }
         }
       ]
@@ -735,7 +1520,7 @@
     {
       "name": "answer-to-a-challenge-for-another-session",
       "expected": "reject",
-      "note": "The seller expects a different jobId.",
+      "note": "The seller intends a session under a different jobId.",
       "steps": [
         {
           "at": "seller",
@@ -751,7 +1536,7 @@
           "want": {
             "verdict": "reject",
             "rule": "CPA-3",
-            "check": "expected-session"
+            "check": "intended-session"
           }
         }
       ]
@@ -759,7 +1544,7 @@
     {
       "name": "answer-to-a-challenge-of-another-verifier",
       "expected": "reject",
-      "note": "The seller expects the buyer, but the challenge names the third party.",
+      "note": "The seller intends a session with the buyer, but the challenge names the third party.",
       "steps": [
         {
           "at": "seller",
@@ -775,7 +1560,7 @@
           "want": {
             "verdict": "reject",
             "rule": "CPA-3",
-            "check": "expected-verifier"
+            "check": "intended-verifier"
           }
         }
       ]
@@ -790,7 +1575,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -821,7 +1610,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -843,6 +1636,146 @@
       ]
     },
     {
+      "name": "nonce-in-uppercase",
+      "expected": "reject",
+      "note": "The issued nonce in uppercase is another string.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"B8E353A081CE4CC457A00519D2118A53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"C7eflrm8dvwoy2uRzEm0U3Ygx8HsyHo4NSZWxLJY6AI4sX2DEMMk2ei4qEIAeRzFMh537glL7gAl7ILAeg1VAQ\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-4",
+            "check": "nonce-issued"
+          }
+        }
+      ]
+    },
+    {
+      "name": "not-an-object",
+      "expected": "reject",
+      "note": "One JSON value, but not an object.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "[]",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-4",
+            "check": "json-object"
+          }
+        }
+      ]
+    },
+    {
+      "name": "module-stated-twice",
+      "expected": "reject",
+      "note": "The raw text repeats a member. A parser that keeps the last one sees the correctly signed record.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.1\",\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"-Sm5SgxCnfHglfEz0Uk7dRwP_hHLzESnyLSwiPthA5ioeUvNquJL9UCbJ-p0G_YDM0c3dpFWVzBQm4Xw33rxAA\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-4",
+            "check": "raw-json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "data-after-the-record",
+      "expected": "reject",
+      "note": "CF-5 admits one JSON value only.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"-Sm5SgxCnfHglfEz0Uk7dRwP_hHLzESnyLSwiPthA5ioeUvNquJL9UCbJ-p0G_YDM0c3dpFWVzBQm4Xw33rxAA\"}}{}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-4",
+            "check": "raw-json"
+          }
+        }
+      ]
+    },
+    {
       "name": "declaration-used-twice",
       "expected": "reject",
       "note": "The same bytes again, after they were accepted.",
@@ -852,7 +1785,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -894,7 +1831,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -938,7 +1879,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "2dac910247092f8cd0ea1b476cbfec54",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "purpose": "bundle-presentation",
           "want": {
@@ -970,7 +1915,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1000,7 +1949,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1011,7 +1964,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000002",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "723a55625cd9c087a652f8326075afde",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1042,7 +1999,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1053,7 +2014,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231",
+          "expected": [
+            "key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231"
+          ],
           "nonce": "e604a9e2d4cbf1f294cde7d11376f4b9",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1084,7 +2049,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1115,7 +2084,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1146,7 +2119,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1177,7 +2154,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1208,7 +2189,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1230,16 +2215,20 @@
       ]
     },
     {
-      "name": "module-stated-twice",
+      "name": "jobid-in-lowercase",
       "expected": "reject",
-      "note": "The raw text repeats a member. A parser that keeps the last one sees the correctly signed record.",
+      "note": "The right jobId in a spelling that JID-1 excludes.",
       "steps": [
         {
           "at": "buyer",
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1251,26 +2240,30 @@
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
           "now": 1800000000000,
-          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.1\",\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"-Sm5SgxCnfHglfEz0Uk7dRwP_hHLzESnyLSwiPthA5ioeUvNquJL9UCbJ-p0G_YDM0c3dpFWVzBQm4Xw33rxAA\"}}",
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01j00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"xG8cUNlhtsDk-qUFRkIfiphf8z8JqxrAJSH9nDRtCFvU2Fq8RfGbCPTJUCXhpG2R1OPxN85AcyMyWKIkOHKaAw\"}}",
           "want": {
             "verdict": "reject",
             "rule": "CPA-5",
-            "check": "raw-json"
+            "check": "spelling"
           }
         }
       ]
     },
     {
-      "name": "data-after-the-record",
+      "name": "unknown-signature-algorithm",
       "expected": "reject",
-      "note": "CF-5 admits one JSON value only.",
+      "note": "ComponentSignature does not register this algorithm.",
       "steps": [
         {
           "at": "buyer",
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1282,11 +2275,11 @@
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
           "now": 1800000000000,
-          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"-Sm5SgxCnfHglfEz0Uk7dRwP_hHLzESnyLSwiPthA5ioeUvNquJL9UCbJ-p0G_YDM0c3dpFWVzBQm4Xw33rxAA\"}}{}",
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"rsa\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"-Sm5SgxCnfHglfEz0Uk7dRwP_hHLzESnyLSwiPthA5ioeUvNquJL9UCbJ-p0G_YDM0c3dpFWVzBQm4Xw33rxAA\"}}",
           "want": {
             "verdict": "reject",
             "rule": "CPA-5",
-            "check": "raw-json"
+            "check": "spelling"
           }
         }
       ]
@@ -1301,7 +2294,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1332,7 +2329,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1363,7 +2364,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1394,7 +2399,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1425,7 +2434,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1456,7 +2469,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1487,7 +2504,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1518,7 +2539,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1549,7 +2574,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1580,7 +2609,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1611,7 +2644,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1642,7 +2679,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1673,7 +2714,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1704,7 +2749,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1735,7 +2784,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1766,7 +2819,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1797,7 +2854,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "lei:5493001KJTIIGC8Y1R12",
+          "expected": [
+            "lei:5493001KJTIIGC8Y1R12"
+          ],
           "nonce": "b14f495e09e293e06748516439fcc7f6",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1828,7 +2889,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "did:example:profile-declaration-fixture",
+          "expected": [
+            "did:example:profile-declaration-fixture"
+          ],
           "nonce": "b14f495e09e293e06748516439fcc7f6",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1850,6 +2915,251 @@
       ]
     },
     {
+      "name": "did-demos-agent-claim-has-no-control-key",
+      "expected": "reject",
+      "note": "The identifier carries the key that signed, but DACS-1 step 6 lists no control proof for this claim.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "did:demos:agent:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "did:demos:agent:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b14f495e09e293e06748516439fcc7f6",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "did:demos:agent:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"did:demos:agent:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b14f495e09e293e06748516439fcc7f6\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"did:demos:agent:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"MmM24TSYu-ze78rq3Ju-nwr7VX8U8uuyajrXBQ8ZkycS0zl8yi2oAxjaw2iVA3q5h6TR805xl8e_MEN7e43oCg\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-6",
+            "check": "control-key"
+          }
+        }
+      ]
+    },
+    {
+      "name": "domain-claim-has-no-control-key",
+      "expected": "reject",
+      "note": "The step 6 proof needs a verification result that rule 3 still withholds.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "domain:profile-declaration.example",
+          "expected": [
+            "domain:profile-declaration.example"
+          ],
+          "nonce": "b14f495e09e293e06748516439fcc7f6",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "domain:profile-declaration.example",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"domain:profile-declaration.example\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b14f495e09e293e06748516439fcc7f6\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"domain:profile-declaration.example\",\"value\":\"sSbdxOUf2PWm6199ar2f3aZhAZkgGNZz_1GOhDQSrlffJ_fVOSZH_eVwIqcMu5mngkRoM1WkoRv4Hle2bFzdBg\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-6",
+            "check": "control-key"
+          }
+        }
+      ]
+    },
+    {
+      "name": "key-claim-with-a-longer-key",
+      "expected": "reject",
+      "note": "The claim names a 33-byte key. The Ed25519 signature of its last 32 bytes does not verify under it.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:0274052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:0274052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b14f495e09e293e06748516439fcc7f6",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:0274052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:0274052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b14f495e09e293e06748516439fcc7f6\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:0274052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"fjTNc4N0MRxb5SMsOgdCbuZtGi21fD0KFXivA-b27HCjEGjywxs_kZyFJFYcNYT9HsKfyyYY-VGXxg1aORGiCQ\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-6",
+            "check": "signature"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cci-xm-linkage-not-finalized",
+      "expected": "reject",
+      "note": "The linkage is included, but not finalized.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x00000000000000000000000000000000000000e5",
+          "expected": [
+            "cci-xm:evm:8453:0x00000000000000000000000000000000000000e5"
+          ],
+          "nonce": "b14f495e09e293e06748516439fcc7f6",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x00000000000000000000000000000000000000e5",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"cci-xm:evm:8453:0x00000000000000000000000000000000000000e5\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b14f495e09e293e06748516439fcc7f6\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"cci-xm:evm:8453:0x00000000000000000000000000000000000000e5\",\"value\":\"1dt25cxoUR_LwhUUtwv8SGlWhT102yQlb6mnwGobmj_8l5AtHLOA4beq1dS4jdC-eL-1Fk29udR0qMB8kMgxBg\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-6",
+            "check": "linkage-finalized"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cci-xm-linkage-revoked",
+      "expected": "reject",
+      "note": "The key signed after its linkage was revoked.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x00000000000000000000000000000000000000f6",
+          "expected": [
+            "cci-xm:evm:8453:0x00000000000000000000000000000000000000f6"
+          ],
+          "nonce": "b14f495e09e293e06748516439fcc7f6",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x00000000000000000000000000000000000000f6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"cci-xm:evm:8453:0x00000000000000000000000000000000000000f6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b14f495e09e293e06748516439fcc7f6\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"cci-xm:evm:8453:0x00000000000000000000000000000000000000f6\",\"value\":\"VDzwVs0otKd8_R3yZGbvAIpglGs7UV4mzR2e4w1Ouu0LtwFmGGRPyB8JOs6J-NmCpdF_m4v1TPPnPH7bmkVwDg\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-6",
+            "check": "linkage-not-revoked"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cci-xm-linkage-from-an-index-alone",
+      "expected": "reject",
+      "note": "Only an index shows this linkage.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x0000000000000000000000000000000000000107",
+          "expected": [
+            "cci-xm:evm:8453:0x0000000000000000000000000000000000000107"
+          ],
+          "nonce": "b14f495e09e293e06748516439fcc7f6",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x0000000000000000000000000000000000000107",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"cci-xm:evm:8453:0x0000000000000000000000000000000000000107\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b14f495e09e293e06748516439fcc7f6\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"cci-xm:evm:8453:0x0000000000000000000000000000000000000107\",\"value\":\"dFakrQ99oOX_4kVgHx1YtP8RDa_6zIWGvjhQUXtq9Xmskqj1ndDHLtIsFCQgCSqa3rswQMiQlMA7zx9RpmbhDg\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-6",
+            "check": "linkage-authoritative"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cci-xm-linkage-not-readable",
+      "expected": "reject",
+      "note": "SR-1 gives no answer for this claim.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x0000000000000000000000000000000000000118",
+          "expected": [
+            "cci-xm:evm:8453:0x0000000000000000000000000000000000000118"
+          ],
+          "nonce": "b14f495e09e293e06748516439fcc7f6",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x0000000000000000000000000000000000000118",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"cci-xm:evm:8453:0x0000000000000000000000000000000000000118\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b14f495e09e293e06748516439fcc7f6\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"cci-xm:evm:8453:0x0000000000000000000000000000000000000118\",\"value\":\"uWLCyq4L29NdOuBw3TruKcCIAuDZv72KEjgGxaTn2TLeoelQMBws4kun4Nzv1DvRxhXwxCyBXTCh5SNOk_4DCw\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-6",
+            "check": "linkage-readable"
+          }
+        }
+      ]
+    },
+    {
       "name": "cci-xm-claim-without-a-linkage",
       "expected": "reject",
       "note": "SR-1 binds no key to this claim.",
@@ -1859,7 +3169,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "cci-xm:evm:8453:0x00000000000000000000000000000000000000c3",
+          "expected": [
+            "cci-xm:evm:8453:0x00000000000000000000000000000000000000c3"
+          ],
           "nonce": "b14f495e09e293e06748516439fcc7f6",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1890,7 +3204,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "cci-xm:evm:8453:0x00000000000000000000000000000000000000d4",
+          "expected": [
+            "cci-xm:evm:8453:0x00000000000000000000000000000000000000d4"
+          ],
           "nonce": "b14f495e09e293e06748516439fcc7f6",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1921,7 +3239,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1952,7 +3274,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -1983,7 +3309,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -2014,7 +3344,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -2045,7 +3379,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -2080,61 +3418,6 @@
       ]
     },
     {
-      "name": "right-pin-under-a-second-open-challenge",
-      "expected": "reject",
-      "note": "Two challenges were open. The wrong pin under one refuses the session, so the other admits nothing.",
-      "steps": [
-        {
-          "at": "buyer",
-          "op": "issue",
-          "jobId": "01J00000000000000000000001",
-          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
-          "nonce": "b8e353a081ce4cc457a00519d2118a53",
-          "expiresAt": 1800000060000,
-          "want": {
-            "verdict": "accept"
-          }
-        },
-        {
-          "at": "buyer",
-          "op": "issue",
-          "jobId": "01J00000000000000000000001",
-          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
-          "nonce": "45df82d64519b7a1496f48895bf3ada8",
-          "expiresAt": 1800000060000,
-          "want": {
-            "verdict": "accept"
-          }
-        },
-        {
-          "at": "buyer",
-          "op": "receive",
-          "jobId": "01J00000000000000000000001",
-          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
-          "now": 1800000000000,
-          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"efe9ca7d9f44ebfff11746b6228aede1533199a4\",\"moduleVersions\":{\"core\":\"0.1\",\"dacs1\":\"0.3\",\"dacs2\":\"0.2\",\"dacs3\":\"0.3\",\"dacs4\":\"0.3\",\"dacs5\":\"0.3\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"qHscqfIgBV4a4dnS8TJXGVmZQSfalhChfZlG2t77ydDDWK0j64Rqqre8DaxKrVXIPX6dTnYYV9Rz-OehgVQMBg\"}}",
-          "want": {
-            "verdict": "reject",
-            "rule": "CPA-7",
-            "check": "release-equal"
-          }
-        },
-        {
-          "at": "buyer",
-          "op": "receive",
-          "jobId": "01J00000000000000000000001",
-          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
-          "now": 1800000000000,
-          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"45df82d64519b7a1496f48895bf3ada8\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"WE86cQVBLGuyXPMM1VKEDJCZMYKOfVpL6cwQ1_NL5KfGZCybtxAZ0VJ9AwoHKphS_OkACw8S45OYGVOp_5iHBg\"}}",
-          "want": {
-            "verdict": "reject",
-            "rule": "CPA-9",
-            "check": "session-not-refused"
-          }
-        }
-      ]
-    },
-    {
       "name": "new-challenge-after-another-pin",
       "expected": "reject",
       "note": "The session is refused, so the buyer issues no further challenge for it.",
@@ -2144,7 +3427,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -2168,8 +3455,406 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "45df82d64519b7a1496f48895bf3ada8",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-9",
+            "check": "session-not-refused"
+          }
+        }
+      ]
+    },
+    {
+      "name": "other-claim-after-another-pin",
+      "expected": "reject",
+      "note": "The seller asks again under its cci-xm claim. The refusal is for the jobId, not for the claim that stated the other pin.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"efe9ca7d9f44ebfff11746b6228aede1533199a4\",\"moduleVersions\":{\"core\":\"0.1\",\"dacs1\":\"0.3\",\"dacs2\":\"0.2\",\"dacs3\":\"0.3\",\"dacs4\":\"0.3\",\"dacs5\":\"0.3\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"qHscqfIgBV4a4dnS8TJXGVmZQSfalhChfZlG2t77ydDDWK0j64Rqqre8DaxKrVXIPX6dTnYYV9Rz-OehgVQMBg\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-7",
+            "check": "release-equal"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "cci-xm:evm:8453:0x00000000000000000000000000000000000000b2",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+            "cci-xm:evm:8453:0x00000000000000000000000000000000000000b2"
+          ],
+          "nonce": "45df82d64519b7a1496f48895bf3ada8",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-9",
+            "check": "session-not-refused"
+          }
+        }
+      ]
+    },
+    {
+      "name": "open-challenge-of-another-participant-after-another-pin",
+      "expected": "reject",
+      "note": "The third party's challenge was open when the seller stated another pin. Its own declaration is right, but the session is refused.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231",
+          "expected": [
+            "key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231"
+          ],
+          "nonce": "e604a9e2d4cbf1f294cde7d11376f4b9",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"efe9ca7d9f44ebfff11746b6228aede1533199a4\",\"moduleVersions\":{\"core\":\"0.1\",\"dacs1\":\"0.3\",\"dacs2\":\"0.2\",\"dacs3\":\"0.3\",\"dacs4\":\"0.3\",\"dacs5\":\"0.3\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"qHscqfIgBV4a4dnS8TJXGVmZQSfalhChfZlG2t77ydDDWK0j64Rqqre8DaxKrVXIPX6dTnYYV9Rz-OehgVQMBg\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-7",
+            "check": "release-equal"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"e604a9e2d4cbf1f294cde7d11376f4b9\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231\",\"value\":\"GcQzCf0gujFcUHC98FDeET52lV_hyNn6_rm4_luqA2fsXMN00Z6rGFVWQze_-db9AXCNl80LLRqeDPHikiaJBA\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-9",
+            "check": "session-not-refused"
+          }
+        }
+      ]
+    },
+    {
+      "name": "record-of-another-participant-after-another-pin",
+      "expected": "reject",
+      "note": "The third party was admitted before the seller stated another pin. Its record admits nothing any more.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231",
+          "expected": [
+            "key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231"
+          ],
+          "nonce": "e604a9e2d4cbf1f294cde7d11376f4b9",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"e604a9e2d4cbf1f294cde7d11376f4b9\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231\",\"value\":\"GcQzCf0gujFcUHC98FDeET52lV_hyNn6_rm4_luqA2fsXMN00Z6rGFVWQze_-db9AXCNl80LLRqeDPHikiaJBA\"}}",
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"efe9ca7d9f44ebfff11746b6228aede1533199a4\",\"moduleVersions\":{\"core\":\"0.1\",\"dacs1\":\"0.3\",\"dacs2\":\"0.2\",\"dacs3\":\"0.3\",\"dacs4\":\"0.3\",\"dacs5\":\"0.3\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"qHscqfIgBV4a4dnS8TJXGVmZQSfalhChfZlG2t77ydDDWK0j64Rqqre8DaxKrVXIPX6dTnYYV9Rz-OehgVQMBg\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-7",
+            "check": "release-equal"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "act",
+          "jobId": "01J00000000000000000000001",
+          "others": [
+            "key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231"
+          ],
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-9",
+            "check": "session-not-refused"
+          }
+        }
+      ]
+    },
+    {
+      "name": "earlier-orchestrator-record-after-another-pin",
+      "expected": "reject",
+      "note": "The orchestrator had recorded the seller. The seller's own statement of another pin still refuses the session.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "orchestrator-record",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"efe9ca7d9f44ebfff11746b6228aede1533199a4\",\"moduleVersions\":{\"core\":\"0.1\",\"dacs1\":\"0.3\",\"dacs2\":\"0.2\",\"dacs3\":\"0.3\",\"dacs4\":\"0.3\",\"dacs5\":\"0.3\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"qHscqfIgBV4a4dnS8TJXGVmZQSfalhChfZlG2t77ydDDWK0j64Rqqre8DaxKrVXIPX6dTnYYV9Rz-OehgVQMBg\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-7",
+            "check": "release-equal"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "act",
+          "jobId": "01J00000000000000000000001",
+          "others": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-9",
+            "check": "session-not-refused"
+          }
+        }
+      ]
+    },
+    {
+      "name": "later-orchestrator-record-after-another-pin",
+      "expected": "reject",
+      "note": "A record of another mechanism does not lift the refusal.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"efe9ca7d9f44ebfff11746b6228aede1533199a4\",\"moduleVersions\":{\"core\":\"0.1\",\"dacs1\":\"0.3\",\"dacs2\":\"0.2\",\"dacs3\":\"0.3\",\"dacs4\":\"0.3\",\"dacs5\":\"0.3\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"qHscqfIgBV4a4dnS8TJXGVmZQSfalhChfZlG2t77ydDDWK0j64Rqqre8DaxKrVXIPX6dTnYYV9Rz-OehgVQMBg\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-7",
+            "check": "release-equal"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "orchestrator-record",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "act",
+          "jobId": "01J00000000000000000000001",
+          "others": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-9",
+            "check": "session-not-refused"
+          }
+        }
+      ]
+    },
+    {
+      "name": "record-of-an-orchestrator-that-refused-the-session",
+      "expected": "reject",
+      "note": "The buyer relies on its orchestrator. The orchestrator recorded the seller and then refused the session, because the third party stated another pin.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "orchestrator-record",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "orchestrator-refusal",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:ee36e10d3a7deaec1e51eed0b65c6371cd18177f3d3a6203a387b8c8462d3231",
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "act",
+          "jobId": "01J00000000000000000000001",
+          "others": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-9",
+            "check": "session-not-refused"
+          }
+        }
+      ]
+    },
+    {
+      "name": "refusal-outlives-the-challenge",
+      "expected": "reject",
+      "note": "The recorded expiry has passed, but the refusal is kept.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"efe9ca7d9f44ebfff11746b6228aede1533199a4\",\"moduleVersions\":{\"core\":\"0.1\",\"dacs1\":\"0.3\",\"dacs2\":\"0.2\",\"dacs3\":\"0.3\",\"dacs4\":\"0.3\",\"dacs5\":\"0.3\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"qHscqfIgBV4a4dnS8TJXGVmZQSfalhChfZlG2t77ydDDWK0j64Rqqre8DaxKrVXIPX6dTnYYV9Rz-OehgVQMBg\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-7",
+            "check": "release-equal"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "45df82d64519b7a1496f48895bf3ada8",
+          "now": 1800000060001,
+          "expiresAt": 1800000120001,
           "want": {
             "verdict": "reject",
             "rule": "CPA-9",
@@ -2188,7 +3873,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -2225,8 +3914,8 @@
           ],
           "want": {
             "verdict": "reject",
-            "rule": "CPA-10",
-            "check": "record-exists"
+            "rule": "CPA-9",
+            "check": "session-not-refused"
           }
         }
       ]
@@ -2241,7 +3930,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -2303,7 +3996,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -2336,6 +4033,52 @@
       ]
     },
     {
+      "name": "did-demos-agent-claim-of-the-same-key",
+      "expected": "reject",
+      "note": "The seller was admitted under its key claim and later presents the did:demos:agent claim that carries the same key.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"-Sm5SgxCnfHglfEz0Uk7dRwP_hHLzESnyLSwiPthA5ioeUvNquJL9UCbJ-p0G_YDM0c3dpFWVzBQm4Xw33rxAA\"}}",
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "act",
+          "jobId": "01J00000000000000000000001",
+          "others": [
+            "did:demos:agent:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-10",
+            "check": "record-exists"
+          }
+        }
+      ]
+    },
+    {
       "name": "party-that-passed-the-declaration-on",
       "expected": "reject",
       "note": "The third party delivered the seller's declaration. The record names the seller only.",
@@ -2345,7 +4088,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -2387,7 +4134,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -2429,7 +4180,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -2472,7 +4227,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -2514,7 +4273,11 @@
           "op": "issue",
           "jobId": "01J00000000000000000000001",
           "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
           "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
           "expiresAt": 1800000060000,
           "want": {
             "verdict": "accept"
@@ -2551,6 +4314,112 @@
             "verdict": "reject",
             "rule": "CPA-8",
             "check": "record-unique"
+          }
+        }
+      ]
+    },
+    {
+      "name": "own-pin-changed-after-admission",
+      "expected": "reject",
+      "note": "The buyer changes its own configured pin. The seller's record names the pin before the change.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"-Sm5SgxCnfHglfEz0Uk7dRwP_hHLzESnyLSwiPthA5ioeUvNquJL9UCbJ-p0G_YDM0c3dpFWVzBQm4Xw33rxAA\"}}",
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "configure",
+          "release": {
+            "tag": "v0.0-fixture-older",
+            "tagObject": "8512846b48f0b67c50256cb72a2342caaf8fe825",
+            "commit": "efe9ca7d9f44ebfff11746b6228aede1533199a4"
+          },
+          "moduleVersions": {
+            "core": "0.1",
+            "dacs1": "0.3",
+            "dacs2": "0.2",
+            "dacs3": "0.3",
+            "dacs4": "0.3",
+            "dacs5": "0.3"
+          },
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "act",
+          "jobId": "01J00000000000000000000001",
+          "others": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-8",
+            "check": "record-pin-current"
+          }
+        }
+      ]
+    },
+    {
+      "name": "orchestrator-record-for-another-pin",
+      "expected": "reject",
+      "note": "The orchestrator admitted the seller for a pin that the buyer is not configured for.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "orchestrator-record",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "pin": {
+            "release": "efe9ca7d9f44ebfff11746b6228aede1533199a4",
+            "moduleVersions": {
+              "core": "0.1",
+              "dacs1": "0.3",
+              "dacs2": "0.2",
+              "dacs3": "0.3",
+              "dacs4": "0.3",
+              "dacs5": "0.3"
+            }
+          },
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "act",
+          "jobId": "01J00000000000000000000001",
+          "others": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-8",
+            "check": "record-pin-current"
           }
         }
       ]

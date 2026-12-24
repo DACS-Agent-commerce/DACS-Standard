@@ -69,10 +69,28 @@ class LenientSignatureValue(P.Party):
         return base64.urlsafe_b64decode(value.rstrip("=") + "=" * (-len(value.rstrip("=")) % 4))
 
 
+class ReadsAnyValue(P.Party):
+    """Treats a JSON value that is no object as an empty one."""
+    def _parse(self, raw):
+        value = super()._parse(raw)
+        return value if isinstance(value, dict) else {}
+
+
+class CaseFoldedNonce(P.Party):
+    def _challenge(self, nonce, job_id, participant):
+        return super()._challenge(nonce.lower(), job_id, participant)
+
+
 class AnyKnownKey(P.Party):
     """Uses whatever key it can find for a claim, without a control proof."""
     def _control_key(self, claim):
-        return super()._control_key(claim) or self.linkages.get(P.cf3(claim))
+        return super()._control_key(claim) or self.linkages[P.cf3(claim)]["key"]
+
+
+class KeyClaimWithoutParameters(P.Party):
+    """Reads the key from the whole reference, so a parameter hides it."""
+    def _control_key(self, claim):
+        return None if "?" in claim else super()._control_key(claim)
 
 
 class AnyImplementedPin(P.Party):
@@ -117,7 +135,73 @@ class AnyRecordOfTheParticipant(P.Party):
 class IssuedChallengeIsEnough(P.Party):
     """Treats a challenge or an unchecked declaration as admission."""
     def _records_for(self, job_id, claim):
-        return super()._records_for(job_id, claim) or [{}]
+        return super()._records_for(job_id, claim) or [self._pin()]
+
+
+class IssuedChallengeIsAlwaysEnough(IssuedChallengeIsEnough):
+    """The same, and it does not look at the refusal either."""
+    def _is_refused(self, job_id, participant):
+        return False
+
+
+class RefusesOnlyThatClaim(P.Party):
+    """Ties the refusal to the claim that stated the other pin, not to the session."""
+    def _refuse(self, job_id, participant):
+        self.refused.add((job_id, P.cf3(participant)))
+
+    def _is_refused(self, job_id, participant):
+        return (job_id, P.cf3(participant)) in self.refused
+
+
+class ForgetsTheRefusalAtExpiry(P.Party):
+    def issue(self, job_id, participant, nonce, now, *rest):
+        if all(now > challenge["expiresAt"] for challenge in self.challenges.values()):
+            self.refused.clear()
+        return super().issue(job_id, participant, nonce, now, *rest)
+
+
+class RefusesEverySession(P.Party):
+    """Refuses the participant for good instead of the one jobId."""
+    def _is_refused(self, job_id, participant):
+        return bool(self.refused)
+
+
+class ComparesThePinFirst(P.Party):
+    """Looks at the stated pin before any other check, so anyone can refuse a session."""
+    def receive(self, job_id, participant, raw, now):
+        document = json.loads(raw)
+        if document["release"] != self._pin()["release"]:
+            self._refuse(job_id, participant)
+        return super().receive(job_id, participant, raw, now)
+
+
+class OneChallengeForEachSpelling(P.Party):
+    """Counts a claim with another parameter as another participant."""
+    def _open_challenges(self, job_id, participant, now):
+        return [challenge for challenge in super()._open_challenges(job_id, participant, now)
+                if challenge["participant"] == P.cf2(participant)]
+
+
+class ExpiredStaysOpen(P.Party):
+    def _open_challenges(self, job_id, participant, now):
+        return super()._open_challenges(job_id, participant, 0)
+
+
+class ConsumesOnUnparsedBytes(P.Party):
+    def _parse(self, raw):
+        try:
+            return super()._parse(raw)
+        except P.Refusal:
+            for challenge in self.challenges.values():
+                self._consume(challenge)
+            raise
+
+
+class NeedsAJobIdFirst(P.Party):
+    """Answers only for a jobId that it knew before the challenge."""
+    def answer(self, challenge, job_id, verifier):
+        self._require("CPA-3", "intended-session", job_id is not None)
+        return super().answer(challenge, job_id, verifier)
 
 
 class FallsBackToTheArchive(P.Party):
@@ -135,10 +219,17 @@ WITNESSES = {
     "nonce-below-128-bits": without("nonce-form"),
     "challenge-with-a-lowercase-jobid": without("jobid-grammar"),
     "answer-to-a-challenge-for-another-participant": without("own-claim"),
-    "answer-to-a-challenge-for-another-session": without("expected-session"),
-    "answer-to-a-challenge-of-another-verifier": without("expected-verifier"),
+    "answer-to-a-challenge-for-another-session": without("intended-session"),
+    "answer-to-a-challenge-of-another-verifier": without("intended-verifier"),
+    "answer-to-a-malformed-jobid": without("jobid-grammar"),
+    "answer-to-a-short-nonce": without("nonce-form"),
+    "answer-to-a-verifier-in-another-spelling": without("claim-form"),
+    "challenge-asked-for-by-a-stranger": without("expected-participant"),
+    "second-open-challenge": without("no-open-challenge"),
+    "second-open-challenge-under-another-parameter": OneChallengeForEachSpelling,
+    "challenge-when-a-record-exists": without("no-record"),
     "nonce-never-issued": AnyNonce,
-    "declaration-used-twice": without("nonce-unconsumed"),
+    "nonce-in-uppercase": CaseFoldedNonce,
     "second-attempt-after-a-failed-one": ConsumesOnSuccessOnly,
     "nonce-issued-for-a-bundle-presentation": without("nonce-purpose"),
     "declaration-nonce-used-for-a-bundle-presentation": without("nonce-purpose"),
@@ -162,6 +253,13 @@ WITNESSES = {
     "padded-signature-value": LenientSignatureValue,
     "lei-claim-has-no-control-key": AnyKnownKey,
     "did-claim-has-no-control-key": AnyKnownKey,
+    "did-demos-agent-claim-has-no-control-key": AnyKnownKey,
+    "domain-claim-has-no-control-key": AnyKnownKey,
+    "key-claim-with-a-longer-key": without("signature"),
+    "cci-xm-linkage-not-finalized": without("linkage-finalized"),
+    "cci-xm-linkage-revoked": without("linkage-not-revoked"),
+    "cci-xm-linkage-from-an-index-alone": without("linkage-authoritative"),
+    "cci-xm-linkage-not-readable": without("linkage-readable", "linkage-authoritative"),
     "cci-xm-claim-without-a-linkage": without("control-key", "signature"),
     "cci-xm-claim-linked-to-another-key": without("signature"),
     "other-release-commit": without("release-equal"),
@@ -169,21 +267,34 @@ WITNESSES = {
     "annotated-tag-object": TagObjectAsRelease,
     "older-pin-that-the-verifier-also-implements": AnyImplementedPin,
     "right-pin-under-the-same-challenge": without("nonce-unconsumed", "session-not-refused"),
-    "right-pin-under-a-second-open-challenge": without("session-not-refused"),
     "new-challenge-after-another-pin": without("session-not-refused"),
-    "refusal-selects-no-other-path": IssuedChallengeIsEnough,
+    "other-claim-after-another-pin": RefusesOnlyThatClaim,
+    "open-challenge-of-another-participant-after-another-pin": RefusesOnlyThatClaim,
+    "record-of-another-participant-after-another-pin": RefusesOnlyThatClaim,
+    "earlier-orchestrator-record-after-another-pin": without("session-not-refused"),
+    "later-orchestrator-record-after-another-pin": without("session-not-refused"),
+    "record-of-an-orchestrator-that-refused-the-session": RefusesOnlyThatClaim,
+    "refusal-outlives-the-challenge": ForgetsTheRefusalAtExpiry,
+    "refusal-selects-no-other-path": IssuedChallengeIsAlwaysEnough,
     "declaration-is-not-context": IssuedChallengeIsEnough,
     "other-claim-of-the-same-key": AnyRecordOfTheSession,
+    "did-demos-agent-claim-of-the-same-key": AnyRecordOfTheSession,
     "party-that-passed-the-declaration-on": AnyRecordOfTheSession,
     "reverse-direction-without-a-record": IssuedChallengeIsEnough,
     "one-of-two-others-without-a-record": AnyRecordOfTheSession,
     "record-of-another-session": AnyRecordOfTheParticipant,
     "two-records-for-one-participant": without("record-unique"),
+    "own-pin-changed-after-admission": without("record-pin-current"),
+    "orchestrator-record-for-another-pin": without("record-pin-current"),
 }
 
-# These records also differ from the verifier's pin, or lack the nonce, so a
-# later check refuses them as well. The first check is still the named one.
+# A later check refuses these records as well, for example because they also
+# differ from the verifier's pin. The first check is still the named one.
 REFUSED_AGAIN_LATER = {
+    "not-an-object": (ReadsAnyValue, "nonce-issued"),
+    "declaration-used-twice": (without("nonce-unconsumed"), "record-new"),
+    "jobid-in-lowercase": (without("spelling"), "bound-jobId"),
+    "unknown-signature-algorithm": (without("spelling"), "signature"),
     "nonce-missing": (AnyNonce, "closed-members"),
     "module-missing": (without("closed-members"), "modules-equal"),
     "module-added": (without("closed-members"), "modules-equal"),
@@ -201,7 +312,17 @@ STEP_WITNESSES = {
         "receive": lambda self, job_id, participant, raw, now:
             P.Party.receive(self, job_id, participant, raw, now + 1)}),
     "answer-states-the-own-pin": EchoesTheOfferedPin,
+    "answer-on-first-contact": NeedsAJobIdFirst,
     "refusal-selects-no-other-path": FallsBackToTheArchive,
+    "key-claim-with-parameters": KeyClaimWithoutParameters,
+    "new-challenge-after-an-unanswered-one": ExpiredStaysOpen,
+    "unparsed-bytes-leave-the-challenge-open": ConsumesOnUnparsedBytes,
+    "unauthenticated-other-pin-does-not-refuse-the-session": ComparesThePinFirst,
+    "late-other-pin-does-not-refuse-the-session": ComparesThePinFirst,
+    "new-session-after-a-refused-one": RefusesEverySession,
+    "unreadable-linkage-allows-a-new-challenge": without(
+        "linkage-readable", "linkage-authoritative"),
+    "declaration-adds-no-second-record": without("record-new"),
 }
 
 
@@ -253,6 +374,8 @@ class Ledger(unittest.TestCase):
             "unknown-member": 1,
             "other-release-commit": 1,
             "nonce-never-issued": 0,
+            "nonce-in-uppercase": 0,
+            "not-an-object": 0,
             "module-stated-twice": 0,
             "nonce-issued-for-a-bundle-presentation": 0,
             "declaration-of-another-session": 0,
@@ -266,11 +389,53 @@ class Ledger(unittest.TestCase):
                                             for challenge in party.challenges.values()))
                 self.assertEqual([], party.records)
 
-    def test_record_holds_the_own_pin_and_no_received_object(self):
-        party = P.Party(DATA["fixture"]["parties"]["buyer"], DATA["fixture"]["linkages"])
-        for step in VECTORS["both-directions-admitted"]["steps"]:
+    def buyer_after(self, name, linkages=None):
+        party = P.Party(DATA["fixture"]["parties"]["buyer"],
+                        DATA["fixture"]["linkages"] if linkages is None else linkages)
+        for step in VECTORS[name]["steps"]:
             if step["at"] == "buyer":
                 P.apply_step(party, step)
+        return party
+
+    def test_authenticated_bytes_are_kept_as_evidence_only(self):
+        """CPA-8: also for another pin, never for an unauthenticated message."""
+        for name, kept in (("both-directions-admitted", 1), ("other-release-commit", 1),
+                           ("signed-with-another-key", 0), ("one-millisecond-late", 0)):
+            with self.subTest(name):
+                party = self.buyer_after(name)
+                received = [step["received"].encode("utf-8") for step in VECTORS[name]["steps"]
+                            if step["at"] == "buyer" and step["op"] == "receive"]
+                self.assertEqual(received[:kept], party.evidence)
+                admitted = name == "both-directions-admitted"
+                self.assertEqual(admitted, bool(party.records))
+
+    def test_linkage_is_read_only_after_the_checks_that_need_no_lookup(self):
+        """CPA-4 order: only a closed and bound record under an open nonce causes a read."""
+        reads = []
+
+        class Linkages(dict):
+            def __getitem__(self, claim):
+                reads.append(claim)
+                return super().__getitem__(claim)
+
+        issued, received, _ = VECTORS["cci-xm-claim-admitted-through-its-linkage"]["steps"]
+        declared = json.loads(received["received"])
+        unread = (
+            {**declared, "sessionNonce": "00" * 16}, {**declared, "note": "open"},
+            {**declared, "jobId": "01J00000000000000000000002"},
+            {**declared, "signature": {**declared["signature"], "signer": declared["verifier"]}},
+        )
+        for document, count in [*((document, 0) for document in unread), (declared, 1)]:
+            with self.subTest(count=count, nonce=document["sessionNonce"], members=len(document)):
+                reads.clear()
+                party = P.Party(DATA["fixture"]["parties"]["buyer"],
+                                Linkages(DATA["fixture"]["linkages"]))
+                P.apply_step(party, issued)
+                P.apply_step(party, {**received, "received": json.dumps(document)})
+                self.assertEqual(count, len(reads))
+
+    def test_record_holds_the_own_pin_and_no_received_object(self):
+        party = self.buyer_after("both-directions-admitted")
         self.assertEqual([{
             "jobId": "01J00000000000000000000001",
             "participant": DATA["fixture"]["parties"]["seller"]["claim"],
@@ -299,7 +464,7 @@ class ExistingConsumers(unittest.TestCase):
         }
         self.buyer = P.Party(configuration, {})
         nonce = "ab" * 16
-        self.buyer.issue(self.JOB, self.seller, nonce, self.NOW)
+        self.buyer.issue(self.JOB, self.seller, nonce, self.NOW, self.NOW, [self.seller])
         self.declaration = {
             "profileDeclarationVersion": "1", "jobId": self.JOB, "participant": self.seller,
             "verifier": self.buyer.claim, "release": R.AUTHORITATIVE_RELEASE_PIN,
@@ -402,6 +567,18 @@ class NormativeText(unittest.TestCase):
         self.assertEqual(len(members), len(set(members)))
         self.assertEqual(list(P.MODULES), re.findall(r"(core|dacs\d): string", body))
         self.assertIn(f'"{P.DOMAIN}" || declaration_hash', self.rules)
+
+    def test_fixture_pin_is_a_test_value_that_profile_does_not_admit(self):
+        """PROFILE.md alone names the pin for live operation; the vectors name none."""
+        profile = (ROOT / "spec" / "PROFILE.md").read_text(encoding="utf-8")
+        self.assertIn("`PROFILE.md` states which pin is admissible for live operation", self.rules)
+        self.assertIn("are test values", DATA["fixture"]["pinNote"])
+        for party in DATA["fixture"]["parties"].values():
+            for value in party["release"].values():
+                self.assertNotIn(value, profile)
+
+    def test_cf2_sorts_parameters_by_key(self):
+        self.assertEqual("key:ab?a=2&a-b=1", P.cf2("KEY:ab?a-b=1&a=2"))
 
     def test_domain_is_registered_once_with_its_section(self):
         self.assertEqual(1, self.core.count(

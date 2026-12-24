@@ -44,7 +44,7 @@ JOB_ID = re.compile(r"[0-7][0-9A-HJKMNP-TV-Z]{25}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
 NONCE = re.compile(r"[0-9a-f]{32,}")
-KEY_CLAIM = re.compile(r"key:([0-9a-f]{64})")
+KEY_CLAIM = re.compile(r"key:((?:[0-9a-f]{2})+)")
 
 
 @dataclass(frozen=True)
@@ -65,11 +65,12 @@ class Refusal(Exception):
 
 
 def cf2(claim: str) -> str:
-    """CF-2 byte form for the claims used here: scheme, NFC, sorted parameters."""
+    """CF-2 byte form for the claims used here: scheme, NFC, parameters sorted by key."""
     scheme, _, rest = claim.partition(":")
     identifier, mark, parameters = rest.partition("?")
     if mark:
-        parameters = "&".join(sorted(parameters.split("&")))
+        parameters = "&".join(sorted(parameters.split("&"),
+                                     key=lambda item: item.partition("=")[0]))
     return unicodedata.normalize("NFC", f"{scheme.lower()}:{identifier}{mark}{parameters}")
 
 
@@ -103,7 +104,8 @@ class Party:
         self.linkages = linkages
         self.challenges: dict[str, dict] = {}
         self.records: list[dict] = []
-        self.refused: set[tuple[str, str]] = set()
+        self.evidence: list[bytes] = []
+        self.refused: set = set()
 
     # -- hooks that a wrong-implementation witness replaces -----------------
 
@@ -115,7 +117,7 @@ class Party:
         try:
             return raw_json_profile.loads(raw)
         except raw_json_profile.RawJsonProfileError:
-            raise Refusal("CPA-5", "raw-json") from None
+            raise Refusal("CPA-4", "raw-json") from None
 
     def _challenge(self, nonce: object, job_id: str, participant: str) -> dict | None:
         return self.challenges.get(nonce) if isinstance(nonce, str) else None
@@ -135,12 +137,20 @@ class Party:
 
     def _control_key(self, claim: str) -> str | None:
         """CPA-6: only ``key:`` and an SR-1 linked ``cci-xm:`` have a usable key."""
-        named = KEY_CLAIM.fullmatch(cf2(claim))
+        named = KEY_CLAIM.fullmatch(cf3(claim))
         if named:
             return named.group(1)
-        if cf2(claim).startswith("cci-xm:"):
-            return self.linkages.get(cf3(claim))
+        if cf3(claim).startswith("cci-xm:") and cf3(claim) in self.linkages:
+            return self._linked_key(self.linkages[cf3(claim)])
         return None
+
+    def _linked_key(self, linkage: dict) -> str:
+        """CPA-6: finalized SR-1 state, not revoked, and not from an index alone."""
+        self._require("CPA-6", "linkage-readable", linkage["read"] != "unavailable")
+        self._require("CPA-6", "linkage-authoritative", linkage["read"] == "substrate")
+        self._require("CPA-6", "linkage-finalized", linkage["state"] == "finalized")
+        self._require("CPA-6", "linkage-not-revoked", not linkage["revoked"])
+        return linkage["key"]
 
     def _decode(self, value: object) -> bytes | None:
         return decode_signature(value)
@@ -149,17 +159,41 @@ class Party:
         return [record for record in self.records
                 if record["jobId"] == job_id and cf3(record["participant"]) == cf3(claim)]
 
+    def _open_challenges(self, job_id: str, participant: str, now: int) -> list[dict]:
+        """CPA-2: open until the nonce is consumed or the recorded expiry has passed."""
+        return [challenge for challenge in self.challenges.values()
+                if challenge["purpose"] == PURPOSE and challenge["jobId"] == job_id
+                and cf3(challenge["participant"]) == cf3(participant)
+                and not challenge["consumed"] and now <= challenge["expiresAt"]]
+
+    def _refuse(self, job_id: str, participant: str) -> None:
+        """CPA-9: the whole session, for every participant, without an expiry."""
+        self.refused.add(job_id)
+
+    def _is_refused(self, job_id: str, participant: str) -> bool:
+        return job_id in self.refused
+
     # -- the verifier -------------------------------------------------------
 
-    def issue(self, job_id: str, participant: str, nonce: str, expires_at: int,
-              purpose: str = PURPOSE) -> Outcome:
-        """CPA-2: write the issuance record of one new challenge."""
+    def issue(self, job_id: str, participant: str, nonce: str, now: int, expires_at: int,
+              expected: list[str], purpose: str = PURPOSE) -> Outcome:
+        """CPA-2: write the issuance record of one new challenge.
+
+        ``expected`` holds the participants that the own context of this party
+        expects in the session, whoever asked for the challenge.
+        """
         self._require("JID-3", "jobid-grammar", bool(JOB_ID.fullmatch(job_id)))
         self._require("SN-2", "nonce-form", bool(NONCE.fullmatch(nonce)))
         self._require("SN-2", "nonce-new", nonce not in self.challenges)
         self._require("CPA-2", "different-parties", cf3(participant) != cf3(self.claim))
+        self._require("CPA-2", "expected-participant",
+                      cf3(participant) in {cf3(claim) for claim in expected})
         self._require("CPA-9", "session-not-refused",
-                      (job_id, cf3(participant)) not in self.refused)
+                      not self._is_refused(job_id, participant))
+        if purpose == PURPOSE:
+            self._require("CPA-2", "no-open-challenge",
+                          not self._open_challenges(job_id, participant, now))
+            self._require("CPA-2", "no-record", not self._records_for(job_id, participant))
         self.challenges[nonce] = {
             "purpose": purpose, "jobId": job_id, "participant": cf2(participant),
             "verifier": self.claim, "expiresAt": expires_at, "consumed": False,
@@ -176,7 +210,7 @@ class Party:
         self._require("CPA-4", "nonce-unconsumed", not challenge["consumed"])
         self._consume(challenge)
         self._require("CPA-9", "session-not-refused",
-                      (job_id, cf3(participant)) not in self.refused)
+                      not self._is_refused(job_id, participant))
 
     def present(self, job_id: str, participant: str, nonce: str) -> Outcome:
         """The nonce step of a bundle presentation (§6.3.2), for CPA-2 only."""
@@ -185,17 +219,22 @@ class Party:
         return Outcome("accept")
 
     def receive(self, job_id: str, participant: str, raw: bytes, now: int) -> Outcome:
-        """CPA-4..CPA-9 for one declaration received in the given session."""
+        """CPA-4..CPA-9 for one message received in the given session.
+
+        ``job_id`` and ``participant`` come from the own context of this party.
+        """
         document = self._parse(raw)
-        nonce = document.get("sessionNonce") if isinstance(document, dict) else None
-        challenge = self._challenge(nonce, job_id, participant)
+        self._require("CPA-4", "json-object", isinstance(document, dict))
+        challenge = self._challenge(document.get("sessionNonce"), job_id, participant)
         self._open(challenge, job_id, participant, PURPOSE)
         self._require("CPA-4", "not-late", now <= challenge["expiresAt"])
         self._closed(document)
         for member in ("jobId", "participant", "verifier"):
             self._require("CPA-6", f"bound-{member}", document[member] == challenge[member])
         self._signed(document)
+        self.evidence.append(raw)
         self._compared(document, job_id, participant)
+        self._require("CPA-8", "record-new", not self._records_for(job_id, participant))
         self.records.append({
             "jobId": job_id, "participant": challenge["participant"], **self._pin(),
         })
@@ -250,22 +289,37 @@ class Party:
             self._require("CPA-7", "modules-equal",
                           document["moduleVersions"] == pin["moduleVersions"])
         except Refusal:
-            self.refused.add((job_id, cf3(participant)))
+            self._refuse(job_id, participant)
             raise
 
-    def orchestrator_record(self, job_id: str, participant: str) -> Outcome:
+    def orchestrator_record(self, job_id: str, participant: str,
+                            pin: dict | None = None) -> Outcome:
         """The way that rule 3 already had: a record from the own orchestrator."""
         self.records.append({
-            "jobId": job_id, "participant": cf2(participant), **self._pin(),
+            "jobId": job_id, "participant": cf2(participant), **(pin or self._pin()),
         })
         return Outcome("accept")
 
+    def orchestrator_refusal(self, job_id: str, participant: str) -> Outcome:
+        """CPA-9: the own orchestrator refused the session, so this party does too."""
+        self._refuse(job_id, participant)
+        return Outcome("accept")
+
+    def configure(self, release: dict, module_versions: dict) -> Outcome:
+        """The operator of this party changes its own configured pin."""
+        self.configuration = {**self.configuration, "release": release,
+                              "moduleVersions": module_versions}
+        return Outcome("accept")
+
     def act(self, job_id: str, others: list[str]) -> Outcome:
-        """Rule 3 with CPA-8 and CPA-10: one own record per other participant."""
+        """Rule 3 with CPA-8..CPA-10: one own usable record per other participant."""
         for claim in others:
+            self._require("CPA-9", "session-not-refused", not self._is_refused(job_id, claim))
             matches = self._records_for(job_id, claim)
             self._require("CPA-10", "record-exists", len(matches) > 0)
             self._require("CPA-8", "record-unique", len(matches) == 1)
+            self._require("CPA-8", "record-pin-current", all(
+                matches[0][member] == value for member, value in self._pin().items()))
         return Outcome("accept")
 
     def next_path(self, job_id: str, participant: str) -> str:
@@ -278,11 +332,19 @@ class Party:
 
     # -- the declaring participant ------------------------------------------
 
-    def answer(self, challenge: dict, job_id: str, verifier: str) -> Outcome:
-        """CPA-3: the unsigned declaration for a challenge this party expects."""
+    def answer(self, challenge: dict, job_id: str | None, verifier: str) -> Outcome:
+        """CPA-3: the unsigned declaration, only for a session that this party intends.
+
+        ``job_id`` is None on first contact, when this party intends a session with
+        ``verifier`` and learns its ``jobId`` from the challenge.
+        """
+        self._require("CPA-3", "jobid-grammar", bool(JOB_ID.fullmatch(challenge["jobId"])))
+        self._require("CPA-3", "nonce-form", bool(NONCE.fullmatch(challenge["sessionNonce"])))
+        self._require("CPA-3", "claim-form", all(
+            challenge[member] == cf2(challenge[member]) for member in ("participant", "verifier")))
         self._require("CPA-3", "own-claim", challenge["participant"] == self.claim)
-        self._require("CPA-3", "expected-session", challenge["jobId"] == job_id)
-        self._require("CPA-3", "expected-verifier",
+        self._require("CPA-3", "intended-session", job_id in (None, challenge["jobId"]))
+        self._require("CPA-3", "intended-verifier",
                       cf3(challenge["verifier"]) == cf3(verifier))
         return Outcome("accept", declaration={
             "profileDeclarationVersion": "1",
@@ -300,12 +362,16 @@ class Party:
 def apply_step(party: Party, step: dict) -> Outcome:
     operations = {
         "issue": lambda: party.issue(step["jobId"], step["participant"], step["nonce"],
-                                     step["expiresAt"], step.get("purpose", PURPOSE)),
+                                     step["now"], step["expiresAt"], step["expected"],
+                                     step.get("purpose", PURPOSE)),
         "present": lambda: party.present(step["jobId"], step["participant"], step["nonce"]),
         "receive": lambda: party.receive(step["jobId"], step["participant"],
                                          step["received"].encode("utf-8"), step["now"]),
         "orchestrator-record": lambda: party.orchestrator_record(
+            step["jobId"], step["participant"], step.get("pin")),
+        "orchestrator-refusal": lambda: party.orchestrator_refusal(
             step["jobId"], step["participant"]),
+        "configure": lambda: party.configure(step["release"], step["moduleVersions"]),
         "act": lambda: party.act(step["jobId"], step["others"]),
         "answer": lambda: party.answer(step["challenge"], step["jobId"], step["verifier"]),
         "next-path": lambda: Outcome(party.next_path(step["jobId"], step["participant"])),

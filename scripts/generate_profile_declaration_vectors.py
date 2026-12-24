@@ -70,13 +70,27 @@ CLAIMS["wallet"] = "cci-xm:evm:8453:0x00000000000000000000000000000000000000a1"
 SELLER_WALLET = "cci-xm:evm:8453:0x00000000000000000000000000000000000000b2"
 UNLINKED = "cci-xm:evm:8453:0x00000000000000000000000000000000000000c3"
 MISLINKED = "cci-xm:evm:8453:0x00000000000000000000000000000000000000d4"
+PENDING = "cci-xm:evm:8453:0x00000000000000000000000000000000000000e5"
+REVOKED = "cci-xm:evm:8453:0x00000000000000000000000000000000000000f6"
+INDEXED = "cci-xm:evm:8453:0x0000000000000000000000000000000000000107"
+UNREADABLE = "cci-xm:evm:8453:0x0000000000000000000000000000000000000118"
 LEI = "lei:5493001KJTIIGC8Y1R12"
 DID = "did:example:profile-declaration-fixture"
+AGENT_DID = f"did:demos:agent:{public_hex('seller')}"
+HOST = "domain:profile-declaration.example"
+
+
+def linkage(key: str, *, read: str = "substrate", state: str = "finalized",
+            revoked: bool = False) -> dict:
+    return {"key": public_hex(key), "read": read, "state": state, "revoked": revoked}
+
 
 FIXTURE = {
-    "scope": (
-        "Synthetic parties, keys, pins and clock readings. No value names a published "
-        "release or a live deployment."
+    "scope": "Synthetic parties, keys, pins and clock readings. No value names a live deployment.",
+    "pinNote": (
+        "The tag, the tag object and the commit are test values. They name no release, and "
+        "PROFILE.md does not make them admissible for live operation. An accepted vector shows "
+        "only that both sides state the same pin."
     ),
     "parties": {
         name: {"claim": CLAIMS[name], "release": RELEASE, "moduleVersions": MODULES,
@@ -84,16 +98,23 @@ FIXTURE = {
         for name in ("buyer", "seller", "third", "wallet")
     },
     "linkages": {
-        CLAIMS["wallet"]: public_hex("wallet"),
-        SELLER_WALLET: public_hex("seller"),
-        MISLINKED: public_hex("stray"),
-        LEI: public_hex("wallet"),
-        DID: public_hex("wallet"),
+        CLAIMS["wallet"]: linkage("wallet"),
+        SELLER_WALLET: linkage("seller"),
+        MISLINKED: linkage("stray"),
+        PENDING: linkage("wallet", state="included"),
+        REVOKED: linkage("wallet", revoked=True),
+        INDEXED: linkage("wallet", read="index"),
+        UNREADABLE: linkage("wallet", read="unavailable"),
+        LEI: linkage("wallet"),
+        DID: linkage("wallet"),
+        AGENT_DID: linkage("seller"),
+        HOST: linkage("wallet"),
     },
     "linkagesNote": (
-        "Current SR-1 address-key linkages for the cci-xm entries. The lei and did "
-        "entries are keys that an implementation could find somewhere; CPA-6 gives "
-        "them no meaning, so a verifier that uses them accepts what it must refuse."
+        "What the verifier reads for each claim. `read` is where the answer comes from: the "
+        "substrate, an index alone, or nowhere (`unavailable`). The lei, did and domain "
+        "entries are keys that an implementation could find somewhere; CPA-6 gives them no "
+        "meaning, so a verifier that uses them accepts what it must refuse."
     ),
 }
 
@@ -141,9 +162,11 @@ def refuse(rule: str, check: str) -> dict:
 
 
 def issue(at: str, participant: str, nonce_label: str, want: dict = ACCEPT, *,
-          job: str = JOB, **extra) -> dict:
+          job: str = JOB, now: int = NOW, expected: list[str] | None = None, **extra) -> dict:
     return {"at": at, "op": "issue", "jobId": job, "participant": participant,
-            "nonce": nonce(nonce_label), "expiresAt": EXPIRES, **extra, "want": want}
+            "expected": [participant] if expected is None else expected,
+            "nonce": nonce(nonce_label), "now": now, "expiresAt": now + 60000, **extra,
+            "want": want}
 
 
 def receive(at: str, participant: str, document: dict | str, want: dict = ACCEPT, *,
@@ -157,9 +180,20 @@ def act(at: str, others: list[str], want: dict = ACCEPT, *, job: str = JOB) -> d
     return {"at": at, "op": "act", "jobId": job, "others": others, "want": want}
 
 
-def answer(at: str, challenge: dict, want: dict) -> dict:
-    return {"at": at, "op": "answer", "jobId": JOB, "verifier": CLAIMS["buyer"],
+def answer(at: str, challenge: dict, want: dict, *, job: str | None = JOB) -> dict:
+    return {"at": at, "op": "answer", "jobId": job, "verifier": CLAIMS["buyer"],
             "challenge": challenge, "want": want}
+
+
+def orchestrator_record(participant: str = CLAIMS["seller"], **extra) -> dict:
+    return {"at": "buyer", "op": "orchestrator-record", "jobId": JOB,
+            "participant": participant, **extra, "want": ACCEPT}
+
+
+def declared(document: dict) -> dict:
+    """An answer that succeeds, with the unsigned declaration that it states."""
+    return {"verdict": "accept", "declaration": {
+        name: value for name, value in document.items() if name != "signature"}}
 
 
 def challenge_to_seller(**changes) -> dict:
@@ -175,6 +209,8 @@ def vector(name: str, note: str, steps: list[dict]) -> dict:
 BUYER, SELLER = CLAIMS["buyer"], CLAIMS["seller"]
 THIRD, WALLET = CLAIMS["third"], CLAIMS["wallet"]
 TO_SELLER = issue("buyer", SELLER, "seller")
+WRONG_PIN = receive("buyer", SELLER, by_seller(**OLD_PIN), refuse("CPA-7", "release-equal"))
+BY_THIRD = declaration(THIRD, BUYER, "third", signer_key="third")
 
 
 def seller_case(name: str, note: str, document: dict | str, want: dict, **extra) -> dict:
@@ -193,8 +229,8 @@ def claim_case(name: str, note: str, claim: str, key: str, want: dict) -> dict:
 def accepting() -> list[dict]:
     return [
         vector("both-directions-admitted",
-               "Buyer and seller each issue a challenge, check the other's declaration "
-               "against their own pin, and write their own record.", [
+               "Buyer and seller each issue a challenge for the same jobId, check the other's "
+               "declaration against their own pin, and write their own record.", [
                    TO_SELLER, issue("seller", BUYER, "buyer"),
                    receive("buyer", SELLER, by_seller()),
                    receive("seller", BUYER,
@@ -208,6 +244,13 @@ def accepting() -> list[dict]:
                    receive("buyer", WALLET,
                            declaration(WALLET, BUYER, "claim", signer_key="wallet")),
                    act("buyer", [WALLET + "?jurisdiction=US"]),
+               ]),
+        vector("key-claim-with-parameters",
+               "Parameters do not change which key a key claim names. The challenge and the "
+               "declaration carry the CF-2 form, with the parameters sorted by key.", [
+                   issue("buyer", SELLER + "?a-b=1&a=2", "seller"),
+                   receive("buyer", SELLER, by_seller(participant=SELLER + "?a=2&a-b=1")),
+                   act("buyer", [SELLER]),
                ]),
         seller_case("received-at-the-expiry-instant",
                     "Late means later than the recorded expiry; the exact instant is not late.",
@@ -233,8 +276,20 @@ def accepting() -> list[dict]:
                    TO_SELLER,
                    receive("buyer", SELLER, by_seller(), refuse("CPA-4", "not-late"),
                            now=EXPIRES + 1),
-                   issue("buyer", SELLER, "second", expiresAt=EXPIRES + 60000),
+                   issue("buyer", SELLER, "second", now=EXPIRES + 1),
                    receive("buyer", SELLER, by_seller("second"), now=EXPIRES + 2),
+               ]),
+        vector("new-challenge-after-an-unanswered-one",
+               "Nobody answered the first challenge. After its expiry it is no longer open.", [
+                   TO_SELLER, issue("buyer", SELLER, "second", now=EXPIRES + 1),
+                   receive("buyer", SELLER, by_seller("second"), now=EXPIRES + 2),
+               ]),
+        vector("unparsed-bytes-leave-the-challenge-open",
+               "Bytes that fail CF-5 are no attempt. The right declaration still finds its "
+               "challenge.", [
+                   TO_SELLER,
+                   receive("buyer", SELLER, text(by_seller()) + "{}", refuse("CPA-4", "raw-json")),
+                   receive("buyer", SELLER, by_seller()),
                ]),
         vector("unauthenticated-other-pin-does-not-refuse-the-session",
                "A forged declaration with another pin fails its signature. It is no "
@@ -246,29 +301,60 @@ def accepting() -> list[dict]:
                    issue("buyer", SELLER, "second"),
                    receive("buyer", SELLER, by_seller("second")),
                ]),
+        vector("late-other-pin-does-not-refuse-the-session",
+               "The clock is checked before the pin. A late declaration fails CPA-4, so its "
+               "other pin has no effect and a new challenge may follow.", [
+                   TO_SELLER,
+                   receive("buyer", SELLER, by_seller(**OLD_PIN), refuse("CPA-4", "not-late"),
+                           now=EXPIRES + 1),
+                   issue("buyer", SELLER, "second", now=EXPIRES + 1),
+                   receive("buyer", SELLER, by_seller("second"), now=EXPIRES + 2),
+               ]),
+        vector("new-session-after-a-refused-one",
+               "Another pin refuses one jobId. A new session with a new jobId is not affected.", [
+                   TO_SELLER, WRONG_PIN,
+                   issue("buyer", SELLER, "session-b", job=OTHER_JOB),
+                   receive("buyer", SELLER, by_seller("session-b", jobId=OTHER_JOB),
+                           job=OTHER_JOB),
+                   act("buyer", [SELLER], job=OTHER_JOB),
+               ]),
+        vector("unreadable-linkage-allows-a-new-challenge",
+               "The verifier cannot read the SR-1 linkage. It writes no record, and the session "
+               "is not refused.", [
+                   issue("buyer", UNREADABLE, "claim"),
+                   receive("buyer", UNREADABLE,
+                           declaration(UNREADABLE, BUYER, "claim", signer_key="wallet"),
+                           refuse("CPA-6", "linkage-readable")),
+                   act("buyer", [UNREADABLE], refuse("CPA-10", "record-exists")),
+                   issue("buyer", UNREADABLE, "second"),
+               ]),
         vector("orchestrator-record-stays-valid",
-               "Rule 3 already allowed an orchestrator's own record. No declaration is needed.", [
-                   {"at": "buyer", "op": "orchestrator-record", "jobId": JOB,
-                    "participant": SELLER, "want": ACCEPT},
+               "Rule 3 already allowed an orchestrator's own record. No declaration is needed.",
+               [orchestrator_record(), act("buyer", [SELLER])]),
+        vector("declaration-adds-no-second-record",
+               "The orchestrator wrote its record while the challenge was open. The declaration "
+               "adds none, so the first record stays the only one and stays usable.", [
+                   TO_SELLER, orchestrator_record(),
+                   receive("buyer", SELLER, by_seller(), refuse("CPA-8", "record-new")),
                    act("buyer", [SELLER]),
                ]),
         vector("every-other-participant-has-a-record",
                "With three participants the buyer admits each of the other two.", [
                    TO_SELLER, issue("buyer", THIRD, "third"),
                    receive("buyer", SELLER, by_seller()),
-                   receive("buyer", THIRD,
-                           declaration(THIRD, BUYER, "third", signer_key="third")),
+                   receive("buyer", THIRD, BY_THIRD),
                    act("buyer", [SELLER, THIRD]),
                ]),
         vector("answer-states-the-own-pin",
                "The challenge offers an older pin. The participant ignores the offer and "
                "states its own pin, with its release tag resolved to the commit.", [
-                   answer("seller", challenge_to_seller(offeredPin=OLD_PIN), {
-                       "verdict": "accept",
-                       "declaration": {name: value for name, value in by_seller().items()
-                                       if name != "signature"},
-                   }),
+                   answer("seller", challenge_to_seller(offeredPin=OLD_PIN),
+                          declared(by_seller())),
                ]),
+        vector("answer-on-first-contact",
+               "The seller intends a session with this buyer and learns the jobId from the "
+               "challenge.",
+               [answer("seller", challenge_to_seller(), declared(by_seller()), job=None)]),
     ]
 
 
@@ -286,18 +372,46 @@ def before_the_check() -> list[dict]:
         vector("challenge-with-a-lowercase-jobid", "JID-3 stops a malformed jobId before use.",
                [issue("buyer", SELLER, "seller", refuse("JID-3", "jobid-grammar"),
                       job=JOB.lower())]),
+        vector("challenge-asked-for-by-a-stranger",
+               "The third party asks for a challenge in the session of buyer and seller. The "
+               "buyer's own context does not expect it there.",
+               [issue("buyer", THIRD, "third", refuse("CPA-2", "expected-participant"),
+                      expected=[SELLER])]),
+        vector("second-open-challenge", "The first challenge is neither consumed nor expired.", [
+            TO_SELLER,
+            issue("buyer", SELLER, "second", refuse("CPA-2", "no-open-challenge"), now=EXPIRES)]),
+        vector("second-open-challenge-under-another-parameter",
+               "A parameter does not make the seller a second CF-3 participant.", [
+                   TO_SELLER, issue("buyer", SELLER + "?jurisdiction=US", "second",
+                                    refuse("CPA-2", "no-open-challenge"))]),
+        vector("challenge-when-a-record-exists",
+               "The seller is admitted. Another declaration could only add a duplicate.", [
+                   TO_SELLER, receive("buyer", SELLER, by_seller()),
+                   issue("buyer", SELLER, "second", refuse("CPA-2", "no-record"))]),
+        vector("answer-to-a-malformed-jobid",
+               "On first contact only JID-1 stops the lowercase jobId.",
+               [answer("seller", challenge_to_seller(jobId=JOB.lower()),
+                       refuse("CPA-3", "jobid-grammar"), job=None)]),
+        vector("answer-to-a-short-nonce", "The nonce has 30 of at least 32 characters.",
+               [answer("seller", challenge_to_seller(sessionNonce=nonce("seller")[:30]),
+                       refuse("CPA-3", "nonce-form"))]),
+        vector("answer-to-a-verifier-in-another-spelling",
+               "The uppercase scheme names the right verifier, but not in CF-2 form.",
+               [answer("seller", challenge_to_seller(verifier="KEY:" + BUYER.removeprefix("key:")),
+                       refuse("CPA-3", "claim-form"))]),
         vector("answer-to-a-challenge-for-another-participant",
                "The challenge names the third party; the seller does not answer it.",
                [answer("seller", challenge_to_seller(participant=THIRD),
                        refuse("CPA-3", "own-claim"))]),
         vector("answer-to-a-challenge-for-another-session",
-               "The seller expects a different jobId.",
+               "The seller intends a session under a different jobId.",
                [answer("seller", challenge_to_seller(jobId=OTHER_JOB),
-                       refuse("CPA-3", "expected-session"))]),
+                       refuse("CPA-3", "intended-session"))]),
         vector("answer-to-a-challenge-of-another-verifier",
-               "The seller expects the buyer, but the challenge names the third party.",
+               "The seller intends a session with the buyer, but the challenge names the third "
+               "party.",
                [answer("seller", challenge_to_seller(verifier=THIRD),
-                       refuse("CPA-3", "expected-verifier"))]),
+                       refuse("CPA-3", "intended-verifier"))]),
     ]
 
 
@@ -310,6 +424,18 @@ def one_attempt() -> list[dict]:
                     by_seller("never-issued"), refuse("CPA-4", "nonce-issued")),
         seller_case("nonce-missing", "The record has no sessionNonce.",
                     unsigned, refuse("CPA-4", "nonce-issued")),
+        seller_case("nonce-in-uppercase", "The issued nonce in uppercase is another string.",
+                    by_seller(sessionNonce=nonce("seller").upper()),
+                    refuse("CPA-4", "nonce-issued")),
+        seller_case("not-an-object", "One JSON value, but not an object.", "[]",
+                    refuse("CPA-4", "json-object")),
+        seller_case("module-stated-twice",
+                    "The raw text repeats a member. A parser that keeps the last one sees the "
+                    "correctly signed record.",
+                    text(by_seller()).replace('"core":"0.3"', '"core":"0.1","core":"0.3"'),
+                    refuse("CPA-4", "raw-json")),
+        seller_case("data-after-the-record", "CF-5 admits one JSON value only.",
+                    text(by_seller()) + "{}", refuse("CPA-4", "raw-json")),
         vector("declaration-used-twice", "The same bytes again, after they were accepted.", [
             TO_SELLER, receive("buyer", SELLER, by_seller()),
             receive("buyer", SELLER, by_seller(), refuse("CPA-4", "nonce-unconsumed"))]),
@@ -340,9 +466,7 @@ def one_attempt() -> list[dict]:
                "The third party's own valid declaration arrives where the buyer expects the "
                "seller.", [
                    TO_SELLER, issue("buyer", THIRD, "third"),
-                   receive("buyer", SELLER,
-                           declaration(THIRD, BUYER, "third", signer_key="third"),
-                           refuse("CPA-4", "nonce-participant"))]),
+                   receive("buyer", SELLER, BY_THIRD, refuse("CPA-4", "nonce-participant"))]),
         seller_case("one-millisecond-late",
                     "Every other check would pass; only the verifier's clock decides.",
                     by_seller(), refuse("CPA-4", "not-late"), now=EXPIRES + 1),
@@ -362,13 +486,11 @@ def closed_record() -> list[dict]:
                     by_seller(moduleVersions=missing), closed),
         seller_case("module-added", "The tuple names a document outside rule 2.",
                     by_seller(moduleVersions={**MODULES, "dacsx": "0.1"}), closed),
-        seller_case("module-stated-twice",
-                    "The raw text repeats a member. A parser that keeps the last one sees the "
-                    "correctly signed record.",
-                    text(by_seller()).replace('"core":"0.3"', '"core":"0.1","core":"0.3"'),
-                    refuse("CPA-5", "raw-json")),
-        seller_case("data-after-the-record", "CF-5 admits one JSON value only.",
-                    text(by_seller()) + "{}", refuse("CPA-5", "raw-json")),
+        seller_case("jobid-in-lowercase", "The right jobId in a spelling that JID-1 excludes.",
+                    by_seller(jobId=JOB.lower()), spelling),
+        seller_case("unknown-signature-algorithm",
+                    "ComponentSignature does not register this algorithm.",
+                    by_seller(signature_extra={"algorithm": "rsa"}), spelling),
         seller_case("other-version-literal", "An unsupported discriminator is not read as 1.",
                     by_seller(profileDeclarationVersion="2"), spelling),
         seller_case("release-is-a-tag-name", "The tag of the same commit is another spelling.",
@@ -429,6 +551,25 @@ def binding_and_signer() -> list[dict]:
         claim_case("did-claim-has-no-control-key",
                    "No step 6 control proof for this claim is available before admission.",
                    DID, "wallet", refuse("CPA-6", "control-key")),
+        claim_case("did-demos-agent-claim-has-no-control-key",
+                   "The identifier carries the key that signed, but DACS-1 step 6 lists no "
+                   "control proof for this claim.",
+                   AGENT_DID, "seller", refuse("CPA-6", "control-key")),
+        claim_case("domain-claim-has-no-control-key",
+                   "The step 6 proof needs a verification result that rule 3 still withholds.",
+                   HOST, "wallet", refuse("CPA-6", "control-key")),
+        claim_case("key-claim-with-a-longer-key",
+                   "The claim names a 33-byte key. The Ed25519 signature of its last 32 bytes "
+                   "does not verify under it.",
+                   "key:02" + public_hex("seller"), "seller", signature),
+        claim_case("cci-xm-linkage-not-finalized", "The linkage is included, but not finalized.",
+                   PENDING, "wallet", refuse("CPA-6", "linkage-finalized")),
+        claim_case("cci-xm-linkage-revoked", "The key signed after its linkage was revoked.",
+                   REVOKED, "wallet", refuse("CPA-6", "linkage-not-revoked")),
+        claim_case("cci-xm-linkage-from-an-index-alone", "Only an index shows this linkage.",
+                   INDEXED, "wallet", refuse("CPA-6", "linkage-authoritative")),
+        claim_case("cci-xm-linkage-not-readable", "SR-1 gives no answer for this claim.",
+                   UNREADABLE, "wallet", refuse("CPA-6", "linkage-readable")),
         claim_case("cci-xm-claim-without-a-linkage", "SR-1 binds no key to this claim.",
                    UNLINKED, "wallet", refuse("CPA-6", "control-key")),
         claim_case("cci-xm-claim-linked-to-another-key",
@@ -440,7 +581,7 @@ def binding_and_signer() -> list[dict]:
 def comparison_and_refusal() -> list[dict]:
     """CPA-7 and CPA-9: every declaration is authentic; only the pin differs."""
     release, modules = refuse("CPA-7", "release-equal"), refuse("CPA-7", "modules-equal")
-    wrong_pin = receive("buyer", SELLER, by_seller(**OLD_PIN), release)
+    refused = refuse("CPA-9", "session-not-refused")
     return [
         seller_case("other-release-commit", "The same tuple at another specification commit.",
                     by_seller(release=OLD_PIN["release"]), release),
@@ -451,27 +592,54 @@ def comparison_and_refusal() -> list[dict]:
                     by_seller(release=RELEASE["tagObject"]), release),
         vector("older-pin-that-the-verifier-also-implements",
                "The buyer implements the declared pin too, but is not configured for it in this "
-               "session. It does not switch.", [TO_SELLER, wrong_pin]),
+               "session. It does not switch.", [TO_SELLER, WRONG_PIN]),
         vector("right-pin-under-the-same-challenge",
                "After a wrong pin, the right one arrives under the consumed nonce.", [
-                   TO_SELLER, wrong_pin,
+                   TO_SELLER, WRONG_PIN,
                    receive("buyer", SELLER, by_seller(), refuse("CPA-4", "nonce-unconsumed"))]),
-        vector("right-pin-under-a-second-open-challenge",
-               "Two challenges were open. The wrong pin under one refuses the session, so the "
-               "other admits nothing.", [
-                   TO_SELLER, issue("buyer", SELLER, "second"), wrong_pin,
-                   receive("buyer", SELLER, by_seller("second"),
-                           refuse("CPA-9", "session-not-refused"))]),
         vector("new-challenge-after-another-pin",
                "The session is refused, so the buyer issues no further challenge for it.", [
-                   TO_SELLER, wrong_pin,
-                   issue("buyer", SELLER, "second", refuse("CPA-9", "session-not-refused"))]),
+                   TO_SELLER, WRONG_PIN, issue("buyer", SELLER, "second", refused)]),
+        vector("other-claim-after-another-pin",
+               "The seller asks again under its cci-xm claim. The refusal is for the jobId, not "
+               "for the claim that stated the other pin.", [
+                   TO_SELLER, WRONG_PIN,
+                   issue("buyer", SELLER_WALLET, "second", refused,
+                         expected=[SELLER, SELLER_WALLET])]),
+        vector("open-challenge-of-another-participant-after-another-pin",
+               "The third party's challenge was open when the seller stated another pin. Its own "
+               "declaration is right, but the session is refused.", [
+                   TO_SELLER, issue("buyer", THIRD, "third"), WRONG_PIN,
+                   receive("buyer", THIRD, BY_THIRD, refused)]),
+        vector("record-of-another-participant-after-another-pin",
+               "The third party was admitted before the seller stated another pin. Its record "
+               "admits nothing any more.", [
+                   TO_SELLER, issue("buyer", THIRD, "third"),
+                   receive("buyer", THIRD, BY_THIRD), WRONG_PIN, act("buyer", [THIRD], refused)]),
+        vector("earlier-orchestrator-record-after-another-pin",
+               "The orchestrator had recorded the seller. The seller's own statement of another "
+               "pin still refuses the session.", [
+                   TO_SELLER, orchestrator_record(), WRONG_PIN, act("buyer", [SELLER], refused)]),
+        vector("later-orchestrator-record-after-another-pin",
+               "A record of another mechanism does not lift the refusal.", [
+                   TO_SELLER, WRONG_PIN, orchestrator_record(), act("buyer", [SELLER], refused)]),
+        vector("record-of-an-orchestrator-that-refused-the-session",
+               "The buyer relies on its orchestrator. The orchestrator recorded the seller and "
+               "then refused the session, because the third party stated another pin.", [
+                   orchestrator_record(),
+                   {"at": "buyer", "op": "orchestrator-refusal", "jobId": JOB,
+                    "participant": THIRD, "want": ACCEPT},
+                   act("buyer", [SELLER], refused)]),
+        vector("refusal-outlives-the-challenge",
+               "The recorded expiry has passed, but the refusal is kept.", [
+                   TO_SELLER, WRONG_PIN,
+                   issue("buyer", SELLER, "second", refused, now=EXPIRES + 1)]),
         vector("refusal-selects-no-other-path",
                "The refusal selects neither the live nor the archival path.", [
-                   TO_SELLER, wrong_pin,
+                   TO_SELLER, WRONG_PIN,
                    {"at": "buyer", "op": "next-path", "jobId": JOB, "participant": SELLER,
                     "want": {"verdict": "none"}},
-                   act("buyer", [SELLER], refuse("CPA-10", "record-exists"))]),
+                   act("buyer", [SELLER], refused)]),
     ]
 
 
@@ -482,14 +650,15 @@ def record_scope() -> list[dict]:
     return [
         vector("declaration-is-not-context",
                "The declaration exists, but the buyer has not checked it and has no record.",
-               [TO_SELLER, answer("seller", challenge_to_seller(), {
-                   "verdict": "accept",
-                   "declaration": {name: value for name, value in by_seller().items()
-                                   if name != "signature"}}),
+               [TO_SELLER, answer("seller", challenge_to_seller(), declared(by_seller())),
                 act("buyer", [SELLER], absent)]),
         vector("other-claim-of-the-same-key",
                "The seller was admitted under its key claim and later presents a cci-xm claim "
                "linked to that key.", [*admitted, act("buyer", [SELLER_WALLET], absent)]),
+        vector("did-demos-agent-claim-of-the-same-key",
+               "The seller was admitted under its key claim and later presents the "
+               "did:demos:agent claim that carries the same key.", [
+                   *admitted, act("buyer", [AGENT_DID], absent)]),
         vector("party-that-passed-the-declaration-on",
                "The third party delivered the seller's declaration. The record names the seller "
                "only.", [*admitted, act("buyer", [THIRD], absent)]),
@@ -504,10 +673,22 @@ def record_scope() -> list[dict]:
         vector("two-records-for-one-participant",
                "A record of the orchestrator and one from the declaration are duplicates under "
                "rule 3.", [
-                   *admitted,
-                   {"at": "buyer", "op": "orchestrator-record", "jobId": JOB,
-                    "participant": SELLER, "want": ACCEPT},
+                   *admitted, orchestrator_record(),
                    act("buyer", [SELLER], refuse("CPA-8", "record-unique"))]),
+        vector("own-pin-changed-after-admission",
+               "The buyer changes its own configured pin. The seller's record names the pin "
+               "before the change.", [
+                   *admitted,
+                   {"at": "buyer", "op": "configure",
+                    "release": {"tag": "v0.0-fixture-older", "tagObject": object_name("older-tag"),
+                                "commit": OLD_PIN["release"]},
+                    "moduleVersions": OLD_PIN["moduleVersions"], "want": ACCEPT},
+                   act("buyer", [SELLER], refuse("CPA-8", "record-pin-current"))]),
+        vector("orchestrator-record-for-another-pin",
+               "The orchestrator admitted the seller for a pin that the buyer is not configured "
+               "for.", [
+                   orchestrator_record(pin=OLD_PIN),
+                   act("buyer", [SELLER], refuse("CPA-8", "record-pin-current"))]),
     ]
 
 

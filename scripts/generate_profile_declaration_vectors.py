@@ -77,6 +77,7 @@ UNREADABLE = "cci-xm:evm:8453:0x0000000000000000000000000000000000000118"
 LEI = "lei:5493001KJTIIGC8Y1R12"
 DID = "did:example:profile-declaration-fixture"
 AGENT_DID = f"did:demos:agent:{public_hex('seller')}"
+QUALIFIED_SELLER = CLAIMS["seller"] + "?a=2&a-b=1"
 HOST = "domain:profile-declaration.example"
 
 
@@ -93,9 +94,9 @@ FIXTURE = {
         "only that both sides state the same pin."
     ),
     "parties": {
-        name: {"claim": CLAIMS[name], "release": RELEASE, "moduleVersions": MODULES,
+        name: {"claim": claim, "release": RELEASE, "moduleVersions": MODULES,
                "alsoImplements": [OLD_PIN]}
-        for name in ("buyer", "seller", "third", "wallet")
+        for name, claim in (*CLAIMS.items(), ("qualified-seller", QUALIFIED_SELLER))
     },
     "linkages": {
         CLAIMS["wallet"]: linkage("wallet"),
@@ -180,8 +181,9 @@ def act(at: str, others: list[str], want: dict = ACCEPT, *, job: str = JOB) -> d
     return {"at": at, "op": "act", "jobId": job, "others": others, "want": want}
 
 
-def answer(at: str, challenge: dict, want: dict, *, job: str | None = JOB) -> dict:
-    return {"at": at, "op": "answer", "jobId": job, "verifier": CLAIMS["buyer"],
+def answer(at: str, challenge: dict, want: dict, *, job: str | None = JOB,
+           verifier: str = CLAIMS["buyer"]) -> dict:
+    return {"at": at, "op": "answer", "jobId": job, "verifier": verifier,
             "challenge": challenge, "want": want}
 
 
@@ -247,9 +249,12 @@ def accepting() -> list[dict]:
                ]),
         vector("key-claim-with-parameters",
                "Parameters do not change which key a key claim names. The challenge and the "
-               "declaration carry the CF-2 form, with the parameters sorted by key.", [
+               "declaration carry the CF-2 form of the claim that the seller presents, with the "
+               "parameters sorted by key.", [
                    issue("buyer", SELLER + "?a-b=1&a=2", "seller"),
-                   receive("buyer", SELLER, by_seller(participant=SELLER + "?a=2&a-b=1")),
+                   answer("qualified-seller", challenge_to_seller(participant=QUALIFIED_SELLER),
+                          declared(by_seller(participant=QUALIFIED_SELLER))),
+                   receive("buyer", SELLER, by_seller(participant=QUALIFIED_SELLER)),
                    act("buyer", [SELLER]),
                ]),
         seller_case("received-at-the-expiry-instant",
@@ -355,6 +360,12 @@ def accepting() -> list[dict]:
                "The seller intends a session with this buyer and learns the jobId from the "
                "challenge.",
                [answer("seller", challenge_to_seller(), declared(by_seller()), job=None)]),
+        vector("second-answer-in-the-same-session",
+               "After first contact the seller knows the jobId. It still answers a second "
+               "challenge of the same buyer in that session.", [
+                   answer("seller", challenge_to_seller(), declared(by_seller()), job=None),
+                   answer("seller", challenge_to_seller(sessionNonce=nonce("second")),
+                          declared(by_seller("second")))]),
     ]
 
 
@@ -369,6 +380,9 @@ def before_the_check() -> list[dict]:
                "characters.",
                [{**TO_SELLER, "nonce": nonce("seller")[:30],
                  "want": refuse("SN-2", "nonce-form")}]),
+        vector("challenge-that-has-already-expired",
+               "The recorded expiry is one millisecond before the clock reading.",
+               [{**TO_SELLER, "expiresAt": NOW - 1, "want": refuse("CPA-2", "expiry-not-past")}]),
         vector("challenge-with-a-lowercase-jobid", "JID-3 stops a malformed jobId before use.",
                [issue("buyer", SELLER, "seller", refuse("JID-3", "jobid-grammar"),
                       job=JOB.lower())]),
@@ -403,6 +417,29 @@ def before_the_check() -> list[dict]:
                "The challenge names the third party; the seller does not answer it.",
                [answer("seller", challenge_to_seller(participant=THIRD),
                        refuse("CPA-3", "own-claim"))]),
+        vector("answer-to-a-challenge-with-another-parameter",
+               "The challenge adds a parameter to the seller's claim. The CF-3 identity is the "
+               "same, but the seller does not present that claim and does not sign it.",
+               [answer("seller", challenge_to_seller(participant=SELLER + "?jurisdiction=US"),
+                       refuse("CPA-3", "own-claim"))]),
+        vector("answer-to-itself", "The challenge names the seller as participant and verifier.",
+               [answer("seller", challenge_to_seller(verifier=SELLER),
+                       refuse("CPA-2", "different-parties"), verifier=SELLER)]),
+        vector("answer-on-first-contact-with-a-known-jobid",
+               "The seller already has a session with the third party under this jobId. The "
+               "buyer's first challenge brings the same jobId.", [
+                   issue("seller", THIRD, "third"),
+                   answer("seller", challenge_to_seller(), refuse("CPA-3", "jobid-new"),
+                          job=None)]),
+        vector("answer-in-a-refused-session",
+               "The buyer stated another pin, so the seller refused this jobId. The seller "
+               "answers no challenge for it.", [
+                   issue("seller", BUYER, "buyer"),
+                   receive("seller", BUYER,
+                           declaration(BUYER, SELLER, "buyer", signer_key="buyer", **OLD_PIN),
+                           refuse("CPA-7", "release-equal")),
+                   answer("seller", challenge_to_seller(),
+                          refuse("CPA-3", "jobid-not-refused"))]),
         vector("answer-to-a-challenge-for-another-session",
                "The seller intends a session under a different jobId.",
                [answer("seller", challenge_to_seller(jobId=OTHER_JOB),
@@ -511,6 +548,8 @@ def binding_and_signer() -> list[dict]:
     signature = refuse("CPA-6", "signature")
     padded = by_seller()
     padded["signature"]["value"] += "=="
+    padded_unreadable = declaration(UNREADABLE, BUYER, "claim", signer_key="wallet")
+    padded_unreadable["signature"]["value"] += "=="
     return [
         seller_case("jobid-of-another-session", "The right nonce, but another jobId is signed.",
                     by_seller(jobId=OTHER_JOB), refuse("CPA-6", "bound-jobId")),
@@ -545,6 +584,11 @@ def binding_and_signer() -> list[dict]:
                     by_seller(domain="dacs-participation-admission:v1:"), signature),
         seller_case("padded-signature-value", "SIG-6 admits only unpadded Base64URL.",
                     padded, refuse("CPA-6", "signature-encoding")),
+        vector("padded-signature-value-for-an-unreadable-linkage",
+               "The form of the signature value is checked before the SR-1 linkage is read.", [
+                   issue("buyer", UNREADABLE, "claim"),
+                   receive("buyer", UNREADABLE, padded_unreadable,
+                           refuse("CPA-6", "signature-encoding"))]),
         claim_case("lei-claim-has-no-control-key",
                    "A registry lookup would show that the identifier exists, not who controls it.",
                    LEI, "wallet", refuse("CPA-6", "control-key")),
@@ -616,6 +660,9 @@ def comparison_and_refusal() -> list[dict]:
                "admits nothing any more.", [
                    TO_SELLER, issue("buyer", THIRD, "third"),
                    receive("buyer", THIRD, BY_THIRD), WRONG_PIN, act("buyer", [THIRD], refused)]),
+        vector("refused-session-with-no-other-participant-named",
+               "The buyer wants to act and names nobody else. The session is refused all the "
+               "same.", [TO_SELLER, WRONG_PIN, act("buyer", [], refused)]),
         vector("earlier-orchestrator-record-after-another-pin",
                "The orchestrator had recorded the seller. The seller's own statement of another "
                "pin still refuses the session.", [

@@ -106,6 +106,7 @@ class Party:
         self.records: list[dict] = []
         self.evidence: list[bytes] = []
         self.refused: set = set()
+        self.history: set[str] = set()  # JID-2: every jobId that this party knows
 
     # -- hooks that a wrong-implementation witness replaces -----------------
 
@@ -170,8 +171,12 @@ class Party:
         """CPA-9: the whole session, for every participant, without an expiry."""
         self.refused.add(job_id)
 
-    def _is_refused(self, job_id: str, participant: str) -> bool:
+    def _is_refused(self, job_id: str, *participants: str) -> bool:
         return job_id in self.refused
+
+    def _is_own_claim(self, claim: str) -> bool:
+        """CPA-3: the CF-2 bytes, parameters included, not only the CF-3 identity."""
+        return claim == self.claim
 
     # -- the verifier -------------------------------------------------------
 
@@ -185,6 +190,7 @@ class Party:
         self._require("JID-3", "jobid-grammar", bool(JOB_ID.fullmatch(job_id)))
         self._require("SN-2", "nonce-form", bool(NONCE.fullmatch(nonce)))
         self._require("SN-2", "nonce-new", nonce not in self.challenges)
+        self._require("CPA-2", "expiry-not-past", expires_at >= now)
         self._require("CPA-2", "different-parties", cf3(participant) != cf3(self.claim))
         self._require("CPA-2", "expected-participant",
                       cf3(participant) in {cf3(claim) for claim in expected})
@@ -198,6 +204,7 @@ class Party:
             "purpose": purpose, "jobId": job_id, "participant": cf2(participant),
             "verifier": self.claim, "expiresAt": expires_at, "consumed": False,
         }
+        self.history.add(job_id)
         return Outcome("accept")
 
     def _open(self, challenge: dict | None, job_id: str, participant: str,
@@ -264,10 +271,10 @@ class Party:
         signature = document["signature"]
         self._require("CPA-6", "signer-is-participant",
                       signature["signer"] == document["participant"])
-        key = self._control_key(document["participant"])
-        self._require("CPA-6", "control-key", key is not None)
         value = self._decode(signature["value"])
         self._require("CPA-6", "signature-encoding", value is not None)
+        key = self._control_key(document["participant"])
+        self._require("CPA-6", "control-key", key is not None)
         self._require("CPA-6", "signature",
                       signature["algorithm"] == "ed25519"
                       and self._verifies(key, value, signed_bytes(document)))
@@ -295,6 +302,7 @@ class Party:
     def orchestrator_record(self, job_id: str, participant: str,
                             pin: dict | None = None) -> Outcome:
         """The way that rule 3 already had: a record from the own orchestrator."""
+        self.history.add(job_id)
         self.records.append({
             "jobId": job_id, "participant": cf2(participant), **(pin or self._pin()),
         })
@@ -302,6 +310,7 @@ class Party:
 
     def orchestrator_refusal(self, job_id: str, participant: str) -> Outcome:
         """CPA-9: the own orchestrator refused the session, so this party does too."""
+        self.history.add(job_id)
         self._refuse(job_id, participant)
         return Outcome("accept")
 
@@ -313,8 +322,8 @@ class Party:
 
     def act(self, job_id: str, others: list[str]) -> Outcome:
         """Rule 3 with CPA-8..CPA-10: one own usable record per other participant."""
+        self._require("CPA-9", "session-not-refused", not self._is_refused(job_id, *others))
         for claim in others:
-            self._require("CPA-9", "session-not-refused", not self._is_refused(job_id, claim))
             matches = self._records_for(job_id, claim)
             self._require("CPA-10", "record-exists", len(matches) > 0)
             self._require("CPA-8", "record-unique", len(matches) == 1)
@@ -339,13 +348,20 @@ class Party:
         ``verifier`` and learns its ``jobId`` from the challenge.
         """
         self._require("CPA-3", "jobid-grammar", bool(JOB_ID.fullmatch(challenge["jobId"])))
+        self._require("CPA-3", "jobid-not-refused",
+                      not self._is_refused(challenge["jobId"], challenge["verifier"]))
         self._require("CPA-3", "nonce-form", bool(NONCE.fullmatch(challenge["sessionNonce"])))
         self._require("CPA-3", "claim-form", all(
             challenge[member] == cf2(challenge[member]) for member in ("participant", "verifier")))
-        self._require("CPA-3", "own-claim", challenge["participant"] == self.claim)
+        self._require("CPA-3", "own-claim", self._is_own_claim(challenge["participant"]))
+        self._require("CPA-2", "different-parties",
+                      cf3(challenge["verifier"]) != cf3(self.claim))
         self._require("CPA-3", "intended-session", job_id in (None, challenge["jobId"]))
+        self._require("CPA-3", "jobid-new",
+                      job_id is not None or challenge["jobId"] not in self.history)
         self._require("CPA-3", "intended-verifier",
                       cf3(challenge["verifier"]) == cf3(verifier))
+        self.history.add(challenge["jobId"])
         return Outcome("accept", declaration={
             "profileDeclarationVersion": "1",
             "jobId": challenge["jobId"],

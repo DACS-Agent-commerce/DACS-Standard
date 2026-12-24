@@ -76,7 +76,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`phase-kind-divergence-v0.3.json`](phase-kind-divergence-v0.3.json) | DACS-5 §10.4.3 / §10.5.1 guard (ii) shared-index phase-kind divergence | 1 | `reject` |
 | [`presence-only-claim-requirement-v0.7.json`](presence-only-claim-requirement-v0.7.json) | DACS-1 §6.3.3 PCR-1..PCR-6; DACS-2 §7.7.1 | 60 | `error` / `fail` / `indeterminate` / `pass` |
 | [`private-deliverables-v0.1.json`](private-deliverables-v0.1.json) | DACS-4 §9.3 / §9.6.1 / §9.6.2 (DV-1..DV-6) | 16 | `ACL-dropped` / `clean-negative` / `fail` / `indeterminate` / `pass` / `readable` |
-| [`profile-declaration-admission-v0.3.json`](profile-declaration-admission-v0.3.json) | CORE §11.1.2 CPA-1..CPA-10; §B.8 SN-1..SN-4; §B.7 | 102 | `accept` / `reject` |
+| [`profile-declaration-admission-v0.3.json`](profile-declaration-admission-v0.3.json) | CORE §11.1.2 CPA-1..CPA-10; §B.8 SN-1..SN-4; §B.7 | 110 | `accept` / `reject` |
 | [`rail-availability-selection-v0.1.json`](rail-availability-selection-v0.1.json) | DACS-4 §9.4.4 (RAV-R1/R2/R3/R5); DACS-1 §6.3.4 (LRR-6) | 28 | `error` / `fail` / `indeterminate` / `pass` |
 | [`raw-json-profile-v0.1.json`](raw-json-profile-v0.1.json) | CORE §B.2 CF-5 raw JSON admission | 59 | `accept` / `reject` |
 | [`receipt-rederivation-v0.3.json`](receipt-rederivation-v0.3.json) | DACS-5 §10.5 ReplayableReputationDerivation replay (authenticated per-copy validation) + §10.5.3 (1)-(3); round-6 blockers #1/#2 | 16 | `fail` / `pass` |
@@ -2354,9 +2354,12 @@ the first check that refuses, for diagnosis.
 
 - **Accepted:** both directions, a `key:` and a `cci-xm:` participant, the exact
   expiry instant, a new challenge after a failed attempt, a new `jobId` after a
-  refused session, and the orchestrator's own record that rule 3 already allowed.
+  refused session, a second answer in the session that first contact started, and
+  the orchestrator's own record that rule 3 already allowed.
 - **Refused:** a challenge for a participant that the verifier does not expect,
-  or a second one; a nonce from another session, participant or purpose, or used
+  a second one, or one that has already expired; an answer for a refused `jobId`,
+  for a known one on first contact, to itself, or for a claim with another
+  parameter; a nonce from another session, participant or purpose, or used
   before; a late, relayed or reflected declaration; an open, repeated or
   differently spelled record; a wrong signer, domain or key; a claim without a
   supported control key or a usable linkage; and any other pin.
@@ -2372,7 +2375,7 @@ reference evaluator `scripts/profile_declaration_reference.py` implements Ed2551
 only and takes the SR-1 linkage as input. For each refused case the test runs an
 implementation that is wrong in that one point and accepts the case. Two groups
 differ: in five cases two checks refuse, and the wrong implementation lacks both;
-in twelve cases a later check still refuses, and the test names it.
+in thirteen cases a later check still refuses, and the test names it.
 
 #### Vector schema
 | field | meaning |

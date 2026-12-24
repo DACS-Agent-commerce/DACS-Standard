@@ -140,7 +140,7 @@ class IssuedChallengeIsEnough(P.Party):
 
 class IssuedChallengeIsAlwaysEnough(IssuedChallengeIsEnough):
     """The same, and it does not look at the refusal either."""
-    def _is_refused(self, job_id, participant):
+    def _is_refused(self, job_id, *participants):
         return False
 
 
@@ -149,8 +149,8 @@ class RefusesOnlyThatClaim(P.Party):
     def _refuse(self, job_id, participant):
         self.refused.add((job_id, P.cf3(participant)))
 
-    def _is_refused(self, job_id, participant):
-        return (job_id, P.cf3(participant)) in self.refused
+    def _is_refused(self, job_id, *participants):
+        return any((job_id, P.cf3(claim)) in self.refused for claim in participants)
 
 
 class ForgetsTheRefusalAtExpiry(P.Party):
@@ -162,7 +162,7 @@ class ForgetsTheRefusalAtExpiry(P.Party):
 
 class RefusesEverySession(P.Party):
     """Refuses the participant for good instead of the one jobId."""
-    def _is_refused(self, job_id, participant):
+    def _is_refused(self, job_id, *participants):
         return bool(self.refused)
 
 
@@ -204,6 +204,18 @@ class NeedsAJobIdFirst(P.Party):
         return super().answer(challenge, job_id, verifier)
 
 
+class NeedsANewJobId(P.Party):
+    """Refuses every jobId that it knows, not only on first contact."""
+    def answer(self, challenge, job_id, verifier):
+        return super().answer(challenge, None, verifier)
+
+
+class OwnClaimByIdentity(P.Party):
+    """Compares the own claim in CF-3 form, so it signs a parameter that it never presented."""
+    def _is_own_claim(self, claim):
+        return P.cf3(claim) == P.cf3(self.claim)
+
+
 class FallsBackToTheArchive(P.Party):
     def next_path(self, job_id, participant):
         path = super().next_path(job_id, participant)
@@ -217,8 +229,13 @@ WITNESSES = {
     "challenge-to-itself": without("different-parties"),
     "nonce-issued-twice": without("nonce-new"),
     "nonce-below-128-bits": without("nonce-form"),
+    "challenge-that-has-already-expired": without("expiry-not-past"),
     "challenge-with-a-lowercase-jobid": without("jobid-grammar"),
     "answer-to-a-challenge-for-another-participant": without("own-claim"),
+    "answer-to-a-challenge-with-another-parameter": OwnClaimByIdentity,
+    "answer-to-itself": without("different-parties"),
+    "answer-on-first-contact-with-a-known-jobid": without("jobid-new"),
+    "answer-in-a-refused-session": without("jobid-not-refused"),
     "answer-to-a-challenge-for-another-session": without("intended-session"),
     "answer-to-a-challenge-of-another-verifier": without("intended-verifier"),
     "answer-to-a-malformed-jobid": without("jobid-grammar"),
@@ -271,6 +288,7 @@ WITNESSES = {
     "other-claim-after-another-pin": RefusesOnlyThatClaim,
     "open-challenge-of-another-participant-after-another-pin": RefusesOnlyThatClaim,
     "record-of-another-participant-after-another-pin": RefusesOnlyThatClaim,
+    "refused-session-with-no-other-participant-named": without("session-not-refused"),
     "earlier-orchestrator-record-after-another-pin": without("session-not-refused"),
     "later-orchestrator-record-after-another-pin": without("session-not-refused"),
     "record-of-an-orchestrator-that-refused-the-session": RefusesOnlyThatClaim,
@@ -296,6 +314,8 @@ REFUSED_AGAIN_LATER = {
     "jobid-in-lowercase": (without("spelling"), "bound-jobId"),
     "unknown-signature-algorithm": (without("spelling"), "signature"),
     "nonce-missing": (AnyNonce, "closed-members"),
+    "padded-signature-value-for-an-unreadable-linkage": (
+        without("signature-encoding"), "linkage-readable"),
     "module-missing": (without("closed-members"), "modules-equal"),
     "module-added": (without("closed-members"), "modules-equal"),
     "release-is-a-tag-name": (without("spelling"), "release-equal"),
@@ -313,6 +333,7 @@ STEP_WITNESSES = {
             P.Party.receive(self, job_id, participant, raw, now + 1)}),
     "answer-states-the-own-pin": EchoesTheOfferedPin,
     "answer-on-first-contact": NeedsAJobIdFirst,
+    "second-answer-in-the-same-session": NeedsANewJobId,
     "refusal-selects-no-other-path": FallsBackToTheArchive,
     "key-claim-with-parameters": KeyClaimWithoutParameters,
     "new-challenge-after-an-unanswered-one": ExpiredStaysOpen,
@@ -398,19 +419,20 @@ class Ledger(unittest.TestCase):
         return party
 
     def test_authenticated_bytes_are_kept_as_evidence_only(self):
-        """CPA-8: also for another pin, never for an unauthenticated message."""
-        for name, kept in (("both-directions-admitted", 1), ("other-release-commit", 1),
-                           ("signed-with-another-key", 0), ("one-millisecond-late", 0)):
+        """CPA-6: also when CPA-7 or CPA-8 fails, never for an unauthenticated message."""
+        for name, kept, records in (
+                ("both-directions-admitted", 1, 1), ("other-release-commit", 1, 0),
+                ("declaration-adds-no-second-record", 1, 1),
+                ("signed-with-another-key", 0, 0), ("one-millisecond-late", 0, 0)):
             with self.subTest(name):
                 party = self.buyer_after(name)
                 received = [step["received"].encode("utf-8") for step in VECTORS[name]["steps"]
                             if step["at"] == "buyer" and step["op"] == "receive"]
                 self.assertEqual(received[:kept], party.evidence)
-                admitted = name == "both-directions-admitted"
-                self.assertEqual(admitted, bool(party.records))
+                self.assertEqual(records, len(party.records))
 
     def test_linkage_is_read_only_after_the_checks_that_need_no_lookup(self):
-        """CPA-4 order: only a closed and bound record under an open nonce causes a read."""
+        """CPA-4 and CPA-6: a read needs an open nonce, a closed and bound record, and SIG-6."""
         reads = []
 
         class Linkages(dict):
@@ -424,6 +446,8 @@ class Ledger(unittest.TestCase):
             {**declared, "sessionNonce": "00" * 16}, {**declared, "note": "open"},
             {**declared, "jobId": "01J00000000000000000000002"},
             {**declared, "signature": {**declared["signature"], "signer": declared["verifier"]}},
+            {**declared, "signature": {**declared["signature"],
+                                       "value": declared["signature"]["value"] + "=="}},
         )
         for document, count in [*((document, 0) for document in unread), (declared, 1)]:
             with self.subTest(count=count, nonce=document["sessionNonce"], members=len(document)):
@@ -576,6 +600,12 @@ class NormativeText(unittest.TestCase):
         for party in DATA["fixture"]["parties"].values():
             for value in party["release"].values():
                 self.assertNotIn(value, profile)
+
+    def test_evidence_is_kept_before_the_comparison(self):
+        """CPA-4 stops at the first failure, so the rule stands in CPA-6, not in CPA-8."""
+        kept = self.rules.index("the verifier SHOULD keep its received bytes")
+        self.assertLess(self.rules.index("**(CPA-6) "), kept)
+        self.assertLess(kept, self.rules.index("**(CPA-7) "))
 
     def test_cf2_sorts_parameters_by_key(self):
         self.assertEqual("key:ab?a=2&a-b=1", P.cf2("KEY:ab?a-b=1&a=2"))

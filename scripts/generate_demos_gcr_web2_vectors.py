@@ -27,11 +27,12 @@ OUT = ROOT / "conformance" / "vectors" / "security" / "demos-gcr-web2-v0.6.json"
 MAX_AGE_SEC = 31_536_000
 INCLUSION_BLOCK = 1200
 CHECKPOINT = 1202                     # its results are committed in block 1203
-TIP = CHECKPOINT + 1
-USE_TIP = 1206                        # newest finalized block when a pass is used
+CLOSING = CHECKPOINT + 2              # the first block later than FETCHED_AT
+LATER = 1204                          # a block that a use reads after checkedThrough
+USE_CLOSING = 1208                    # the first block later than USED_AT
 INCLUSION_TIME = 1_780_000_000        # block timestamps are in seconds
 RECORDED_AT = INCLUSION_TIME * 1000   # DGWR-2: Unix milliseconds
-FETCHED_AT = RECORDED_AT + 40_000
+FETCHED_AT = RECORDED_AT + 35_000
 USED_AT = RECORDED_AT + 70_000
 EXPIRY = RECORDED_AT + MAX_AGE_SEC * 1000
 
@@ -141,23 +142,22 @@ def block_time(number: int, shift: int = 0) -> int:
 
 
 def view(contents: dict[int, list[dict]] | None = None, *, source: dict | None = None,
-         tip: int = TIP, missing: tuple[int, ...] = (), shift: int = 0) -> dict:
-    """The authenticated Demos view. The link is first in block 1200."""
+         last: int = CLOSING, missing: tuple[int, ...] = (), shift: int = 0) -> dict:
+    """The authenticated Demos view up to block ``last``. The link is first in block 1200."""
     source = source or link()
     contents = contents or {}
     transactions = {**contents, INCLUSION_BLOCK: [source, *contents.get(INCLUSION_BLOCK, [])]}
     return {
         "available": True,
-        "newestFinalizedBlock": tip,
         "blocks": [
             {
                 "number": number,
                 "timestamp": block_time(number, shift),
                 "finalized": True,
-                "resultsAuthenticated": number < tip,
+                "resultsAuthenticated": number < last,
                 "transactions": transactions.get(number, []),
             }
-            for number in range(min(transactions), tip + 1) if number not in missing
+            for number in range(min(transactions), last + 1) if number not in missing
         ],
         "ruleSchedule": schedule(source),
     }
@@ -255,7 +255,7 @@ BASE = {
         "expectedVerifier": f"key:{account(VERIFIER)}"},
     "use": {
         "storedResult": verify_result(), "recipe": RECIPE, "requirement": requirement(),
-        "demosView": view(tip=USE_TIP), "timeOfUse": {"kind": "current", "at": USED_AT},
+        "demosView": view(last=USE_CLOSING), "timeOfUse": {"kind": "current", "at": USED_AT},
         "sr1Roots": {}, "expectedVerifier": f"key:{account(VERIFIER)}",
         "issuedNonce": ISSUED_NONCE},
 }
@@ -272,7 +272,7 @@ def vector(operation: str, name: str, expected: str, rule: str, note: str,
 def verify(name: str, expected: str, rule: str, note: str, *, source: dict | None = None,
            md: dict | None = None, ref: str | None = None, demos: dict | None = None,
            fetched_at: int = FETCHED_AT, shift: int = 0, number: str | None = None,
-           **members: object) -> dict:
+           through: int = CHECKPOINT, **members: object) -> dict:
     """``source`` is the link transaction; the claim and the view follow from it."""
     source = source or link()
     if md is None:
@@ -280,7 +280,7 @@ def verify(name: str, expected: str, rule: str, note: str, *, source: dict | Non
     want = None
     if expected == "pass":
         want = {"method": METHOD, "decision": "pass", "verifiedAt": md["recordedAt"],
-                "fetchedAt": fetched_at, "data": result_data(md, shift=shift)}
+                "fetchedAt": fetched_at, "data": result_data(md, through, shift)}
     return vector("verify", name, expected, rule, note, claim=claim(md, ref),
                   demosView=view(source=source, shift=shift) if demos is None else demos,
                   fetchedAt=fetched_at, want=want, **members)
@@ -525,8 +525,10 @@ def later_state_cases() -> list[dict]:
     """Every row of the removal table, then the read itself."""
     def after(name: str, expected: str, note: str, *later: dict, source: dict | None = None,
               earlier: dict[int, list[dict]] | None = None, missing: tuple[int, ...] = (),
-              **changes: object) -> dict:
+              unread: int | None = None, **changes: object) -> dict:
         demos = view({CHECKPOINT: list(later), **(earlier or {})}, source=source, missing=missing)
+        if unread is not None:
+            demos = block_changed(demos, unread, resultsAuthenticated=False)
         return verify(name, expected, "DGWR-4", note, source=source,
                       demos=changed(demos, **changes))
 
@@ -667,8 +669,9 @@ def later_state_cases() -> list[dict]:
               "Block 1201 is missing, so a removal there would go unseen.",
               missing=(INCLUSION_BLOCK + 1,)),
         after("removal-found-although-a-block-is-unread", "fail",
-              "One confirmed removal decides, whatever the unread block holds.",
-              removal(userId=NUMBER), missing=(INCLUSION_BLOCK + 1,)),
+              "Block 1201 has no authenticated results. One confirmed removal decides, whatever that "
+              "block holds.",
+              removal(userId=NUMBER), unread=INCLUSION_BLOCK + 1),
         verify("block-results-not-authenticated", "indeterminate", "DGWR-4",
                "Without its results, block 1201 does not count as read.",
                demos=block_changed(view(), INCLUSION_BLOCK + 1, resultsAuthenticated=False)),
@@ -679,18 +682,30 @@ def later_state_cases() -> list[dict]:
               "The rules in force at block 1201 do not satisfy DGWR-4's completeness requirement, "
               "so it does not count as read.",
               ruleSchedule=no_record),
-        after("newest-finalized-block-not-read", "indeterminate",
-              "Block 1204 is finalized and was not read, so the checkpoint is unknown.",
-              newestFinalizedBlock=TIP + 1),
-        verify("newest-block-not-finalized", "indeterminate", "DGWR-4",
-               "Block 1203 commits the results of block 1202 and is not finalized.",
-               demos=block_changed(view(), TIP, finalized=False)),
-        after("newest-finalized-block-unknown", "indeterminate",
-              "Without the newest finalized block there is no checkpoint.",
-              newestFinalizedBlock=None),
+        verify("view-ends-before-a-closing-block", "indeterminate", "DGWR-4",
+               "Block 1203 is finalized and is the newest one the verifier has. It is not later than "
+               "fetchedAt, so the view can lag.", demos=view(last=CLOSING - 1)),
+        verify("closing-block-not-finalized", "indeterminate", "DGWR-4",
+               "Block 1204 is later than fetchedAt and is not finalized, so it closes nothing.",
+               demos=block_changed(view(), CLOSING, finalized=False)),
+        after("gap-before-the-closing-block", "indeterminate",
+              "Every block up to 1202 was read, but block 1203 is missing. It could be the closing "
+              "block itself, so the checkpoint is unknown.", missing=(CLOSING - 1,)),
+        verify("fetched-before-the-link-was-committed", "indeterminate", "DGWR-4",
+               "Block 1201 commits the result of the link and is later than fetchedAt. The checkpoint "
+               "is before the inclusion block.", fetched_at=RECORDED_AT + 5_000),
         after("removal-without-a-committed-result", "pass",
-              "No finalized block commits the results of block 1203 yet. The checkpoint is 1202.",
-              earlier={TIP: [removal(userId=NUMBER)]}),
+              "Block 1204 commits the results of block 1203 and is later than fetchedAt. The "
+              "checkpoint is 1202.",
+              earlier={CLOSING - 1: [removal(userId=NUMBER)]}),
+        verify("first-later-block-closes", "pass", "DGWR-4",
+               "Block 1203 is the first block later than fetchedAt, so the checkpoint is 1201. Block "
+               "1204 states an earlier time and changes nothing, because ledger order decides. The "
+               "removal in block 1202 counts at the next read.",
+               demos=block_changed(block_changed(
+                   view({CHECKPOINT: [removal(userId=NUMBER)]}, last=CLOSING + 1),
+                   CLOSING - 1, timestamp=INCLUSION_TIME + 36),
+                   CLOSING, timestamp=INCLUSION_TIME + 34), through=CHECKPOINT - 1),
     ]
 
 
@@ -852,12 +867,12 @@ def use_cases() -> list[dict]:
         return {"kind": kind, "at": at}
 
     def later(*transactions: dict, missing: tuple[int, ...] = ()) -> dict:
-        return view({TIP + 1: list(transactions)}, tip=USE_TIP, missing=missing)
+        return view({LATER: list(transactions)}, last=USE_CLOSING, missing=missing)
 
     def settled_before(missing: tuple[int, ...] = ()) -> dict:
         second = link(label="second-link", username=OTHER_NAME, userId=OTHER_NUMBER)
-        return view({INCLUSION_BLOCK: [second], TIP + 1: [removal(username=OTHER_NAME)]},
-                    tip=USE_TIP, missing=missing)
+        return view({INCLUSION_BLOCK: [second], LATER: [removal(username=OTHER_NAME)]},
+                    last=USE_CLOSING, missing=missing)
 
     # Another transaction than the base link, so it has its own hash.
     notarized = link(label="notarized-source", kind="notarized-link")
@@ -937,26 +952,27 @@ def use_cases() -> list[dict]:
             "The claim supports the presenter and can't stand for one.",
             presented_by=claim()["ref"], member="pass", controlled=False),
         use("nothing-new-since-the-check", "pass", "DGWR-8",
-            "The checkpoint is still the one in checkedThrough.", demosView=view()),
+            "The checkpoint is still the one in checkedThrough.",
+            demosView=view(), timeOfUse=now(FETCHED_AT + 1_000)),
         use("removed-after-the-check", "fail", "DGWR-8",
             "Block 1204 removed the link after the result was stored.", demosView=removed),
         use("unclear-removal-after-the-check", "indeterminate", "DGWR-8",
             "Block 1204 has a removal of another username.",
             demosView=later(removal(username=OTHER_NAME))),
         use("unread-block-after-the-check", "indeterminate", "DGWR-8",
-            "Block 1204 can't be read at the time of use.", demosView=later(missing=(TIP + 1,))),
+            "Block 1204 can't be read at the time of use.", demosView=later(missing=(LATER,))),
         use("notarized-source-removed-after-the-check", "fail", "DGWR-8",
             "Block 1204 has a removal that applies only to notarized links. The source transaction "
             "shows that this link is one; the stored result does not say so.",
             result=verify_result(data=result_data(metadata(notarized))), md=metadata(notarized),
-            demosView=view({TIP + 1: [by_notary]}, source=notarized, tip=USE_TIP)),
+            demosView=view({LATER: [by_notary]}, source=notarized, last=USE_CLOSING)),
         use("post-source-with-a-notarized-removal-after-the-check", "indeterminate", "DGWR-8",
             "The same removal, and the source transaction is a platform post.",
             demosView=later(by_notary)),
         use("source-transaction-unresolved-at-the-time-of-use", "indeterminate", "DGWR-8",
             "The consumer has every block after checkedThrough and can't resolve the source "
             "transaction, so it does not know which removals apply.",
-            demosView=block_changed(view(tip=USE_TIP), INCLUSION_BLOCK, transactions=[])),
+            demosView=block_changed(view(last=USE_CLOSING), INCLUSION_BLOCK, transactions=[])),
         use("removal-of-a-second-link-from-before-the-check", "pass", "DGWR-8",
             "Block 1204 removes a second link by its username. That link is in block 1200, which "
             "the consumer reads again to settle the name.", demosView=settled_before()),
@@ -964,23 +980,42 @@ def use_cases() -> list[dict]:
             "The same removal. Block 1201 can't be read, so the second link may have been removed "
             "there.", demosView=settled_before(missing=(INCLUSION_BLOCK + 1,))),
         use("checkpoint-unknown-at-the-time-of-use", "indeterminate", "DGWR-8",
-            "The consumer can't determine the newest finalized block.",
-            demosView=changed(view(tip=USE_TIP), newestFinalizedBlock=None)),
+            "The newest block the consumer has is block 1207. Its timestamp is the time of use and not "
+            "later, so nothing shows that the view is complete.",
+            demosView=view(last=USE_CLOSING - 1)),
         use("checkpoint-before-checked-through", "indeterminate", "DGWR-8",
-            "The consumer's view is older than the stored result.",
-            demosView=view(tip=CHECKPOINT)),
+            "The time of use is before fetchedAt of the stored result. Block 1203 closes it, so the "
+            "checkpoint is 1201.", timeOfUse=now(RECORDED_AT + 25_000, "generatedAt")),
         use("reconstruction-before-the-removal", "pass", "DGWR-8",
-            "At generatedAt no finalized block had committed the removal.",
+            "Block 1205 commits the removal of block 1204 and is later than generatedAt.",
             demosView=removed, timeOfUse=now(RECORDED_AT + 45_000, "generatedAt")),
         use("reconstruction-with-an-unknown-checkpoint", "indeterminate", "DGWR-8",
-            "The checkpoint at generatedAt is unknown. The later removal is not looked at.",
-            demosView=changed(removed, newestFinalizedBlock=None),
+            "Block 1203 is missing, so the checkpoint at generatedAt is unknown. The later removal is "
+            "not looked at.",
+            demosView=later(removal(userId=NUMBER), missing=(LATER - 1,)),
             timeOfUse=now(RECORDED_AT + 45_000, "generatedAt")),
         use("reconstruction-after-the-removal", "fail", "DGWR-8",
             "At generatedAt block 1205 had committed the removal of block 1204.",
             demosView=removed, timeOfUse=now(RECORDED_AT + 50_000, "generatedAt")),
+        use("record-with-a-lagging-view", "indeterminate", "DGWR-8",
+            "The producer of a composite record has blocks up to 1204, which carries a removal "
+            "without a committed result. No block closes the time of use. A pass here would fail in a "
+            "later reconstruction.",
+            demosView=view({LATER: [removal(userId=NUMBER)]}, last=LATER)),
+        use("record-with-a-complete-view", "pass", "DGWR-8",
+            "The producer waited for block 1208, which closes the time of use. The checkpoint is "
+            "1206, so the removal in block 1207 is after it.",
+            demosView=view({USE_CLOSING - 1: [removal(userId=NUMBER)]}, last=USE_CLOSING)),
+        use("reconstruction-at-the-same-generated-at", "pass", "DGWR-8",
+            "The record's generatedAt is the producer's time of use. The later view has three more "
+            "blocks and still gives checkpoint 1206.",
+            demosView=view({USE_CLOSING - 1: [removal(userId=NUMBER)]}, last=USE_CLOSING + 3),
+            timeOfUse=now(USED_AT, "generatedAt")),
         use("last-moment-of-the-outer-limit", "pass", "DGWR-5",
-            "The result is fresh up to and including inclusion plus 31536000 seconds.",
+            "The result is fresh up to and including inclusion plus 31536000 seconds. Block 1208 is "
+            "one second later.",
+            demosView=block_changed(view(last=USE_CLOSING), USE_CLOSING,
+                                    timestamp=INCLUSION_TIME + MAX_AGE_SEC + 1),
             timeOfUse=now(EXPIRY)),
         use("default-limit-without-valid-until", "fail", "DGWR-5",
             "The consumer sets no maxAge and the result no validUntil, so defaultMaxAgeSec applies.",
@@ -1041,7 +1076,8 @@ def build() -> str:
             "use lets a stored pass count for a bundle; expected is the overall decision for one "
             "required member, and want shows its parts. An error has no want.",
             "demosView is what the Demos binding authenticated, not a statement of the presenter. "
-            "The results of block N are committed in block N + 1.",
+            "The results of block N are committed in block N + 1. It does not say which block is the "
+            "newest one of the network, because no rule relies on that.",
             "blocksWithoutCompleteRecord lists the blocks whose rules do not satisfy DGWR-4's "
             "completeness requirement.",
             "A link transaction and its bot attestation, if it has one, carry the account values "

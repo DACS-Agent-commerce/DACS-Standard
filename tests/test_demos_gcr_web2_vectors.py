@@ -137,7 +137,6 @@ class View:
     """What the Demos binding authenticated, in ledger order."""
 
     def __init__(self, view, wrong=None):
-        self.newest = view["newestFinalizedBlock"]
         self.schedule = view["ruleSchedule"] or {}
         self.blocks = {block["number"]: block for block in view["blocks"]}
         self.wrong = wrong
@@ -157,16 +156,23 @@ class View:
             and number not in self.schedule["blocksWithoutCompleteRecord"]
         )
 
-    def checkpoint(self, at):
-        """The newest block whose results a finalized block commits not later than ``at``."""
-        if self.newest is None:
-            return None
-        for number in range(self.newest, min(self.blocks), -1):
-            if number not in self.blocks or not (
-                    self.blocks[number]["finalized"] is True or self.wrong == "ignores-finality"):
+    def checkpoint(self, at, after):
+        """The newest block whose results are committed before the closing block of ``at``.
+
+        The closing block is the first block after block ``after`` that is later than ``at``. The
+        results of a block are committed in the next one. None means unknown: a block is missing
+        or not finalized, or the view ends first.
+        """
+        if self.wrong == "takes-the-newest-block-it-has":
+            return max(number for number, block in self.blocks.items()
+                       if block["finalized"] is True and block["timestamp"] * 1000 <= at) - 1
+        for number in range(after + 1, max(self.blocks) + 1):
+            block = self.blocks.get(number)
+            if block is None or not (
+                    block["finalized"] is True or self.wrong == "ignores-finality"):
                 return None
-            if self.blocks[number]["timestamp"] * 1000 <= at:
-                return number - 1
+            if block["timestamp"] * 1000 > at:
+                return number - 2
         return None
 
     def rule(self, link, number):
@@ -351,7 +357,9 @@ def run_method(claim, demos_view, fetched_at, wrong=None, rows=None):
         return "indeterminate", "DGWR-3", None
 
     # DGWR-4
-    checkpoint = view.checkpoint(fetched_at)
+    checkpoint = view.checkpoint(fetched_at, position[0])
+    if checkpoint is not None and checkpoint < position[0]:
+        return "indeterminate", "DGWR-4", None
     decision = later_state(view, link, position, checkpoint, wrong, rows)
     if decision != "pass":
         return decision, "DGWR-4", None
@@ -502,7 +510,7 @@ def use_of_pass(vector, linked, wrong):
         return "fail", "WCR-3"
     if wrong == "uses-a-stored-pass-without-reading":
         return "pass", None
-    view = View(vector["demosView"])
+    view = View(vector["demosView"], wrong if wrong == "takes-the-newest-block-it-has" else None)
     checked = data["checkedThrough"]["blockNumber"]
     # The kind of the source transaction decides which removals apply to this link.
     position, link = find(view, data["sourceTransaction"]["txHash"])
@@ -513,7 +521,7 @@ def use_of_pass(vector, linked, wrong):
         for number, block in view.blocks.items():
             if number <= checked:
                 view.blocks[number] = {**block, "transactions": []}
-    checkpoint = view.checkpoint(vector["timeOfUse"]["at"])
+    checkpoint = view.checkpoint(vector["timeOfUse"]["at"], checked)
     if link is None or (checkpoint is not None and checkpoint < checked):
         return "indeterminate", "DGWR-8"
     # Every position in the block checkedThrough was read for the stored result.
@@ -557,8 +565,8 @@ def evaluate_use(vector, wrong=None):
 # must expose it.
 UNREAD = {
     "unread-block", "block-results-not-authenticated", "later-rules-not-authenticated",
-    "later-rules-do-not-meet-the-condition", "newest-finalized-block-not-read",
-    "newest-finalized-block-unknown", "newest-block-not-finalized",
+    "later-rules-do-not-meet-the-condition", "view-ends-before-a-closing-block",
+    "closing-block-not-finalized", "gap-before-the-closing-block",
 }
 OTHER_USERNAME = {
     "removal-of-another-username", "removal-with-another-letter-case",
@@ -586,7 +594,12 @@ WITNESSES = {
     },
     "ignores-finality": {
         "inclusion-block-not-finalized", "committed-result-not-authenticated",
-        "block-results-not-authenticated", "newest-block-not-finalized",
+        "block-results-not-authenticated", "closing-block-not-finalized",
+    },
+    "takes-the-newest-block-it-has": {
+        "view-ends-before-a-closing-block", "closing-block-not-finalized",
+        "gap-before-the-closing-block", "first-later-block-closes",
+        "checkpoint-unknown-at-the-time-of-use", "record-with-a-lagging-view",
     },
     "ignores-the-result": {"link-transaction-failed"},
     "takes-the-sender-as-the-account": {
@@ -660,7 +673,7 @@ WITNESSES = {
         "notarized-source-removed-after-the-check",
         "post-source-with-a-notarized-removal-after-the-check",
         "source-transaction-unresolved-at-the-time-of-use",
-        "unread-block-between-the-second-link-and-the-check",
+        "unread-block-between-the-second-link-and-the-check", "record-with-a-lagging-view",
     },
     "reads-only-the-later-blocks": {
         "notarized-source-removed-after-the-check",
@@ -668,7 +681,9 @@ WITNESSES = {
         "removal-of-a-second-link-from-before-the-check",
     },
     "looks-past-the-time-of-use": {
+        "removal-without-a-committed-result", "first-later-block-closes",
         "reconstruction-before-the-removal", "reconstruction-with-an-unknown-checkpoint",
+        "record-with-a-complete-view", "reconstruction-at-the-same-generated-at",
     },
     "lets-the-link-control": {"link-as-presented-by"},
 }
@@ -735,6 +750,33 @@ class DemosGCRWeb2VectorTests(unittest.TestCase):
                     if (verdict, want) != (vector["expected"], vector.get("want")):
                         exposed.add(name)
                 self.assertEqual(expected, exposed)
+
+    def test_record_and_reconstruction_share_one_checkpoint(self):
+        record = self.vectors["record-with-a-complete-view"]
+        replayed = self.vectors["reconstruction-at-the-same-generated-at"]
+        self.assertEqual(record["timeOfUse"]["at"], replayed["timeOfUse"]["at"])
+        checked = record["storedResult"]["data"]["demosGcrWeb2"]["checkedThrough"]["blockNumber"]
+        self.assertEqual([1206, 1206], [
+            View(vector["demosView"]).checkpoint(vector["timeOfUse"]["at"], checked)
+            for vector in (record, replayed)])
+        self.assertLess(len(record["demosView"]["blocks"]), len(replayed["demosView"]["blocks"]))
+
+    def test_a_shorter_view_gives_the_same_outcome_or_indeterminate(self):
+        # A lagging view never gives an outcome that a longer view of the same chain changes.
+        shortened = 0
+        for name, vector in self.vectors.items():
+            if vector["operation"] == "admit-result" or not vector["demosView"]["available"]:
+                continue
+            blocks = vector["demosView"]["blocks"]
+            for length in range(1, len(blocks)):
+                kept = copy.deepcopy(blocks[:length])
+                kept[-1]["resultsAuthenticated"] = False    # the next block commits them
+                shorter = {**vector, "demosView": {**vector["demosView"], "blocks": kept}}
+                verdict = self.evaluate(shorter)[0]
+                shortened += verdict != vector["expected"]
+                with self.subTest(vector=name, blocks=length):
+                    self.assertIn(verdict, {vector["expected"], "indeterminate"})
+        self.assertGreater(shortened, 0)
 
     def test_renewing_on_every_read_is_exposed(self):
         # This mistake changes the result of every passing case. Read again

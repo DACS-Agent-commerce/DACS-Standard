@@ -23,6 +23,11 @@ The format used per release:
   The verifier then reads every later block up to the checkpoint for a removal
   or a replacement. `verifiedAt` is the inclusion time. Without an authenticated
   rule schedule, every link gives `indeterminate`.
+- **When the checkpoint is known** (DACS-2 §7.3.11) — only once a finalized
+  block later than the chosen time, the closing block, was authenticated with
+  every block before it. A view without one is incomplete or lags and gives
+  `indeterminate`. A composite record states that time as `generatedAt`, so a
+  reconstruction reads up to the same checkpoint.
 - **Every use of a pass** (DACS-2 §7.3.11 DGWR-8, with VP-C3 and §7.7.1) — a
   pass counts only for a bundle presented under the linked Demos account, and
   only after a new read of the blocks after `checkedThrough`. The consumer

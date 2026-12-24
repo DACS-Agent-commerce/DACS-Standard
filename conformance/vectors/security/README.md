@@ -53,7 +53,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`commitment-record-compatibility-v0.1.json`](commitment-record-compatibility-v0.1.json) | DACS-3 §8.6 CA-6/CA-8/CA-9 and §8.11; CORE §11.1.2 | 10 | `fail` / `pass` |
 | [`current-use-authenticated-window-v1.json`](current-use-authenticated-window-v1.json) | DACS-5 unallocated CUAW-1..CUAW-6 composing CUR-1..CUR-8 and AWT-1..AWT-8 | 15 | `indeterminate` / `pass` |
 | [`current-use-reputation-v1.json`](current-use-reputation-v1.json) | DACS-5 unallocated current-use candidate §10.4 LAB-1..LAB-7 and §10.5.1 CUR-1..CUR-8 | 13 | `fail` / `indeterminate` / `pass` |
-| [`demos-gcr-web2-v0.6.json`](demos-gcr-web2-v0.6.json) | DACS-2 §7.3.11 DGWR-1..DGWR-8; DACS-1 §6.3.1 WCR-1..WCR-4 | 176 | `accept` / `error` / `fail` / `indeterminate` / `pass` / `reject` |
+| [`demos-gcr-web2-v0.6.json`](demos-gcr-web2-v0.6.json) | DACS-2 §7.3.11 DGWR-1..DGWR-8; DACS-1 §6.3.1 WCR-1..WCR-4 | 181 | `accept` / `error` / `fail` / `indeterminate` / `pass` / `reject` |
 | [`domain-claim-gcr-v0.4.json`](domain-claim-gcr-v0.4.json) | DACS-1 §6.3.1 DCR-1..DCR-8; DACS-2 §7.3.10 DGCR-1..DGCR-6 | 63 | `error` / `fail` / `indeterminate` / `pass` |
 | [`fab-bundle-extended-pointer-v0.3.json`](fab-bundle-extended-pointer-v0.3.json) | DACS-5 §10.4.2 extended-pointer FaultAttestationBundle path + §10.4.1 triple-identity (E7) | 4 | `fail` / `pass` |
 | [`fault-bundle-perspective-pair-v0.3.json`](fault-bundle-perspective-pair-v0.3.json) | DACS-5 §10.4.3 FaultAttestationBundle-pair rule + §10.4.1 permissible set | 3 | `fail` / `pass` |
@@ -1584,7 +1584,7 @@ python3 -m unittest tests.test_domain_claim_gcr_vectors -v
 
 ### `demos-gcr-web2-v0.6.json` — DACS-2 §7.3.11 DGWR-1..DGWR-8 / DACS-1 §6.3.1 WCR-1..WCR-4
 
-176 cases for platform accounts linked to a Demos account. `verify` cases run
+181 cases for platform accounts linked to a Demos account. `verify` cases run
 the method and state its decision. `admit-result` cases check the verifier's
 signature on an offered result, and whether a conforming run could have written
 it. `use` cases let a stored pass count for a signed bundle: the presentation
@@ -1601,6 +1601,8 @@ single use against the reference ledger.
 Every bundle, session-binding and `VerifyResult` signature is real and is
 checked by the test. The test also compares the removal table with the text,
 and runs wrong implementations and names the vectors that must expose each one.
+It shortens every view block by block and checks that a lagging view gives the
+same outcome or `indeterminate`, never another one.
 
 Regenerate and execute from the repository root:
 

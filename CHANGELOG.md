@@ -39,8 +39,9 @@ The format used per release:
   count in whatever order they're returned. One without a seal is ignored, so a
   withdrawal whose seal isn't in the issuer's history as read isn't noticed (AVL-7).
 - **No grace period** — a withdrawn issuer credential is `fail` at once (AVL-9). The
-  GLEIF framework also has a statement that lets Legal Entity credentials stand for
-  up to 90 days; those are refused.
+  GLEIF framework also names a latest date for treating Legal Entity credentials as
+  invalid, 90 days after the revocation. It doesn't oblige a validator to accept them
+  until then.
 - **Signer and witness minimums** — AVL-5 checks the thresholds that key events state.
   The framework's minimum numbers for a Qualified vLEI Issuer are left to GLEIF's own
   qualification and delegation.

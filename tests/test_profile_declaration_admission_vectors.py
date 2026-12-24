@@ -175,6 +175,12 @@ class ComparesThePinFirst(P.Party):
         return super().receive(job_id, participant, raw, now)
 
 
+class AnyDottedDigits(P.Party):
+    """Reads a misspelled version as another version, so it ends the session."""
+    def _is_version(self, value):
+        return bool(re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", value))
+
+
 class OneChallengeForEachSpelling(P.Party):
     """Counts a claim with another parameter as another participant."""
     def _open_challenges(self, job_id, participant, now):
@@ -339,6 +345,8 @@ STEP_WITNESSES = {
     "new-challenge-after-an-unanswered-one": ExpiredStaysOpen,
     "unparsed-bytes-leave-the-challenge-open": ConsumesOnUnparsedBytes,
     "unauthenticated-other-pin-does-not-refuse-the-session": ComparesThePinFirst,
+    "module-version-with-a-leading-zero": AnyDottedDigits,
+    "module-version-with-three-parts": AnyDottedDigits,
     "late-other-pin-does-not-refuse-the-session": ComparesThePinFirst,
     "new-session-after-a-refused-one": RefusesEverySession,
     "unreadable-linkage-allows-a-new-challenge": without(

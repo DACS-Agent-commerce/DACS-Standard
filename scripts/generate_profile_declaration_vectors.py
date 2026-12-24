@@ -228,6 +228,20 @@ def claim_case(name: str, note: str, claim: str, key: str, want: dict) -> dict:
     ])
 
 
+def misspelled_version(name: str, core: str) -> dict:
+    """A signed version in a spelling that CPA-5 excludes, then the right one."""
+    return vector(name, f"The signed CORE version is {core}. CPA-5 refuses the spelling before "
+                  "the comparison, so it is not another pin. The session is not refused, and a "
+                  "new challenge may follow.", [
+                      TO_SELLER,
+                      receive("buyer", SELLER,
+                              by_seller(moduleVersions={**MODULES, "core": core}),
+                              refuse("CPA-5", "spelling")),
+                      issue("buyer", SELLER, "second"),
+                      receive("buyer", SELLER, by_seller("second")),
+                  ])
+
+
 def accepting() -> list[dict]:
     return [
         vector("both-directions-admitted",
@@ -306,6 +320,8 @@ def accepting() -> list[dict]:
                    issue("buyer", SELLER, "second"),
                    receive("buyer", SELLER, by_seller("second")),
                ]),
+        misspelled_version("module-version-with-a-leading-zero", "0.03"),
+        misspelled_version("module-version-with-three-parts", "0.3.0"),
         vector("late-other-pin-does-not-refuse-the-session",
                "The clock is checked before the pin. A late declaration fails CPA-4, so its "
                "other pin has no effect and a new challenge may follow.", [

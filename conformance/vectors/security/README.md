@@ -76,7 +76,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`phase-kind-divergence-v0.3.json`](phase-kind-divergence-v0.3.json) | DACS-5 §10.4.3 / §10.5.1 guard (ii) shared-index phase-kind divergence | 1 | `reject` |
 | [`presence-only-claim-requirement-v0.7.json`](presence-only-claim-requirement-v0.7.json) | DACS-1 §6.3.3 PCR-1..PCR-6; DACS-2 §7.7.1 | 60 | `error` / `fail` / `indeterminate` / `pass` |
 | [`private-deliverables-v0.1.json`](private-deliverables-v0.1.json) | DACS-4 §9.3 / §9.6.1 / §9.6.2 (DV-1..DV-6) | 16 | `ACL-dropped` / `clean-negative` / `fail` / `indeterminate` / `pass` / `readable` |
-| [`profile-declaration-admission-v0.3.json`](profile-declaration-admission-v0.3.json) | CORE §11.1.2 CPA-1..CPA-10; §B.8 SN-1..SN-4; §B.7 | 110 | `accept` / `reject` |
+| [`profile-declaration-admission-v0.3.json`](profile-declaration-admission-v0.3.json) | CORE §11.1.2 CPA-1..CPA-10; §B.8 SN-1..SN-4; §B.7 | 112 | `accept` / `reject` |
 | [`rail-availability-selection-v0.1.json`](rail-availability-selection-v0.1.json) | DACS-4 §9.4.4 (RAV-R1/R2/R3/R5); DACS-1 §6.3.4 (LRR-6) | 28 | `error` / `fail` / `indeterminate` / `pass` |
 | [`raw-json-profile-v0.1.json`](raw-json-profile-v0.1.json) | CORE §B.2 CF-5 raw JSON admission | 59 | `accept` / `reject` |
 | [`receipt-rederivation-v0.3.json`](receipt-rederivation-v0.3.json) | DACS-5 §10.5 ReplayableReputationDerivation replay (authenticated per-copy validation) + §10.5.3 (1)-(3); round-6 blockers #1/#2 | 16 | `fail` / `pass` |
@@ -2365,7 +2365,8 @@ the first check that refuses, for diagnosis.
   supported control key or a usable linkage; and any other pin.
 - **Refused session:** after an authenticated other pin, no challenge, open
   challenge or record for that `jobId` admits any participant. A forged or late
-  declaration with another pin does not have this effect.
+  declaration with another pin does not have this effect, and neither does a
+  misspelled version such as `0.03` or `0.3.0`.
 - **Record scope:** the record covers one session, one participant, one
   direction and one configured pin. The declaration alone is not context.
 

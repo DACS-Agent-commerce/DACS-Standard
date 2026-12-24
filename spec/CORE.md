@@ -1166,7 +1166,8 @@ signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
 - **(CPA-5) Closed record.** The verifier MUST require exactly the members,
   types, and spellings shown above. It MUST refuse an unknown or missing member
   at any level. A tag name, an abbreviated hash, or an uppercase hash is not a
-  `release` value.
+  `release` value. Each `moduleVersions` value is two ASCII decimal integers
+  without leading zeros, joined by one `.`.
 - **(CPA-6) Binding and signer.** The verifier MUST require all of the
   following:
   - `jobId`, `participant`, and `verifier` equal the issuance record byte for

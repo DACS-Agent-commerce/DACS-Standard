@@ -153,6 +153,10 @@ class Party:
         self._require("CPA-6", "linkage-not-revoked", not linkage["revoked"])
         return linkage["key"]
 
+    def _is_version(self, value: str) -> bool:
+        """CPA-5: two ASCII decimal integers without leading zeros, joined by one dot."""
+        return bool(VERSION.fullmatch(value))
+
     def _decode(self, value: object) -> bytes | None:
         return decode_signature(value)
 
@@ -263,7 +267,7 @@ class Party:
             and document["profileDeclarationVersion"] == "1"
             and bool(JOB_ID.fullmatch(document["jobId"]))
             and bool(COMMIT.fullmatch(document["release"]))
-            and all(VERSION.fullmatch(value) for value in modules.values())
+            and all(self._is_version(value) for value in modules.values())
             and signature["algorithm"] in ALGORITHMS
         ))
 

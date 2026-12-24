@@ -23,6 +23,8 @@ The format used per release:
   verifier compares both with its own configured pin and writes its own
   admission record. Only that record is trusted context. Each side admits the
   other, and existing mechanisms such as an orchestrator's record stay valid.
+  CPA-5 fixes the spelling of a `moduleVersions` value, so `0.03` and `0.3.0`
+  are refused as misspelled and not compared as other versions.
 - **Before admission** — only the challenge and the declaration may exist, and
   neither authorizes an action (CPA-1; pointer in §B.1). The nonce follows
   SN-1..SN-4 and is consumed on the first attempt, also a failed one (§B.8).
@@ -46,7 +48,7 @@ The format used per release:
   optional mechanism, a new artifact type, and the new domain
   `dacs-profile-declaration:v1:`. No released field, signed shape, domain, or
   document version changes. Candidate vector set
-  `profile-declaration-admission-v0.3` (110 vectors). The §B.7 registry golden
+  `profile-declaration-admission-v0.3` (112 vectors). The §B.7 registry golden
   grows from 46 to 47 separators, and the walkthrough pins follow.
 
 ### Changed — `cci-tlsn` stored-proof check (DACS-2 §7.3.3; PSP-3)

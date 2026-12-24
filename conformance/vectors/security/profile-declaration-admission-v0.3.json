@@ -223,8 +223,8 @@
     },
     "linkagesNote": "What the verifier reads for each claim. `read` is where the answer comes from: the substrate, an index alone, or nowhere (`unavailable`). The lei, did and domain entries are keys that an implementation could find somewhere; CPA-6 gives them no meaning, so a verifier that uses them accepts what it must refuse."
   },
-  "count": 110,
-  "hash": "f0d749d0dbae286750e755511d31afe843b244cb45e2003c131a7c89780670c5",
+  "count": 112,
+  "hash": "6eec94081c2aa55baf6c6c9b4738bbf5bd5e2ac55adf4da8b033f76f267df1dd",
   "vectors": [
     {
       "name": "both-directions-admitted",
@@ -752,6 +752,128 @@
             "verdict": "reject",
             "rule": "CPA-6",
             "check": "signature"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "45df82d64519b7a1496f48895bf3ada8",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"45df82d64519b7a1496f48895bf3ada8\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"WE86cQVBLGuyXPMM1VKEDJCZMYKOfVpL6cwQ1_NL5KfGZCybtxAZ0VJ9AwoHKphS_OkACw8S45OYGVOp_5iHBg\"}}",
+          "want": {
+            "verdict": "accept"
+          }
+        }
+      ]
+    },
+    {
+      "name": "module-version-with-a-leading-zero",
+      "expected": "accept",
+      "note": "The signed CORE version is 0.03. CPA-5 refuses the spelling before the comparison, so it is not another pin. The session is not refused, and a new challenge may follow.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.03\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"Pdp0QjX1s5O4IbcrkdTImDwfeYCY-99GZlP9-fjWn9BsAP8-EdhZ3jPgznh_1hXxucOh9-EcsWnafaB4yjo2BQ\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-5",
+            "check": "spelling"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "45df82d64519b7a1496f48895bf3ada8",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"45df82d64519b7a1496f48895bf3ada8\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"WE86cQVBLGuyXPMM1VKEDJCZMYKOfVpL6cwQ1_NL5KfGZCybtxAZ0VJ9AwoHKphS_OkACw8S45OYGVOp_5iHBg\"}}",
+          "want": {
+            "verdict": "accept"
+          }
+        }
+      ]
+    },
+    {
+      "name": "module-version-with-three-parts",
+      "expected": "accept",
+      "note": "The signed CORE version is 0.3.0. CPA-5 refuses the spelling before the comparison, so it is not another pin. The session is not refused, and a new challenge may follow.",
+      "steps": [
+        {
+          "at": "buyer",
+          "op": "issue",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "expected": [
+            "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6"
+          ],
+          "nonce": "b8e353a081ce4cc457a00519d2118a53",
+          "now": 1800000000000,
+          "expiresAt": 1800000060000,
+          "want": {
+            "verdict": "accept"
+          }
+        },
+        {
+          "at": "buyer",
+          "op": "receive",
+          "jobId": "01J00000000000000000000001",
+          "participant": "key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6",
+          "now": 1800000000000,
+          "received": "{\"profileDeclarationVersion\":\"1\",\"jobId\":\"01J00000000000000000000001\",\"participant\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"verifier\":\"key:68a622baf41b0e7804a5cae17696f745dc1dea6ca6bae20b1ac6bb2dacb5ca79\",\"release\":\"7ce5c543c1117feb707a0e360f9b26ad82191c56\",\"moduleVersions\":{\"core\":\"0.3.0\",\"dacs1\":\"0.8\",\"dacs2\":\"0.6\",\"dacs3\":\"0.6\",\"dacs4\":\"0.8\",\"dacs5\":\"0.7\"},\"sessionNonce\":\"b8e353a081ce4cc457a00519d2118a53\",\"signature\":{\"algorithm\":\"ed25519\",\"signer\":\"key:74052e1536e30ed0764af2ab1332b84e2f3add0246ef491717ad1655791c11a6\",\"value\":\"V1jQ7LbPCW4CK98V3XCyYLUNnBIA5_mxDxNf61enlWAXn-yNxNkJMhYOjTWkdh68XJFCcWui45p_cjgPjE3nAg\"}}",
+          "want": {
+            "verdict": "reject",
+            "rule": "CPA-5",
+            "check": "spelling"
           }
         },
         {

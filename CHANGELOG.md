@@ -13,6 +13,36 @@ The format used per release:
 
 ## [Unreleased]
 
+### Added — `demos-gcr-web2` method for platform accounts linked to a Demos account (DACS-2 §7.3.11, §7.4, §7.6.1, §7.7.1; DACS-1 §6.3.1..§6.3.3)
+
+- **Method `demos-gcr-web2`** (DACS-2 §7.3.11 DGWR-1..DGWR-7) — verifies that
+  Demos recorded a link between a `twitter`, `github`, `discord` or `telegram`
+  account and a Demos account. The verifier authenticates the link
+  transaction, its result, its block and the acceptance rule in force. The
+  linked account, the sender and the account of a bot attestation are the same.
+  The verifier then reads every later block up to the checkpoint for a removal
+  or a replacement. `verifiedAt` is the inclusion time. Without an authenticated
+  rule schedule, every link gives `indeterminate`.
+- **Every use of a pass** (DACS-2 §7.3.11 DGWR-8, with VP-C3 and §7.7.1) — a
+  pass counts only for a bundle presented under the linked Demos account, and
+  only after a new read of the blocks after `checkedThrough`.
+- **Recipe family `(cci-web2, demos-gcr-web2)`** (DACS-2 §7.4.2) — with
+  `defaultMaxAgeSec` 31536000 as the outer limit, which applies when a consumer
+  sets none. `ClaimRequirement.maxAge` sets a shorter one. The `domain` and
+  `lei` recipes are unchanged.
+- **Claim form, metadata and presenter condition** (DACS-1 §6.3.1
+  WCR-1..WCR-4) — §6.3.2 step (5), the `identityTier` derivation and
+  `find_claim` (§6.3.3) point to the condition. The claim gives supporting
+  evidence only: it is never control, `presentedBy` or a reputation key, and
+  step (6) is unchanged.
+- **Compatibility** (CORE §11.1.2) — additive: a new registry entry with new
+  optional metadata. No existing rule is relaxed and no wire shape or signature
+  domain changes. A verified requirement on `cci-web2` had no registered method
+  and gave `error`; a reader without this one still does (PRA-5). The change
+  joins the unreleased DACS-1 v0.8 and DACS-2 v0.6 candidates, so no version
+  line moves.
+- Candidate vector set `demos-gcr-web2-v0.6`.
+
 ### Changed — `cci-tlsn` stored-proof check (DACS-2 §7.3.3; PSP-3)
 
 - **Stored-proof check** — the §7.3.3 `tlsnotary` procedure is unchanged. A new

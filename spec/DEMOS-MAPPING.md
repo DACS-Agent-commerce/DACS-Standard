@@ -49,6 +49,24 @@ Resolution, outcome, timestamp, and control semantics are DACS-2
 DGCR-1..DGCR-6 and DACS-1 DCR-4..DCR-8. This is persistent GCR evidence; it
 does not invoke DAHR and does not claim a fresh ACME challenge.
 
+**Demos platform-account links.** The native CCI context `web2` also holds the
+`twitter`, `github`, `discord` and `telegram` accounts that a Demos account
+linked. An adapter emits `cci-web2:<platform>:<username>` with the metadata of
+DACS-1 WCR-2. A verifier authenticates the link from the identity transaction
+that made it, its committed result and its finalized block, not from the
+account's identity list. The link transactions are `web2_identity_assign` and
+`tlsn_identity_assign`; the second kind makes a notarized link. The removals are
+`web2_identity_remove` and `tlsn_identity_remove`; the second kind applies only
+to notarized links.
+
+Platform, username, user number and proof are in the payload of the signed
+transaction body. The signed transaction and its attestation, if it has one,
+carry the account values required by DACS-2 DGWR-2; a verifier authenticates and
+compares those values. Demos writes an account as `0x` and the 64 lowercase hex
+characters of its key. Demos commits the results of a block in the block after
+it, so the DGWR-4 checkpoint is always earlier than the newest finalized block.
+DACS-2 DGWR-1..DGWR-8 and DACS-1 WCR-1..WCR-4 hold the rules.
+
 **Stor-backed credentials.** The stor-cred:<type>:<id> scheme convention is the extensibility surface for future credentials not yet promoted to native CCI contexts. **OFAC-clear is not a CCI context** — it is a per-session freshness check that lives only in DACS-2’s CompositeVerificationRecord (it is a check, not a stable identity claim).
 
 **Transaction sequencing note.** Demos account nonces are monotonic replay-protection counters in GCR_Main. Nodes enforce strict sequential nonces: a transaction with a stale or skipped nonce fails loudly. Same-signer DACS flows that depend on multiple Demos transactions in order — including settlement followed by an SR-2 evidence anchor — should not derive or sign the follow-on transaction from HTTP broadcast acceptance alone. Same-wallet batches MUST construct with explicit sequential nonces (`getAddressNonce(address)` plus `options.nonce`, demosdk ≥4.0.14) or maintain a local counter across the batch and resume read-derived nonce selection only after the on-chain account nonce catches up.

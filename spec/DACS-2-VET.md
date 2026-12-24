@@ -4,13 +4,13 @@
 
 ## Chapter 7 — DACS-2: Vet
 
-**Stage:** Vet (2nd of 5). **Status:** Draft — **DACS-2 v0.6** on the common DACS v0.1 baseline. v0.6 is an affected document in the declared CORE §11.1.2 **breaking pre-v1 corrective candidate**: existing Vet execution now requires authenticated current-profile invocation, aggregation, time, signer, result-set, registry, and receipt authority and rejects unsigned or caller-projected substitutes. The correction preserves the signed `VerifyResult` and `CompositeVerificationRecord` shapes and their domains, but the v0.6 label alone does not establish interoperability with pre-correction v0.6 execution behavior or conformance evidence. The existing unreleased v0.6 candidate also enforces exact `presentedBy` control independently of selector/member qualification, requalifies load-bearing result-backed presenter control or status at trusted current time, and requires a production `verifierIdentity` to prove control of the exact independently expected identity. A reusable `VerifyResult` v1 remains eligible for VP-C1..VP-C3 qualification after current-profile admission; it does not itself assert a producing profile. v0.6 also makes recipe-family ownership, exact numeric version selection, authenticated definition matching, and no-older-live fallback executable while leaving CORE registry-bootstrap activation to a future profile, and evaluates presence-only `ClaimRequirement` members against the exact signed `IdentityBundle` under PCR-1..PCR-6 while excluding them from `VerifyResult` evidence. v0.5 makes `parserRules` conditional on the selected method's declared evaluation mode and rejects parser/method confusion before invocation; v0.4 registers the persistent Demos `demos-gcr-domain` method and permits distinct recipe families for one claim scheme; v0.3 adds complete `ClaimRequirement` qualification before §7.7.1 decision classification and binds Vet progression and terminal verification to the CORE §5.1 SR-2 lifecycle; v0.2 pins that a `VerifyResult` establishes **existence/validity, never control** — §7.3.2 area; and the `lei` **registration-status → decision** mapping, §7.4.1. **Depends on:** SR-2 (required), SR-3 (required for consensus-backed-proxy and evm-rpc methods); composes with W3C VC, TLSNotary, zkTLS / Reclaim. **Used by:** DACS-1 (claim verification), DACS-3 (pre-negotiation gate), DACS-5 (audit references).
+**Stage:** Vet (2nd of 5). **Status:** Draft — **DACS-2 v0.6** on the common DACS v0.1 baseline. v0.6 is an affected document in the declared CORE §11.1.2 **breaking pre-v1 corrective candidate**: existing Vet execution now requires authenticated current-profile invocation, aggregation, time, signer, result-set, registry, and receipt authority and rejects unsigned or caller-projected substitutes. The correction preserves the signed `VerifyResult` and `CompositeVerificationRecord` shapes and their domains, but the v0.6 label alone does not establish interoperability with pre-correction v0.6 execution behavior or conformance evidence. The existing unreleased v0.6 candidate also enforces exact `presentedBy` control independently of selector/member qualification, requalifies load-bearing result-backed presenter control or status at trusted current time, and requires a production `verifierIdentity` to prove control of the exact independently expected identity. A reusable `VerifyResult` v1 remains eligible for VP-C1..VP-C3 qualification after current-profile admission; it does not itself assert a producing profile. v0.6 also makes recipe-family ownership, exact numeric version selection, authenticated definition matching, and no-older-live fallback executable while leaving CORE registry-bootstrap activation to a future profile, and evaluates presence-only `ClaimRequirement` members against the exact signed `IdentityBundle` under PCR-1..PCR-6 while excluding them from `VerifyResult` evidence. v0.6 also registers the `demos-gcr-web2` method for platform accounts linked to a Demos account (§7.3.11). v0.5 makes `parserRules` conditional on the selected method's declared evaluation mode and rejects parser/method confusion before invocation; v0.4 registers the persistent Demos `demos-gcr-domain` method and permits distinct recipe families for one claim scheme; v0.3 adds complete `ClaimRequirement` qualification before §7.7.1 decision classification and binds Vet progression and terminal verification to the CORE §5.1 SR-2 lifecycle; v0.2 pins that a `VerifyResult` establishes **existence/validity, never control** — §7.3.2 area; and the `lei` **registration-status → decision** mapping, §7.4.1. **Depends on:** SR-2 (required), SR-3 (required for consensus-backed-proxy and evm-rpc methods); composes with W3C VC, TLSNotary, zkTLS / Reclaim. **Used by:** DACS-1 (claim verification), DACS-3 (pre-negotiation gate), DACS-5 (audit references).
 
 ### 7.1 Abstract
 
 DACS-2 specifies how a party's claimed credentials are verified against authoritative sources during the Vet stage. It defines:
 
-- A **verification method registry** — a closed set (`verifiable-credential`, `tlsnotary`, `zktls`, `consensus-backed-proxy`, `oauth-attested`, `evm-rpc`, `domain-tls-control`, `self-signed`, `demos-gcr-domain`), each with input/output shape, trust model, and substrate requirements.
+- A **verification method registry** — a closed set (`verifiable-credential`, `tlsnotary`, `zktls`, `consensus-backed-proxy`, `oauth-attested`, `evm-rpc`, `domain-tls-control`, `self-signed`, `demos-gcr-domain`, `demos-gcr-web2`), each with input/output shape, trust model, and substrate requirements.
 - A **recipe registry** — a versioned, anchored lookup binding a DACS-1 claim scheme (`lei`, `finra-crd`, `domain`, …) to the method and parsing rules used to verify it.
 - A **uniform VerifyResult** — the method-agnostic, anchored record the rest of the stack consumes (decision, attestation reference, extracted data).
 - A **composite verification record** — the anchored artifact Vet produces, aggregating freshness checks, supplementary signals, and deal-specific claims; referenced by DACS-5.
@@ -36,9 +36,9 @@ Two further design failures DACS-2 avoids:
 - Treating each method as its own protocol. The uniform `VerifyResult` is the lingua franca — methods produce it, the stack consumes it.
 - Forcing one method onto all credentials. Public-registry credentials fit consensus-backed proxy/SR-3; private-data fit TLSNotary/zkTLS; cooperative-issuer fit W3C VC. The recipe registry routes each scheme; the stack stays method-agnostic.
 
-### 7.3 Verification methods (v0.5 closed registry)
+### 7.3 Verification methods (v0.6 closed registry)
 
-The v0.5 method set is closed. New methods are added in subsequent versions of DACS-2 by the governance process in chapter 11.
+The v0.6 method set is closed. New methods are added in subsequent versions of DACS-2 by the governance process in chapter 11.
 
 #### 7.3.1 Common contract
 
@@ -232,6 +232,110 @@ This method verifies a persistent domain-to-Demos-account binding already record
 
 On successful checks the method anchors the VerifyResult under CM-2 and returns `pass`. **Trust model:** Demos validator consensus and Ed25519; the historical TLS fetch is preserved as provenance, not re-performed. **Substrate:** Demos SR-2 resolution/finality.
 
+#### 7.3.11 demos-gcr-web2
+
+```
+type DemosGCRWeb2MethodInput = {
+  recipe: Recipe
+  identifier: string                   // "<platform>:<username>" in DACS-1 WCR-1 form
+  metadata: DemosGCRWeb2Metadata       // DACS-1 §6.3.1 WCR-2 provenance
+}
+
+type DemosGCRWeb2Data = DemosGCRWeb2Metadata & {   // VerifyResult.data.demosGcrWeb2
+  checkedThrough: { blockNumber: number; timestamp: number }
+}
+```
+
+This method verifies that Demos recorded a link between a platform account and a Demos account. The platforms are `twitter`, `github`, `discord` and `telegram`. The method is method-native under PRA-1 (§7.4.1).
+
+A **link transaction** is a Demos identity transaction that links a platform account to a Demos account, its **linked account**. A **removal transaction** takes away a link of the account that sends it. Either one is **confirmed** when finalized Demos blocks carry it and commit the result `confirmed` for it. The link transactions **of an account** are those with that linked account, and its removal transactions are those it sent. The **inclusion block** is the block that carries the link transaction.
+
+The **checkpoint** at a given time is the newest block whose results are committed in a finalized block that is not later than that time. It can be earlier than the newest finalized block.
+
+A transaction **names a user number** when it carries a non-negative safe integer or a decimal string without leading zeros. Both are compared as the decimal string. A missing value, `null` or an empty string names none. Every other value is a user number in another form.
+
+A verifier MUST check for malformed input first and then apply DGWR-1 to DGWR-4 in order. The first outcome that is not a match is the decision.
+
+- **(DGWR-1) Authenticated resolution.** The verifier MUST resolve `metadata.sourceTransaction` through the Demos binding. It MUST authenticate the transaction, its committed result, the finality of its block and the timestamp of that block. A list of links from a node or an Indexer is discovery data only. Evidence that is unavailable, unresolved or not finalized MUST give `indeterminate`, never `fail`.
+- **(DGWR-2) Exact match.** The source transaction MUST be a confirmed link transaction. Its linked account MUST also be its sender. Whatever its kind, if it carries a bot attestation, the attestation MUST name that same account. Every value in `identifier` and `metadata` MUST equal its authenticated source in the table below. A resolved difference in an account or a value, another kind of transaction or a result other than `confirmed` MUST give `fail`. Malformed `identifier` or `metadata` MUST give `error`. A confirmed link transaction whose username has no claim form (DACS-1 WCR-1), or whose user number is in another form, MUST give `error` before any value is compared. A passing result MUST copy the authenticated values and `checkedThrough`, and nothing else, to `data.demosGcrWeb2`.
+- **(DGWR-3) Acceptance rule.** The verifier MUST authenticate which acceptance rule the network enforced for the link transaction at the inclusion block. That rule follows from the kind of transaction, the block number and the network's authenticated rule schedule. It MUST be a rule listed below for the platform. An unlisted, unknown or unauthenticated rule MUST give `indeterminate`. When no authenticated rule schedule is available, every link MUST give `indeterminate`.
+- **(DGWR-4) Later state.** The verifier MUST read every block from the inclusion block to the checkpoint at `fetchedAt`. It MUST ignore every transaction in a later block. An unknown checkpoint MUST give `indeterminate`. A block counts as read only if its transactions, their results and the rules in force are authenticated. Those rules MUST make the account's confirmed link and removal transactions a complete record of changes to its links. A confirmed later transaction of the account that removes or replaces the link MUST give `fail`. If none was found, an unclear transaction or an unread block MUST give `indeterminate`. "Later" means later in ledger order, also within one block. `checkedThrough` MUST state the number and timestamp of the checkpoint.
+- **(DGWR-5) Evidence time.** `verifiedAt` MUST be the authenticated inclusion time. `fetchedAt` MUST be the query time and MUST NOT precede `verifiedAt`. `validUntil`, when emitted, MUST NOT precede `verifiedAt` or exceed `verifiedAt + recipe.defaultMaxAgeSec * 1000`. Reading the same source transaction again MUST NOT move `verifiedAt`. `ClaimRequirement.maxAge` counts from `verifiedAt`. `defaultMaxAgeSec` is the outer limit, and it is the limit that applies when a consumer sets no `maxAge`.
+- **(DGWR-6) Meaning of a pass.** A pass proves that the network's own check linked the platform account to this Demos account at `verifiedAt`. It also proves that no removal or replacement was confirmed up to `checkedThrough`. It speaks only about the links of the named Demos account. Whether another Demos account links the same platform account is outside this result. It does not prove that the person is trustworthy or who holds the username today. It is never control (DACS-1 WCR-4).
+- **(DGWR-7) Separate families.** The result method MUST be `demos-gcr-web2`. This result MUST NOT satisfy a requirement for `tlsnotary` or `oauth-attested`. A result of either method MUST NOT satisfy a requirement for `demos-gcr-web2`.
+- **(DGWR-8) Every use of a pass.** This rule applies in addition to VP-C1..VP-C3 (§7.6.1), each time a consumer lets a pass count for a bundle. If the presenter condition of DACS-1 WCR-3 does not hold, the pass MUST count as `fail`. Otherwise the consumer MUST read the blocks after `checkedThrough` up to the checkpoint at the time of use, under DGWR-4. A `fail` or `indeterminate` of that read MUST replace the pass for this use. A checkpoint before `checkedThrough` counts as unknown. The time of use is the current time, or `record.generatedAt` in a non-authorizing reconstruction (§7.7.1). The stored result and its `verifiedAt` do not change.
+
+**Authenticated sources (DGWR-2).**
+
+| Value | Authenticated source |
+| --- | --- |
+| `platform` | the platform the link transaction names |
+| `username` | the username in the link transaction, byte for byte; `identifier` carries its WCR-1 form |
+| `userId` | the user number that the link transaction names, as the decimal string |
+| `account` | the Ed25519 key of the linked account, never taken from the sender alone. DGWR-4 reads the later state of this same account. |
+| `proofDigest` | SHA-256 over the RFC 8785 form of the proof value in the signed body of the link transaction, as lowercase hex. A proof carried as a string is hashed as that JSON string and not parsed. |
+| `sourceTransaction` | the transaction hash and the number of the inclusion block |
+| `recordedAt` | the authenticated timestamp of the inclusion block in Unix milliseconds |
+
+**Accepted rules (DGWR-3).** In each row, "the account" is the linked account, which is also the sender (DGWR-2).
+
+| Rule | Platforms | What the network checked |
+| --- | --- | --- |
+| Platform post | `twitter`, `github`, `discord` | More than two thirds of the block committee confirmed the post. Its author on the platform has this username and user number. The post carries the account's signature over a text that names the platform, the username and the account. |
+| Notarized response | `twitter`, `github`, `discord` | Every validating node verified a notarized TLS response of the platform against the network's notary keys. The response shows this username and user number. The notarized request names the platform and the account. |
+| Bot attestation | `telegram` | Every validating node verified an attestation signed by a bot key that the network lists. It names this username, this user number and the account. |
+
+A link that the network imported at genesis has no link transaction, so this method cannot give `pass` for it.
+
+**Removal and replacement (DGWR-4).** Only transactions for the same platform count, and the first matching row applies. A username matches only byte for byte, and a missing or `null` username names none. The effect of a removal follows from the removal rule in force at its block. "Unclear" means that the transaction alone does not settle the effect on this link.
+
+A link is notarized when a notarized link transaction made it. Some removals apply only to notarized links. If this link is not notarized, such a removal is "unclear" where the table says "removed".
+
+| Confirmed later transaction of the account | Effect on the link |
+| --- | --- |
+| Removal with a user number in another form | unclear |
+| Removal that names this user number, with this username or none | removed |
+| Removal that names this username and no user number | removed |
+| Removal that names either this user number or this username, but a different value for the other | unclear |
+| Removal that names another user number | none |
+| Removal that names another username and no user number, when that name is settled as below | none |
+| Any other removal | unclear |
+| Link transaction that another account sent | unclear |
+| Link transaction that names this user number | replaced |
+| Link transaction that names no user number or has one in another form | unclear |
+| Any other transaction | none |
+
+Another username is settled only by a second link of the same account that still stood at the removal. The verifier MUST have established all three of these points:
+
+- The account has a confirmed link transaction, sent by itself and earlier than the removal, that names that username and another user number.
+- The removal is of a kind that applies to that second link.
+- Every block from the second link's block through the removal's block was read. No position in ledger order strictly between the two transactions holds a confirmed removal of the account for the platform.
+
+A link that was removed and made again passes only with its new source transaction and its new inclusion time.
+
+**Example.** The data of a passing result:
+
+```json
+{
+  "demosGcrWeb2": {
+    "platform": "github",
+    "username": "Example-User",
+    "userId": "1234567",
+    "account": "<64 lowercase hex>",
+    "proofDigest": "<64 lowercase hex>",
+    "sourceTransaction": { "txHash": "<64 lowercase hex>", "blockNumber": 1200 },
+    "recordedAt": 1780000000000,
+    "checkedThrough": { "blockNumber": 1950, "timestamp": 1780007500000 }
+  }
+}
+```
+
+> **Note (non-normative).** Three methods deal with platform accounts, and they prove different things. `demos-gcr-web2` reads what the network checked and recorded earlier. `tlsnotary` checks a TLSNotary proof that the presenter supplies for a `cci-tlsn` claim (§7.3.3). `oauth-attested` needs the person to sign in at the platform for a `platform:<provider>` claim (§7.3.6).
+
+> **Note (non-normative).** A platform can give a username to another person, while the user number stays with the platform account. A consumer that looks at the platform today should compare `userId`. The recipe's outer limit is 12 months because the link has no expiry of its own and a forgotten link should stop counting. An account that was linked longer ago than a consumer's `maxAge` has to be linked again. Consumers are advised to set `maxAge` and to show the date of the check (`verifiedAt`).
+
+On successful checks the method anchors the VerifyResult under CM-2 and returns `pass`. **Trust model:** Demos validator consensus, plus the platform, notary or bot that the acceptance rule names. **Substrate:** Demos SR-2 resolution/finality.
+
 ### 7.4 Recipe registry
 
 A recipe binds a DACS-1 claim scheme to one verification-method family plus method-applicable evaluation rules and defaults. A scheme MAY have multiple recipe families when the methods prove materially different properties; the family identity is `(scheme, defaultMethod.kind)`.
@@ -329,6 +433,8 @@ type VerificationMethod =
 
   | { kind: "demos-gcr-domain" }
 
+  | { kind: "demos-gcr-web2" }
+
 type IndeterminatePredicate =
 
   | { jsonPath: string } | { selector: string } | { xPath: string } | { matcher: string }
@@ -354,7 +460,8 @@ already produces the decision and output data.
   `consensus-backed-proxy`, and `evm-rpc`. The method-native methods are
   `oauth-attested`, `domain-tls-control`, `self-signed`, and
   `demos-gcr-domain`. A later method registration MUST declare exactly one of
-  these evaluation modes as part of that method's normative definition.
+  these evaluation modes as part of that method's normative definition. The
+  v0.6 method `demos-gcr-web2` is method-native (§7.3.11).
 - **(PRA-2) Recipe-shape validity and compatibility.** If `defaultMethod` or
   any member of `alternatives` is parser-consuming, `parserRules` is REQUIRED
   and MUST be a valid `ParserSpec`; `null` is not absence and is not a valid
@@ -469,6 +576,7 @@ The registry contains one or more recipe families per scheme registered in chapt
 | cmmc | verifiable-credential preferred; consensus-backed-proxy fallback against cmmcab.org public registry endpoint | CMMC AB publishes both VC issuance and a registry |
 | domain | domain-tls-control | Fresh ACME-style challenge |
 | domain | demos-gcr-domain | Persistent Demos `web2.domain` GCR binding; does not imply fresh control |
+| cci-web2 | demos-gcr-web2 | Link of a `twitter`, `github`, `discord` or `telegram` account to a Demos account; `defaultMaxAgeSec` is 31536000 (12 months). It is the outer limit and applies when a consumer sets none; `ClaimRequirement.maxAge` sets a shorter one |
 | platform:<provider> | oauth-attested | Provider-specific |
 | stripe-connect | oauth-attested (provider="stripe") | Stripe-specific scopes |
 
@@ -494,7 +602,8 @@ A verifier MUST resolve a recipe by:
 2. deriving the exact recipe family required by the listing or authenticated
    evidence. Its identity is `(scheme, defaultMethod.kind)`. A listing selects
    the method with `ClaimRequirement.parameters.verificationMethod`, while Demos
-   GCR metadata selects `demos-gcr-domain` only when no method was required;
+   GCR metadata selects `demos-gcr-domain` for `domain` or `demos-gcr-web2` for
+   `cci-web2` only when no method was required;
 3. derive NFC comparison keys without changing index or definition bytes, then
    match entries whose `id` is the claim scheme. If the requirement carries a
    `recipeVersion`, select the one entry with that exact numeric version without
@@ -715,7 +824,7 @@ The verifier MUST execute each claim verification by:
 A cross-session `pass` MAY participate only after the consuming family, version, age, and parameter checks qualify its authenticated data. A cross-session non-pass (`fail`, `error`, or `indeterminate`) MAY be reused only when authenticated cache provenance establishes CORE-canonical equality between the complete originating `ClaimRequirement.parameters` predicate and the consuming predicate. `VerifyResult` v1 does not carry that provenance, so the artifact alone is insufficient. Without proven exact predicate equality, the verifier MUST execute the recipe again under the consuming predicate and use the new result; if no current result can be obtained, aggregation returns `error` and MUST NOT act on the cached non-pass. This new-session execution is not a same-session retry under VP-R1 through VP-R4.
 
 - (VP-C2) Reuse MUST update the consuming session’s record to reference the cached VerifyResult.
-- (VP-C3) Reuse MUST NOT bypass the consuming requirement's exact method family, recipe version, parameter predicate, or listing-declared `ClaimRequirement.maxAge` (the listing can demand fresher than the cache window). VP-C1 establishes only cache eligibility; §7.7.1 establishes applicability.
+- (VP-C3) Reuse MUST NOT bypass the consuming requirement's exact method family, recipe version, parameter predicate, or listing-declared `ClaimRequirement.maxAge` (the listing can demand fresher than the cache window). VP-C1 establishes only cache eligibility; §7.7.1 establishes applicability. Every use of a `demos-gcr-web2` pass additionally requires DGWR-8 (§7.3.11).
 
 ### 7.7 Composite verification record
 
@@ -949,7 +1058,7 @@ aggregate(record, recordRef, requirement, authority, recipeRegistryResolver):
 
   for cr in verifiedMembers:
 
-    context := preflight_qualification(record, cr, registry)
+    context := preflight_qualification(record, cr, registry, exactBundle)
 
     if context is error:
 
@@ -1186,7 +1295,7 @@ exact_selector_authorized(record, exactBundle, requirement):
 
   return verifiedSelector OR presenceSelector
 
-preflight_qualification(record, cr, registry):
+preflight_qualification(record, cr, registry, exactBundle):
 
   scopedResults := find_all_results(record, cr.scheme)
 
@@ -1228,6 +1337,13 @@ preflight_qualification(record, cr, registry):
         if no authenticated current result is obtained:
 
           return error("non-pass cache entry requires current-predicate execution")
+
+    if r.method == "demos-gcr-web2" and r.decision == "pass":
+
+      # Presenter condition and new read of the later blocks (§7.3.11 DGWR-8).
+      # The signed result stays unchanged; only this aggregation uses the outcome.
+
+      replace r in scopedResults with r carrying its DGWR-8 outcome for exactBundle as decision
 
   return {results: scopedResults, expectedVersionByMethod: the versions resolved above}
 
@@ -1363,7 +1479,7 @@ For CRQ-2, a selected alternative method is not a new family. The verifier MUST 
 
 (CRQ-3) Multiple requirements using the same scheme are evaluated independently. A passing result qualified for one requirement MUST NOT satisfy another requirement whose recipe-version, age, or parameter constraints it does not satisfy.
 
-(CRQ-4) Required-claim and `oneOf` aggregation MUST use applicable results and qualified passes as defined above. Qualification does not change the decision of an applicable result. If only non-applicable results exist after successful family/version preflight, aggregation reports the requirement or group as unsatisfied; this is not a reclassification of those excluded results. An unresolved family/version or non-live implicit latest fails that preflight as `error` before either precedence ladder runs. Within the applicable set, the existing four-value semantics and both precedence orders are unchanged.
+(CRQ-4) Required-claim and `oneOf` aggregation MUST use applicable results and qualified passes as defined above. Qualification does not change the decision of an applicable result. A `demos-gcr-web2` pass enters this set with its DGWR-8 outcome. If only non-applicable results exist after successful family/version preflight, aggregation reports the requirement or group as unsatisfied; this is not a reclassification of those excluded results. An unresolved family/version or non-live implicit latest fails that preflight as `error` before either precedence ladder runs. Within the applicable set, the existing four-value semantics and both precedence orders are unchanged.
 
 Supplementary signals MUST NOT change overallDecision from pass to fail automatically; they are informational. A listing MAY declare in terms that specific signals are gating (e.g. minimum reputation score); when so declared, the gating check is treated as a deal-specific claim and runs through the same aggregation. Required-claim reasons are advisory diagnostics. Producers SHOULD distinguish absence, constraint mismatch, authoritative failure, indeterminate authority, and verifier error for operators, but exact reason strings are not part of conformance equality and consumers MUST NOT derive phase progression or fault attribution from them. Conformance compares the semantic decision; the phase wrapper applies VPC-4 independently.
 
@@ -1533,7 +1649,7 @@ Re-running vet-credentials with the same inputs MUST produce the same composite-
 
 **Method-pluggable registry vs single method.** No single approach fits every credential (cooperative-issuer → W3C VC; private-data → zkTLS; public-registry → consensus-backed proxy). The registry routes by type; the stack consumes a uniform `VerifyResult`.
 
-**Closed method set vs open.** An open registry makes conformance untestable (a verifier could declare an arbitrary method producing unvalidatable results). v0.5 ships nine methods covering the established attestation patterns; new ones come via the steward's acceptance process, as in DACS-1.
+**Closed method set vs open.** An open registry makes conformance untestable (a verifier could declare an arbitrary method producing unvalidatable results). v0.6 ships ten methods covering the established attestation patterns; new ones come via the steward's acceptance process, as in DACS-1.
 
 **Recipe-family-per-scheme vs general-purpose protocol.** A general-purpose fetch endpoint would lose the structured parser rules, success-criterion semantics, and negative-match pattern recipes encode. Recipes are small, family-scoped within a scheme, and capture each authority's messy response format.
 

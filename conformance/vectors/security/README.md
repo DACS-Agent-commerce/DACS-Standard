@@ -1594,8 +1594,9 @@ the limits and the exact presenter. A stored pass signed by another key gives
 the member of `base` for its operation. `demosView` is what the Demos binding
 authenticated, not a statement of the presenter. The `use` cases take as given
 that the verifier's nonce ledger admitted this presentation and that the nonce
-is unused (CORE SN-1..SN-4), which `dacs1-vet-golden-inputs-v0.1` and
-`presence-only-claim-requirement-v0.7` test.
+is unused (CORE SN-1..SN-4). The repository tests of
+`dacs1-vet-golden-inputs-v0.1` and `presence-only-claim-requirement-v0.7` check
+single use against the reference ledger.
 
 Every bundle, session-binding and `VerifyResult` signature is real and is
 checked by the test. The test also compares the removal table with the text,

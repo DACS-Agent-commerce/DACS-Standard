@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from dacs_reference import (  # noqa: E402
     canonical_hash, exact_safe_integer, parse_claim_reference, presentation_nonce,
 )
+from generate_demos_gcr_web2_vectors import OWNER  # noqa: E402
 
 VECTORS = ROOT / "conformance" / "vectors" / "security" / "demos-gcr-web2-v0.6.json"
 METHOD = "demos-gcr-web2"
@@ -438,9 +439,10 @@ def carries_the_issued_nonce(vector, wrong=None):
     presentation = vector["bundle"]["presentation"]
     if presentation["kind"] != "siwd" or wrong == "takes-a-nonce-line-anywhere":
         return True
-    # EIP-4361 puts the Nonce field before Issued At. A line behind it is no Nonce field.
-    before, issued_at, _ = presentation["message"].partition("\nIssued At: ")
-    return issued_at != "" and "\nNonce: " in before
+    # EIP-4361 puts the Nonce field between Chain ID and Issued At, before the Resources.
+    message = presentation["message"]
+    field = re.search(r"\nChain ID: [0-9]+\nNonce: [A-Za-z0-9]{8,}\nIssued At: ", message)
+    return field is not None and "\nResources:" not in message[:field.start()]
 
 
 def signing_keys(vector, wrong=None):
@@ -735,6 +737,23 @@ class DemosGCRWeb2VectorTests(unittest.TestCase):
         corrected["claim"]["metadata"]["demosGcrWeb2"]["proofDigest"] = canonical_hash(
             source["proof"])
         self.assertEqual("pass", self.evaluate(corrected)[0])
+
+    def test_nonce_and_issued_at_behind_the_resources_are_refused(self):
+        vector = copy.deepcopy(self.vectors["siwd-by-the-linked-account"])
+        self.assertEqual("pass", self.evaluate(vector)[0])
+        presentation = vector["bundle"]["presentation"]
+        lines = presentation["message"].split("\n")
+        moved = [line for line in lines if line.startswith(("Nonce: ", "Issued At: "))]
+        self.assertEqual(2, len(moved))
+        message = "\n".join([line for line in lines if line not in moved] + moved)
+        presentation["message"] = message
+        presentation["signature"] = f"0x{OWNER.sign(message.encode('utf-8')).hex()}"
+        # The linked account signed the issued nonce; only the place of the lines is wrong.
+        account = vector["storedResult"]["data"]["demosGcrWeb2"]["account"]
+        self.assertEqual(vector["issuedNonce"], presentation_nonce(vector["bundle"]))
+        self.assertEqual({account}, signing_keys(vector, "skips-the-nonce"))
+        self.assertEqual("pass", self.evaluate(vector, "takes-a-nonce-line-anywhere")[0])
+        self.assertEqual(("fail", "WCR-3"), self.evaluate(vector)[:2])
 
     def test_every_metadata_value_is_compared(self):
         vector = self.vectors["github-post-link"]

@@ -1027,8 +1027,8 @@ def build() -> str:
             "(DACS-1 §6.3.2). A siwd message carries it as its Nonce field, before Issued At, any "
             "other bundle as sessionNonce.",
             "Taken as given: the verifier's nonce ledger admitted this presentation and the nonce "
-            "is unused (CORE SN-1..SN-4), which dacs1-vet-golden-inputs-v0.1 and "
-            "presence-only-claim-requirement-v0.7 test.",
+            "is unused (CORE SN-1..SN-4). The repository tests of dacs1-vet-golden-inputs-v0.1 and "
+            "presence-only-claim-requirement-v0.7 check single use against the reference ledger.",
             "sr1Roots is what SR-1 resolved for a root claim.",
             "Block timestamps are in seconds. All other times are in milliseconds.",
             "Bundle, session-binding and VerifyResult signatures are real Ed25519 signatures over "

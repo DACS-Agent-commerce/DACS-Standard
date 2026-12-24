@@ -914,6 +914,9 @@ class DemosGCRWeb2VectorTests(unittest.TestCase):
         for start in ("- (VP-C3)", "(CRQ-4)"):
             self.assertIn("DGWR-8", line(dacs2, start))
         self.assertNotIn("web2", line(dacs1, "6. **Control (mandatory"))
+        mapping = (ROOT / "spec" / "DEMOS-MAPPING.md").read_text(encoding="utf-8")
+        links = mapping.split("**Demos platform-account links.**")[1].split("\n**")[0]
+        self.assertIn("in `from_ed25519_address` of that body", links)
 
 
 if __name__ == "__main__":

@@ -62,14 +62,17 @@ to notarized links.
 Platform, username, user number and proof are in the payload of the signed
 transaction body. The signed transaction and its attestation, if it has one,
 carry the account values required by DACS-2 DGWR-2; a verifier authenticates and
-compares those values. Demos writes an account as `0x` and the 64 lowercase hex
-characters of its key. Demos commits the results of a block in the block after
-it, so the checkpoint of DACS-2 §7.3.11 is two blocks before the closing block.
-Demos blocks are final once included (deterministic BFT finality, below), so a
-closing block stays the closing block. This mapping declares no proof that a
-block is the newest one and no order of block timestamps. The closing block
-needs neither: an authenticated later block closes the time, and without one the
-checkpoint is unknown.
+compares those values. The sender of a link or removal transaction is the account
+in `from_ed25519_address` of that body. DGWR-2 compares this field with the
+linked account. The field `from` names the signing key. With a PQC signature that
+is another key than the account's, so `from` does not identify the sender. Demos
+writes an account as `0x` and the 64 lowercase hex characters of its key. Demos
+commits the results of a block in the block after it, so the checkpoint of
+DACS-2 §7.3.11 is two blocks before the closing block. Demos blocks are final
+once included (deterministic BFT finality, below), so a closing block stays the
+closing block. This mapping declares no proof that a block is the newest one and
+no order of block timestamps. The closing block needs neither: an authenticated
+later block closes the time, and without one the checkpoint is unknown.
 
 The DGWR-3 rule schedule has no declared Demos source yet. A deployed genesis can
 be the start of one if it carries the fork activations and the notary and bot

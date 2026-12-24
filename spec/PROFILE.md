@@ -103,7 +103,10 @@ outside caller-controlled artifacts and phase input, bound to the exact session
 and authenticated participant identity. Caller-supplied profile objects and
 opaque labels are not authority. Missing, duplicate, unauthenticated,
 identity-mismatched, or session-mismatched evidence fails closed before any
-protocol action.
+protocol action. CORE §11.1.2 CPA-1..CPA-10 define one way to establish that
+context: a signed `ProfileDeclaration` for one session, from which the verifier
+writes its own admission record. A declaration does not activate an unreleased
+candidate.
 
 This draft does not yet name the coordinated release tag or immutable merge
 commit required for live admission. Repository hashes such as the walkthrough

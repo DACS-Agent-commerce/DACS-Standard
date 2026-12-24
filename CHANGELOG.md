@@ -13,6 +13,31 @@ The format used per release:
 
 ## [Unreleased]
 
+### Added — signed profile declaration for corrective-profile admission (CORE v0.3 §11.1.2, §B.1, §B.7, §B.8)
+
+- **Profile declaration (CPA-1..CPA-10)** — §11.1.2 rule 3 asked for
+  authenticated evidence of every participant's exact profile and named no
+  interoperable way to get it. A verifier MAY now use a `ProfileDeclaration`:
+  the participant signs, for one session and one verifier-issued challenge, the
+  specification commit and the complete version tuple it is configured for. The
+  verifier compares both with its own configured pin and writes its own
+  admission record. Only that record is trusted context. Each side admits the
+  other, and existing mechanisms such as an orchestrator's record stay valid.
+- **Before admission** — only the challenge and the declaration may exist, and
+  neither authorizes an action (CPA-1; pointer in §B.1). The nonce follows
+  SN-1..SN-4 and is consumed on the first attempt, also a failed one (§B.8).
+- **Refusals** — an authenticated declaration with another pin refuses the
+  session, without a further challenge, another profile or the archival path. A
+  claim that neither names a key (`key:`) nor has an SR-1 key linkage
+  (`cci-xm:`) cannot use a declaration and is refused.
+- **What it proves** — what the participant states, not how its implementation
+  behaves. It is not conformance evidence.
+- **Compatibility** — additive within the unreleased CORE v0.3 candidate: an
+  optional mechanism, a new artifact type, and the new domain
+  `dacs-profile-declaration:v1:`. No released field, signed shape, domain, or
+  document version changes. Candidate vector set
+  `profile-declaration-admission-v0.3` (67 vectors).
+
 ### Changed — `cci-tlsn` stored-proof check (DACS-2 §7.3.3; PSP-3)
 
 - **Stored-proof check** — the §7.3.3 `tlsnotary` procedure is unchanged. A new

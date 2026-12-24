@@ -911,6 +911,9 @@ class DemosGCRWeb2VectorTests(unittest.TestCase):
         self.assertIn('method == "demos-gcr-web2" AND its DGWR-8 outcome', find_claim)
         preflight = dacs2.split("\npreflight_qualification(")[1].split("\nclassify_verified_member(")[0]
         self.assertIn("DGWR-8 outcome for exactBundle", preflight)
+        # A result that replaces a cached non-pass gets the DGWR-8 step too.
+        self.assertRegex(preflight, r"(?s)with a newly executed result.*\n        r := that newly "
+                                    r"executed result.*\n    if r\.method == \"demos-gcr-web2\"")
         for start in ("- (VP-C3)", "(CRQ-4)"):
             self.assertIn("DGWR-8", line(dacs2, start))
         self.assertNotIn("web2", line(dacs1, "6. **Control (mandatory"))

@@ -1351,6 +1351,8 @@ preflight_qualification(record, cr, registry, exactBundle):
 
           return error("non-pass cache entry requires current-predicate execution")
 
+        r := that newly executed result   # the step below applies to it, not to the replaced entry
+
     if r.method == "demos-gcr-web2" and r.decision == "pass":
 
       # Presenter condition and new read of the later blocks (§7.3.11 DGWR-8).

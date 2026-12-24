@@ -1125,8 +1125,9 @@ signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
 - **(CPA-2) Challenge.** The verifier MUST issue a separate challenge under §B.8
   SN-1..SN-4 to each participant that it admits this way. Its issuance record
   MUST bind this purpose, the `jobId`, the CF-2 form of both claims, the nonce,
-  and an expiry. The participant and the verifier MUST be different parties
-  under CF-3. A nonce issued for another purpose MUST NOT satisfy this
+  and an expiry that has not passed. CPA-3 and CPA-6 compare `participant` in
+  that CF-2 form, parameters included. The participant and the verifier MUST be
+  different parties under CF-3. A nonce issued for another purpose MUST NOT satisfy this
   challenge, and this nonce MUST NOT satisfy another purpose. On first contact,
   the party that issues the first challenge produces the `jobId` under JID-2,
   and the other party uses the same value.
@@ -1138,9 +1139,14 @@ signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
     challenge or an admission record for the same `jobId` and CF-3 participant.
 - **(CPA-3) Answer.** A participant MUST answer only a challenge that passes all
   of these checks before it signs:
-  - the `jobId` satisfies JID-1, and the nonce has the SN-2 form;
-  - both claims are in CF-2 form, and `participant` is its own claim;
-  - it intends a session with that verifier under that `jobId`.
+  - the `jobId` satisfies JID-1 and is not refused under CPA-9, and the nonce
+    has the SN-2 form;
+  - both claims are in CF-2 form, and `participant` equals byte for byte the
+    CF-2 form of the claim that it presents in this session;
+  - it intends a session with that verifier under that `jobId`. On first contact
+    the `jobId` comes with the first challenge: it then intends a new session
+    with that verifier, and its retained session history (JID-2) does not hold
+    that `jobId` yet.
 
   It MUST take `release` and `moduleVersions` from its own configuration, never
   from a message that it received.
@@ -1171,14 +1177,20 @@ signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
     a `cci-xm:` claim it is the key that the SR-1 address-key linkage of DACS-1
     §6.3.2 step 6 binds to it.
 
-  The verifier MAY read that linkage before admission. It MUST read it from
-  finalized SR-1 state, current and not revoked under DACS-1 §6.6, and never
-  from an index alone. A linkage that it cannot read this way fails the check.
+  The verifier MAY read that linkage before admission, but only after the first
+  two checks have passed and `signature.value` has the SIG-6 form. It MUST read
+  it from finalized SR-1 state, current and not revoked under DACS-1 §6.6, and
+  never from an index alone. A linkage that it cannot read this way fails the
+  check.
 
   The verifier MUST refuse every other claim. The step 6 proofs for VC, vLEI,
   and `domain:` claims need an artifact that rule 3 withholds until admission.
   For `did:demos:agent`, step 6 lists no control proof, although the identifier
   carries a key.
+
+  When a declaration passes CPA-6, the verifier SHOULD keep its received bytes
+  as evidence of what the participant stated, also when CPA-7 or CPA-8 then
+  fails. It MUST keep them outside the trusted context of rule 3.
 - **(CPA-7) Comparison.** The verifier MUST compare `release` and each
   `moduleVersions` value with its own configured pin by exact string equality.
   It MUST NOT take any part of that pin from the other side. Where `PROFILE.md`
@@ -1195,9 +1207,6 @@ signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
     admission, even when the same key controls both.
   - The record admits only while the configured pin of the party that relies on
     it equals the recorded pin.
-  - The verifier SHOULD keep the received bytes of a declaration that passed
-    CPA-6, as evidence of what the participant stated. It MUST keep them outside
-    the trusted context of rule 3.
 - **(CPA-9) Refusal.** A declaration that fails any check above MUST NOT produce
   an admission record. It MUST NOT select another profile, an earlier behaviour,
   or the rule 4 archival path. After a failure in CPA-4..CPA-6, the verifier MAY

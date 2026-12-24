@@ -184,11 +184,12 @@ A cross-cutting test category that every conforming implementation runs once:
   that states another pin. Consume the nonce on the first attempt, also a
   failed one. After an authenticated other pin, refuse the whole session: no
   challenge, open challenge, or record for that `jobId` admits any participant.
-  After any other failure, allow a new challenge. Refuse a second open
-  challenge, a second record, and a record under another configured pin. Use
-  only the verifier's own record as trusted context, never the declaration, and
-  refuse a declaration as conformance or rule 5 evidence. After admission, run
-  the later artifact checks unchanged.
+  After a failure in CPA-4..CPA-6, allow a new challenge. Answer no challenge
+  whose `jobId` is refused or, on first contact, already known. Refuse a second
+  open challenge, a second record, and a record under another configured pin.
+  Use only the verifier's own record as trusted context, never the declaration,
+  and refuse a declaration as conformance or rule 5 evidence. After admission,
+  run the later artifact checks unchanged.
 
 ### 14.7 Governance (GOV-1..GOV-3)
 

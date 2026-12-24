@@ -26,17 +26,25 @@ The format used per release:
 - **Before admission** — only the challenge and the declaration may exist, and
   neither authorizes an action (CPA-1; pointer in §B.1). The nonce follows
   SN-1..SN-4 and is consumed on the first attempt, also a failed one (§B.8).
-- **Refusals** — an authenticated declaration with another pin refuses the
-  session, without a further challenge, another profile or the archival path. A
-  claim that neither names a key (`key:`) nor has an SR-1 key linkage
-  (`cci-xm:`) cannot use a declaration and is refused.
+  The verifier challenges only participants that it expects, one open challenge
+  at a time, and CPA-4 fixes the order of its checks.
+- **Refusals** — an authenticated declaration with another pin refuses the whole
+  session for that verifier and for every party that relies on its records: no
+  challenge, open challenge or record for that `jobId` admits anyone, and no
+  other profile or archival path is selected. A new `jobId` stays possible. A
+  failure before the pin comparison allows a new challenge. Only a `key:` claim,
+  or a `cci-xm:` claim with a finalized, unrevoked SR-1 key linkage, can use a
+  declaration.
+- **Record** — it admits only while the configured pin of the party that relies
+  on it equals the recorded pin. `PROFILE.md` alone states which pin is
+  admissible for live operation.
 - **What it proves** — what the participant states, not how its implementation
   behaves. It is not conformance evidence.
 - **Compatibility** — additive within the unreleased CORE v0.3 candidate: an
   optional mechanism, a new artifact type, and the new domain
   `dacs-profile-declaration:v1:`. No released field, signed shape, domain, or
   document version changes. Candidate vector set
-  `profile-declaration-admission-v0.3` (67 vectors). The §B.7 registry golden
+  `profile-declaration-admission-v0.3` (102 vectors). The §B.7 registry golden
   grows from 46 to 47 separators, and the walkthrough pins follow.
 
 ### Changed — `cci-tlsn` stored-proof check (DACS-2 §7.3.3; PSP-3)

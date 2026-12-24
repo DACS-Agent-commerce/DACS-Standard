@@ -969,7 +969,7 @@ A session nonce is **a challenge the verifier issues**, not a value the presente
 
 **Conformance — session nonce (SN-1..SN-4).**
 
-- (SN-1) **Generator.** The verifier MUST generate the session nonce; a presenter-supplied nonce MUST NOT be trusted as the session binding. (A bundle or `SessionParticipationAdmission` MAY carry a `sessionNonce` the signer copied from the verifier's challenge — what SN-1 forbids is the verifier accepting a nonce it did not itself issue for this session. No artifact's `fresh`/`reused` assertion substitutes for the verifier's issued/consumed record.)
+- (SN-1) **Generator.** The verifier MUST generate the session nonce; a presenter-supplied nonce MUST NOT be trusted as the session binding. (A bundle, `SessionParticipationAdmission`, or `ProfileDeclaration` MAY carry a `sessionNonce` the signer copied from the verifier's challenge — what SN-1 forbids is the verifier accepting a nonce it did not itself issue for this session. No artifact's `fresh`/`reused` assertion substitutes for the verifier's issued/consumed record.)
 - (SN-2) **Entropy and form (issuance-side).** The nonce MUST carry at least 128 bits of entropy from a cryptographically secure RNG and MUST be fresh and globally distinct for each new presentation challenge, including presentations by different parties or at different admission points in one session. The native `sessionNonce` field (§6.3.2) MUST be a lowercase-hex string of at least 32 hex characters; for the `siwd` kind the EIP-4361 `Nonce` carries the verifier-issued session nonce (validated by the §6.3.2 match check). These are obligations on the **issuer** — the verifier, per SN-1 — *at generation time*. A verifier validating a *presented* nonce relies on the §6.3.2 match against the nonce it issued, which already guarantees a conformant presented value (the issued nonce is well-formed by construction); it is **not** required to re-check entropy or hex-length on the presented value. A unilateral format re-check on the presented nonce is redundant and MUST NOT be treated as a conformance divergence.
 - (SN-3) **Issuance and binding.** The verifier MUST issue the nonce to the presenter before the presentation is produced, bound to the session's `jobId`. The transport of the challenge is substrate- and protocol-specific and is out of scope; the value the verifier matches against MUST be the one it generated for this session. The verifier MUST compare the presented nonce against the nonce it issued for this `jobId` and reject any mismatch.
 - (SN-4) **Single-use and retention.** A verifier MUST accept a nonce for at most one presentation. On any presentation *attempt* carrying the issued nonce, the verifier MUST mark it consumed before validating the attempt and reject every later presentation carrying it, including a fresh, changed, or re-signed presentation for the same `jobId` — consumed on attempt, not only on success, so a challenge cannot be probed repeatedly. The verifier MUST retain the issued/attempted/consumed record and, for an accepted attempt, the authenticated admission record required by IBH-4 at least until the bound session reaches a §10.3.1 terminal state. It MUST also enforce a **bounded challenge lifetime**: a nonce issued for a session still in a `*-pending` state when that lifetime elapses MUST cause any later presentation carrying it to be rejected. The lifetime is verifier-set, not a fixed CORE value — a short micropayment and a multi-hour RFQ differ legitimately. A nonce issued for one `jobId` MUST NOT validate a presentation for any other `jobId`, and one nonce MUST NOT be issued to more than one presenter or presentation.
@@ -996,8 +996,9 @@ For the profile declaration of §11.1.2, SN-1..SN-4 apply with these meanings:
 the *presentation* is the `ProfileDeclaration`, the *presenter* is its
 `participant`, and the *verifier* is the CPA verifier. CPA-2 and CPA-4 define
 the issuance record, the attempt, and the end of the challenge lifetime. When
-the session is refused at this point, it reaches no §10.3.1 terminal state. The
+the session ends before admission, it reaches no §10.3.1 terminal state. The
 verifier MUST then keep the consumed record at least until the recorded expiry.
+CPA-9 sets how long it keeps a refusal of the session.
 
 > **Note (non-normative).** This is the standard SIWD/EIP-4361 challenge-response shape, lifted to a shared primitive because both DACS-1 (presentation) and DACS-2 (holder-/attestation-binding) depend on the same nonce having these properties. Constraining provenance — not just the match check — is what stops two conforming implementations from disagreeing on the very value the replay defence rests on.
 
@@ -1095,7 +1096,8 @@ satisfies rule 3, such as an orchestrator's own record, stays valid.
 In these rules, the *verifier* is the party that admits another participant,
 or the orchestrator that does so on its behalf. Its *configured pin* is the
 release commit and the version tuple of rule 2 that it is itself configured
-for.
+for. `PROFILE.md` states which pin is admissible for live operation; this
+exchange makes no other pin admissible.
 
 ```
 type ProfileDeclaration = {
@@ -1115,8 +1117,8 @@ declaration_hash := sha256 hex of the §B.2 canonical form with `signature` omit
 signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
 ```
 
-- **(CPA-1) Pre-admission messages.** Exactly two messages MAY exist under the
-  corrective profile before admission: the CPA-2 challenge and the
+- **(CPA-1) Pre-admission messages.** Exactly two kinds of message MAY exist
+  under the corrective profile before admission: the CPA-2 challenge and the
   `ProfileDeclaration` that answers it. For rule 3, and for every place that
   repeats it, these two are not artifacts under the corrective profile. Neither
   message authorizes a protocol action.
@@ -1125,23 +1127,40 @@ signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
   MUST bind this purpose, the `jobId`, the CF-2 form of both claims, the nonce,
   and an expiry. The participant and the verifier MUST be different parties
   under CF-3. A nonce issued for another purpose MUST NOT satisfy this
-  challenge, and this nonce MUST NOT satisfy another purpose.
-- **(CPA-3) Answer.** A participant MUST answer only a challenge that names its
-  own claim and the `jobId` and verifier that it expects. It MUST take
-  `release` and `moduleVersions` from its own configuration, never from a
-  message that it received.
-- **(CPA-4) One attempt.** A declaration that carries the exact nonce of an
-  open challenge for this session and participant MUST consume that nonce
-  before every later check, including one that then fails. A declaration with
-  any other nonce, a consumed nonce, or none consumes nothing. Bytes that fail
-  CF-5 carry no nonce. A declaration is late when the verifier's own trusted
-  clock, read on receipt, is later than the recorded expiry. The verifier MUST
-  refuse a declaration that is late or that consumes no open challenge. A new
-  attempt needs a new challenge.
-- **(CPA-5) Closed record.** The verifier MUST admit the received bytes under
-  CF-5 and require exactly the members, types, and spellings shown above. It
-  MUST refuse an unknown, missing, or repeated member at any level. A tag
-  name, an abbreviated hash, or an uppercase hash is not a `release` value.
+  challenge, and this nonce MUST NOT satisfy another purpose. On first contact,
+  the party that issues the first challenge produces the `jobId` under JID-2,
+  and the other party uses the same value.
+  - The verifier MUST issue a challenge only for a participant that its own
+    context expects in that session. A message from another party MUST NOT add
+    a participant to a `jobId` that the verifier already knows.
+  - A challenge is *open* until its nonce is consumed or its recorded expiry
+    has passed. The verifier MUST NOT issue a challenge while it holds an open
+    challenge or an admission record for the same `jobId` and CF-3 participant.
+- **(CPA-3) Answer.** A participant MUST answer only a challenge that passes all
+  of these checks before it signs:
+  - the `jobId` satisfies JID-1, and the nonce has the SN-2 form;
+  - both claims are in CF-2 form, and `participant` is its own claim;
+  - it intends a session with that verifier under that `jobId`.
+
+  It MUST take `release` and `moduleVersions` from its own configuration, never
+  from a message that it received.
+- **(CPA-4) Attempt and order.** The verifier MUST apply these checks in this
+  order and stop at the first failure:
+  1. The received bytes pass CF-5 and are one JSON object.
+  2. Its `sessionNonce` is the nonce of an unconsumed challenge for this
+     purpose, session, and participant. The verifier takes these three from its
+     own context, not from the message.
+  3. The `jobId` is not refused under CPA-9. The verifier's own trusted clock,
+     read on receipt, is not later than the recorded expiry.
+  4. CPA-5, CPA-6, CPA-7, and CPA-8 pass, in that order.
+
+  A message that passes steps 1 and 2 is an *attempt*. It MUST consume the
+  nonce before step 3, whatever a later check decides. Any other message
+  consumes nothing.
+- **(CPA-5) Closed record.** The verifier MUST require exactly the members,
+  types, and spellings shown above. It MUST refuse an unknown or missing member
+  at any level. A tag name, an abbreviated hash, or an uppercase hash is not a
+  `release` value.
 - **(CPA-6) Binding and signer.** The verifier MUST require all of the
   following:
   - `jobId`, `participant`, and `verifier` equal the issuance record byte for
@@ -1149,12 +1168,17 @@ signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
   - `signature.signer` equals `participant` byte for byte;
   - the signature verifies over `signed_bytes` under a key that controls the
     exact `participant` claim. For a `key:` claim that is the key it names. For
-    a `cci-xm:` claim it is the key that the current anchored SR-1 address-key
-    linkage of DACS-1 §6.3.2 step 6 binds to it.
+    a `cci-xm:` claim it is the key that the SR-1 address-key linkage of DACS-1
+    §6.3.2 step 6 binds to it.
 
-  The verifier MAY read that linkage before admission. It MUST refuse every
-  other claim: each other step 6 control proof needs an artifact that rule 3
-  withholds until admission.
+  The verifier MAY read that linkage before admission. It MUST read it from
+  finalized SR-1 state, current and not revoked under DACS-1 §6.6, and never
+  from an index alone. A linkage that it cannot read this way fails the check.
+
+  The verifier MUST refuse every other claim. The step 6 proofs for VC, vLEI,
+  and `domain:` claims need an artifact that rule 3 withholds until admission.
+  For `did:demos:agent`, step 6 lists no control proof, although the identifier
+  carries a key.
 - **(CPA-7) Comparison.** The verifier MUST compare `release` and each
   `moduleVersions` value with its own configured pin by exact string equality.
   It MUST NOT take any part of that pin from the other side. Where `PROFILE.md`
@@ -1163,15 +1187,33 @@ signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
   does not match.
 - **(CPA-8) Admission record.** After every check above has passed, the verifier
   MUST write its own admission record: the `jobId`, the authenticated
-  participant, and its configured pin. The record admits only a party that
-  presents and signs in this session with the same CF-3 identity. A different
-  claim needs its own admission. A second record for the same session and
-  participant is a duplicate under rule 3.
+  participant, and its configured pin. It MUST NOT write one when it already
+  holds a record for that session and participant. A second record is a
+  duplicate under rule 3.
+  - The record admits only a party that presents and signs in this session with
+    the same CF-3 identity. A claim with another CF-3 identity needs its own
+    admission, even when the same key controls both.
+  - The record admits only while the configured pin of the party that relies on
+    it equals the recorded pin.
+  - The verifier SHOULD keep the received bytes of a declaration that passed
+    CPA-6, as evidence of what the participant stated. It MUST keep them outside
+    the trusted context of rule 3.
 - **(CPA-9) Refusal.** A declaration that fails any check above MUST NOT produce
   an admission record. It MUST NOT select another profile, an earlier behaviour,
-  or the rule 4 archival path. A declaration that passes CPA-4..CPA-6 but states
-  a different pin refuses the session under rule 3. The verifier MUST NOT issue
-  another challenge to that participant for that `jobId`.
+  or the rule 4 archival path. After a failure in CPA-4..CPA-6, the verifier MAY
+  issue a new challenge under CPA-2.
+
+  A declaration that passes CPA-4..CPA-6 but states a different pin refuses the
+  whole session under rule 3, for this verifier and for every party that relies
+  on its records. A declaration that fails an earlier check MUST NOT have this
+  effect. In a refused session:
+  - the verifier MUST NOT issue a challenge for that `jobId` to any participant;
+  - no open challenge and no admission record for that `jobId` admits anyone,
+    whatever mechanism wrote the record and whatever claim is presented.
+
+  The refusal is part of the verifier's retained session history (JID-2). The
+  verifier MUST NOT remove it while the `jobId` could be admitted again without
+  it. A new session with a new `jobId` stays possible.
 - **(CPA-10) Scope.** Before it acts, each party MUST hold its own or its
   orchestrator's record for every other participant. One record says nothing
   about the reverse direction, about a third participant, or about a party that
@@ -1182,9 +1224,12 @@ signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
 > **Note (non-normative).** Two parties that have never met can use this
 > exchange in both directions without a shared list of participants. A signed
 > statement is the most that a remote party can give without attested hardware.
-> A claim that no supported key controls directly, such as an authority
-> identifier or a DID, cannot use this exchange today; such a party needs
-> another rule 3 mechanism.
+> A participant that answers for a session that never opens has told one
+> verifier which version it is configured for. Under CPA-1 it agrees to nothing.
+>
+> A party that presents an authority identifier, a `domain:` name, or a DID,
+> including `did:demos:agent`, cannot use this exchange today. It needs another
+> rule 3 mechanism, or a `key:` or `cci-xm:` claim for the whole session.
 
 The unreleased coordinated corrective candidate is CORE v0.3 together with
 DACS-1 v0.8, DACS-2 v0.6, DACS-3 v0.6, DACS-4 v0.8, and DACS-5 v0.7. It

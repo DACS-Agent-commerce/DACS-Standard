@@ -182,8 +182,13 @@ A cross-cutting test category that every conforming implementation runs once:
   both directions. Refuse a declaration that is reused, late, relayed,
   reflected, open, wrongly signed, or without a supported control key, and one
   that states another pin. Consume the nonce on the first attempt, also a
-  failed one. After a pin mismatch, refuse a further challenge for that session.
-  Use only the verifier's own record as trusted context, never the declaration.
+  failed one. After an authenticated other pin, refuse the whole session: no
+  challenge, open challenge, or record for that `jobId` admits any participant.
+  After any other failure, allow a new challenge. Refuse a second open
+  challenge, a second record, and a record under another configured pin. Use
+  only the verifier's own record as trusted context, never the declaration, and
+  refuse a declaration as conformance or rule 5 evidence. After admission, run
+  the later artifact checks unchanged.
 
 ### 14.7 Governance (GOV-1..GOV-3)
 

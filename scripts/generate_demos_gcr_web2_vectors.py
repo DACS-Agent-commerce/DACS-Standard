@@ -668,6 +668,7 @@ def later_state_cases() -> list[dict]:
               "The new link does not revive the old source transaction.",
               relink, earlier={INCLUSION_BLOCK + 1: [removal(userId=NUMBER)]}),
         linked_again(relink),
+        linked_again_with_the_same_attestation(),
         after("unread-block", "indeterminate",
               "Block 1201 is missing, so a removal there would go unseen.",
               missing=(INCLUSION_BLOCK + 1,)),
@@ -717,6 +718,25 @@ def linked_again(source: dict) -> dict:
     return verify("linked-again-new-source", "pass", "DGWR-4",
                   "The new link passes with its own source transaction and inclusion time.",
                   md=metadata(source, block=CHECKPOINT), demos=demos)
+
+
+def linked_again_with_the_same_attestation() -> dict:
+    """The first link is in block 1200. Every later block is a year later."""
+    proof = copy.deepcopy(PROFILES["telegram"]["proof"])
+    proof["payload"]["timestamp"] = RECORDED_AT - 60_000
+    first = link("telegram", proof=proof)
+    again = link("telegram", label="relink", proof=proof)
+    demos = view({
+        INCLUSION_BLOCK + 1: [removal("telegram", userId=PROFILES["telegram"]["userId"])],
+        CHECKPOINT: [again]}, source=first, shift=MAX_AGE_SEC)
+    return verify(
+        "telegram-linked-again-with-an-old-attestation", "pass", "DGWR-5",
+        "The attestation states a time one minute before the first link. A year later the link is "
+        "removed and made again with the same proof. The method authenticates no attestation time, "
+        "so verifiedAt is the time of the new link.",
+        md=metadata(again, block=CHECKPOINT,
+                    recordedAt=block_time(CHECKPOINT, MAX_AGE_SEC) * 1000),
+        demos=demos, fetched_at=FETCHED_AT + MAX_AGE_SEC * 1000, shift=MAX_AGE_SEC)
 
 
 def result_cases() -> list[dict]:

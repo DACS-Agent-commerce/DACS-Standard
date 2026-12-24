@@ -39,8 +39,9 @@ The format used per release:
   missing or differs is not a pass and counts as `error`.
 - **Recipe family `(cci-web2, demos-gcr-web2)`** (DACS-2 §7.4.2) — with
   `defaultMaxAgeSec` 31536000 as the outer limit, which applies when a consumer
-  sets none. `ClaimRequirement.maxAge` sets a shorter one. The `domain` and
-  `lei` recipes are unchanged.
+  sets none. `ClaimRequirement.maxAge` sets a shorter one. Both cover the age of
+  the link transaction, not of the bot attestation or notarized response in it.
+  The `domain` and `lei` recipes are unchanged.
 - **Not usable yet** (DACS-2 §7.3.11) — the first recipe version is `disabled`
   until an authenticated rule schedule exists: from the deployed genesis, and
   from an authenticated record for each later change. A `disabled` recipe gives

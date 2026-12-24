@@ -823,6 +823,25 @@ class DemosGCRWeb2VectorTests(unittest.TestCase):
         renewed = self.evaluate(vector, "renews-on-every-read")[2]
         self.assertGreater(renewed["verifiedAt"], vector["want"]["verifiedAt"])
 
+    def test_the_age_covers_the_link_and_not_the_attestation(self):
+        vector = self.vectors["telegram-linked-again-with-an-old-attestation"]
+        first, again = (vector["demosView"]["blocks"][index]["transactions"][0] for index in (0, 2))
+        self.assertNotEqual(first["txHash"], again["txHash"])
+        self.assertEqual(first["proof"], again["proof"])
+        self.assertEqual(again["txHash"],
+                         vector["claim"]["metadata"]["demosGcrWeb2"]["sourceTransaction"]["txHash"])
+        verdict, _, result = self.evaluate(vector)
+        self.assertEqual("pass", verdict)
+        age = result["verifiedAt"] - again["proof"]["payload"]["timestamp"]
+        self.assertGreater(age, vector["recipe"]["defaultMaxAgeSec"] * 1000)
+        # The first link carries the same attestation, and its removal still decides.
+        old = copy.deepcopy(vector["claim"])
+        old["metadata"]["demosGcrWeb2"].update(
+            sourceTransaction={"txHash": first["txHash"], "blockNumber": 1200},
+            recordedAt=vector["demosView"]["blocks"][0]["timestamp"] * 1000)
+        self.assertEqual(("fail", "DGWR-4"), run_method(
+            old, vector["demosView"], vector["fetchedAt"])[:2])
+
     def test_only_the_attested_account_decides_the_notarized_case(self):
         vector = self.vectors["notarized-link-with-another-attested-account"]
         skipped = self.evaluate(vector, "skips-the-attestation-of-a-notarized-link")
@@ -943,6 +962,8 @@ class DemosGCRWeb2VectorTests(unittest.TestCase):
             self.assertIn(f"- **(WCR-{number}) ", dacs1)
         self.assertIn("method-native under PRA-1", section)
         self.assertIn("write `platform` and `userId` as top-level members of `data`", section)
+        self.assertIn("cover the age of the link transaction, not of the evidence in it", next(
+            line for line in section.splitlines() if line.startswith("- **(DGWR-5) ")))
         example = json.loads(section.split("```json\n")[1].split("```")[0])
         self.assertEqual({*COPIES, "demosGcrWeb2"}, set(example))
         self.assertTrue(copies_agree(example))

@@ -503,8 +503,16 @@ def use_of_pass(vector, linked, wrong):
     if wrong == "uses-a-stored-pass-without-reading":
         return "pass", None
     view = View(vector["demosView"])
-    _, link = find(view, data["sourceTransaction"]["txHash"])
     checked = data["checkedThrough"]["blockNumber"]
+    # The kind of the source transaction decides which removals apply to this link.
+    position, link = find(view, data["sourceTransaction"]["txHash"])
+    if link is not None and not view.evidence(view.blocks[position[0]]):
+        link = None
+    if wrong == "reads-only-the-later-blocks":
+        link = {**data, "kind": "post-link", "linkedAccount": data["account"]}
+        for number, block in view.blocks.items():
+            if number <= checked:
+                view.blocks[number] = {**block, "transactions": []}
     checkpoint = view.checkpoint(vector["timeOfUse"]["at"])
     if link is None or (checkpoint is not None and checkpoint < checked):
         return "indeterminate", "DGWR-8"
@@ -649,6 +657,15 @@ WITNESSES = {
         "unread-block-after-the-check", "checkpoint-unknown-at-the-time-of-use",
         "checkpoint-before-checked-through", "reconstruction-after-the-removal",
         "reconstruction-with-an-unknown-checkpoint",
+        "notarized-source-removed-after-the-check",
+        "post-source-with-a-notarized-removal-after-the-check",
+        "source-transaction-unresolved-at-the-time-of-use",
+        "unread-block-between-the-second-link-and-the-check",
+    },
+    "reads-only-the-later-blocks": {
+        "notarized-source-removed-after-the-check",
+        "source-transaction-unresolved-at-the-time-of-use",
+        "removal-of-a-second-link-from-before-the-check",
     },
     "looks-past-the-time-of-use": {
         "reconstruction-before-the-removal", "reconstruction-with-an-unknown-checkpoint",

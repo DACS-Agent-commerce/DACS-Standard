@@ -25,7 +25,9 @@ The format used per release:
   rule schedule, every link gives `indeterminate`.
 - **Every use of a pass** (DACS-2 §7.3.11 DGWR-8, with VP-C3 and §7.7.1) — a
   pass counts only for a bundle presented under the linked Demos account, and
-  only after a new read of the blocks after `checkedThrough`.
+  only after a new read of the blocks after `checkedThrough`. The consumer
+  resolves the source transaction itself, because its kind decides which
+  removals apply, and reads the earlier evidence that settles another username.
 - **Recipe family `(cci-web2, demos-gcr-web2)`** (DACS-2 §7.4.2) — with
   `defaultMaxAgeSec` 31536000 as the outer limit, which applies when a consumer
   sets none. `ClaimRequirement.maxAge` sets a shorter one. The `domain` and

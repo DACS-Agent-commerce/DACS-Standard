@@ -854,6 +854,14 @@ def use_cases() -> list[dict]:
     def later(*transactions: dict, missing: tuple[int, ...] = ()) -> dict:
         return view({TIP + 1: list(transactions)}, tip=USE_TIP, missing=missing)
 
+    def settled_before(missing: tuple[int, ...] = ()) -> dict:
+        second = link(label="second-link", username=OTHER_NAME, userId=OTHER_NUMBER)
+        return view({INCLUSION_BLOCK: [second], TIP + 1: [removal(username=OTHER_NAME)]},
+                    tip=USE_TIP, missing=missing)
+
+    # Another transaction than the base link, so it has its own hash.
+    notarized = link(label="notarized-source", kind="notarized-link")
+    by_notary = removal(kind="notarized-removal", username=NAME)
     agent = f"did:demos:agent:{account(OWNER)}"
     owner_key = f"key:{account(OWNER)}"
     did = f"did:demos:agent:{account(OTHER)}"
@@ -937,6 +945,24 @@ def use_cases() -> list[dict]:
             demosView=later(removal(username=OTHER_NAME))),
         use("unread-block-after-the-check", "indeterminate", "DGWR-8",
             "Block 1204 can't be read at the time of use.", demosView=later(missing=(TIP + 1,))),
+        use("notarized-source-removed-after-the-check", "fail", "DGWR-8",
+            "Block 1204 has a removal that applies only to notarized links. The source transaction "
+            "shows that this link is one; the stored result does not say so.",
+            result=verify_result(data=result_data(metadata(notarized))), md=metadata(notarized),
+            demosView=view({TIP + 1: [by_notary]}, source=notarized, tip=USE_TIP)),
+        use("post-source-with-a-notarized-removal-after-the-check", "indeterminate", "DGWR-8",
+            "The same removal, and the source transaction is a platform post.",
+            demosView=later(by_notary)),
+        use("source-transaction-unresolved-at-the-time-of-use", "indeterminate", "DGWR-8",
+            "The consumer has every block after checkedThrough and can't resolve the source "
+            "transaction, so it does not know which removals apply.",
+            demosView=block_changed(view(tip=USE_TIP), INCLUSION_BLOCK, transactions=[])),
+        use("removal-of-a-second-link-from-before-the-check", "pass", "DGWR-8",
+            "Block 1204 removes a second link by its username. That link is in block 1200, which "
+            "the consumer reads again to settle the name.", demosView=settled_before()),
+        use("unread-block-between-the-second-link-and-the-check", "indeterminate", "DGWR-8",
+            "The same removal. Block 1201 can't be read, so the second link may have been removed "
+            "there.", demosView=settled_before(missing=(INCLUSION_BLOCK + 1,))),
         use("checkpoint-unknown-at-the-time-of-use", "indeterminate", "DGWR-8",
             "The consumer can't determine the newest finalized block.",
             demosView=changed(view(tip=USE_TIP), newestFinalizedBlock=None)),

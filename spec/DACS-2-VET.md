@@ -307,7 +307,16 @@ This method checks a vLEI (verifiable Legal Entity Identifier). GLEIF's Root ide
 | K | [Key Event Receipt Infrastructure](https://trustoverip.github.io/kswg-keri-specification/), Trust over IP | 1.1 |
 | S | [GLEIF-IT/vLEI-schema](https://github.com/GLEIF-IT/vLEI-schema), commit `97850396f504bf8c4e19a42af3290e4b2618f50e` | schemas 1.0.0 |
 
-> **Note (non-normative).** Unconfirmed, and therefore open: which ACDC, KERI and CESR versions the published credentials follow (G2 1.1 names no version, and A calls the registry field `rd` where S requires `ri`); the value of GLEIF's External identifier; how the identifier in `ri` is derived; a maximum age of withdrawal state; and the form of an LEI, because ISO 17442 wasn't available. S labels both `a.i` and `a.LEI` "LE Issuer AID"; reading `a.i` as the holder follows A Edge Section.
+> **Note (non-normative).** Unconfirmed, and therefore open:
+>
+> - `protocol`: which ACDC, KERI and CESR versions the published credentials follow. G2 1.1 names no version. The upgrade windows of 12 and 18 months in G2 1.2 don't tell a verifier which version a given credential follows. A calls the registry field `rd` where S requires `ri`.
+> - `rootIssuer`: the value of GLEIF's External Delegated identifier in production. No primary source has confirmed one.
+> - `maxStateAgeSec`: a maximum age of withdrawal state. No primary source names one.
+> - `limits`: `maxEvents` is a proposal. The history sizes of real issuers should be measured before it's frozen.
+> - How the identifier in `ri` is derived.
+> - The form of an LEI, because ISO 17442 wasn't available.
+>
+> S labels both `a.i` and `a.LEI` "LE Issuer AID"; reading `a.i` as the holder follows A Edge Section.
 
 > **Note (non-normative).** The binding follows the challenge pattern of G1 6.10; its domain and the bundle hash are DACS's own. It's a separate document because `bundle_hash` covers `verifiedBy.contentHash`: a result can't contain the hash of a bundle that refers to it. A verifier notices only what its sources show; G1 3 recommends watchers for that. Credentials for persons in a role aren't covered.
 

@@ -111,6 +111,23 @@ The format used per release:
   (`scripts/listing_artifact.py`) now refuses other spellings. No signed
   artifact shape or signature domain changes.
 
+### Breaking pre-v1 correction — negotiation output (DACS-3 v0.6)
+
+- **The negotiation phase anchors no agreement** (DACS-3 §8.4.1, §8.4.2, §8.6
+  CA-4, §8.9, §8.11; CORE §11.1.2) — `negotiate-fixed-price` and `negotiate-rfq`
+  no longer have to anchor the agreement artifact. That step contradicted CH-2,
+  §8.2, §8.7 and CA-4. Both phases always return `agreementHash`. The existing
+  output field `agreementRef` changes from required to optional: it may name one
+  separate anchor of the artifact that the orchestrator has verified as Anchored
+  (CORE §B.2), and its `contentHash` equals `agreementHash`.
+- **Compatibility** — the affected document is DACS-3 v0.6, within the exact
+  coordinated profile tuple in [PROFILE](spec/PROFILE.md). A reader that required
+  `agreementRef` has to accept its absence. A producer that anchors the artifact
+  separately and returns a matching reference stays conformant within the same
+  corrective profile. `AttestationRef`, the agreement types, CA-1, DACS-5
+  §10.4.3 and the sealed-envelope phases are unchanged.
+- **Vectors** — `negotiation-output-v0.6` covers both phases.
+
 ### Changed — current-delivery admission corrective boundary
 
 - **Breaking pre-v1 correction** (CORE v0.3 §11.1.2, DACS-4 v0.8 PDE-7/PDE-8,

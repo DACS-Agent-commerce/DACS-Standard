@@ -69,6 +69,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`listing-string-length-v0.1.json`](listing-string-length-v0.1.json) | DACS-1 §6.3.4 Listing `max N chars` bounds: Unicode scalar values of the CF-1 (NFC) form | 13 | `fail` / `pass` |
 | [`metered-pricing-v0.3.json`](metered-pricing-v0.3.json) | DACS-3 §8.5.2 MTR-1..MTR-5; DACS-4 §9.4 PricingSpec | 22 | `accept` / `reject` |
 | [`mixed-version-reconciliation-v0.3.json`](mixed-version-reconciliation-v0.3.json) | DACS-5 §10.4.3 mixed-version rule + §10.5.1 authoritative selection | 8 | `fail` / `pass` |
+| [`negotiation-output-v0.6.json`](negotiation-output-v0.6.json) | DACS-3 §8.4.1 / §8.4.2 outputs; §8.6 CA-1 / CA-4 | 20 | `accept` / `reject` |
 | [`outsider-binding-flooding-v0.3.json`](outsider-binding-flooding-v0.3.json) | DACS-5 §10.4.2 BB-6 authorized-candidate multiplicity + BB-7 side-level exhaustion (round-6 blocker #3) | 11 | `indeterminate` / `pass` |
 | [`payee-destination-binding-v0.1.json`](payee-destination-binding-v0.1.json) | DACS-3 §8.5/§8.6 PayeeBoundAgreementDocument compatibility; DACS-4 §9.5.1 PB-1..PB-3 | 28 | `error` / `fail` / `indeterminate` / `pass` |
 | [`payload-attestation-binding-v0.1.json`](payload-attestation-binding-v0.1.json) | DACS-4 §9.6.3 DPA-1..DPA-9; §9.7; CORE §B.7; Demos §A.3 | 28 | `fail` / `indeterminate` / `pass` |
@@ -1361,6 +1362,27 @@ deterministic test-only Ed25519 key.
 The decision inputs retain `deployer`, `owner`, and `nativeAddress` so implementations can prove
 those values do not enter authority or agreement-binding decisions. They remain useful
 operational metadata for substrate retrieval and audit.
+
+### `negotiation-output-v0.6.json` — §8.4.1 / §8.4.2 outputs, §8.6 CA-1/CA-4
+
+Twenty vectors check what `negotiate-fixed-price` and `negotiate-rfq` return for the signed
+agreement they were made from. Both phases are accepted with `agreementHash` alone and with a
+matching `agreementRef`; a separate anchor may also be left out of the output. Each refused
+output breaks exactly one rule: a missing, prefixed, upper-case or different `agreementHash`;
+an `agreementRef` without `anchor`, with another `contentHash`, to no anchor, to an anchor that
+is only `accepted`, or to one that holds other content; and an agreement on a failed phase.
+Three vectors add the CA-1 receipt gate: `agreementRef` does not open payment, and a finalized
+commitment does so without it.
+
+`separateAnchors` is the orchestrator's own anchor state and not part of the output. `profile`
+names the candidate version tuple (CORE §11.1.2 condition 5) with a test release pin. The two
+agreements are signed with the public lifecycle-walkthrough test keys; their conformance to a
+Listing (§8.5.2) is outside this set. `tests/test_negotiation_output_vectors.py` recomputes the
+hashes, verifies the signatures and evaluates every vector.
+
+```sh
+python3 scripts/generate_negotiation_output_vectors.py --check
+```
 
 ### `payee-destination-binding-v0.1.json` — §8.5/§8.6 artifact compatibility + §9.5.1 PB-1..PB-3
 

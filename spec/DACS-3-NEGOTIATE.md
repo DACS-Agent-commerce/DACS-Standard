@@ -4,7 +4,7 @@
 
 ## Chapter 8 — DACS-3: Negotiate
 
-**Stage:** Negotiate (3rd of 5). **Status:** Draft — **DACS-3 v0.6** (on the common DACS v0.1 baseline; v0.6 adds CA-10 so pay-bearing commitments obey the governed DACS-4 legacy-agreement activation checkpoint before selecting an agreement type, and adds SAC-1..SAC-12, the structurally distinct complete sealed-envelope phases, context-bound signed bidder record, reproducible `SealedSelectionReceipt`, and `SealedSelectionAgreementDocument`; only an authenticated current finalized complete record-set view can select, and the current profile supports only the fully specified lowest/highest-price rules; v0.6 also replaces the pre-v0.6 channel-message wire under the CORE §11.1.2 pre-v1 corrective boundary: the current message is the discriminated `CanonicalChannelMessage` with the exclusive `canonicalChannelMessageVersion: "1"` discriminator, the version-1 signature envelope, and the byte-exact CH-8 signed-byte framing `"dacs-canonical-channel-message:v1:" || ASCII(lowercase-hex sha256(JCS(unsigned_message)))`, while the historical Demos wire is demoted to an archival-only, explicitly selected `legacy-import` arm that a current reader MUST refuse on `current-read`; this candidate is bound to the exact coordinated profile tuple in `PROFILE.md` (CORE v0.3, DACS-1 v0.8, DACS-2 v0.6, DACS-3 v0.6, DACS-4 v0.8, DACS-5 v0.7) and does not claim ordinary cross-minor compatibility with a pre-v0.6 channel-message profile; v0.5 binds a `pay-alternative` Listing to exactly one complete `terms.rail` selection, validates payee-bound payout coverage against the DACS-4 APR effective pipeline, and signs any cross-job replacement through `priorPaymentDispositionRef`; v0.4 removes the commitment-timestamp circularity, makes the commitment signature explicit, and requires a finalized commitment before irreversible Settle effects; v0.3 adds the optional `feeSchedule` cost-disclosure on agreement artifacts §8.5.3, the optional `AgreementParty.encryptionKey` binding for `encrypt-to-buyer` private delivery, DACS-4 §9.6.1, sealed-envelope procurement role binding / SE-8 and same-bidder commit authority / SE-9, the minor-safe `PayeeBoundAgreementDocument` plus `commit-payee-bound-agreement` phase for DACS-4 §9.5.1 PB-1, and metered-pricing quantity carriage `terms.meteredQuantity` with the MTR-1..5 recompute + unrecognized-pricing-kind fail-closed rules §8.5.2). **Depends on:** SR-2 (required for public commitments), SR-4 (required for genuinely private negotiation patterns), and a registered authenticated candidate-set binding for complete sealed-envelope selection; references DACS-1 listings and DACS-2 verified bundles. **Used by:** DACS-4 (pricing + rail input to settlement), DACS-5 (agreement reference in session bundle).
+**Stage:** Negotiate (3rd of 5). **Status:** Draft — **DACS-3 v0.6** (on the common DACS v0.1 baseline; v0.6 adds CA-10 so pay-bearing commitments obey the governed DACS-4 legacy-agreement activation checkpoint before selecting an agreement type, and adds SAC-1..SAC-12, the structurally distinct complete sealed-envelope phases, context-bound signed bidder record, reproducible `SealedSelectionReceipt`, and `SealedSelectionAgreementDocument`; only an authenticated current finalized complete record-set view can select, and the current profile supports only the fully specified lowest/highest-price rules; v0.6 also replaces the pre-v0.6 channel-message wire under the CORE §11.1.2 pre-v1 corrective boundary: the current message is the discriminated `CanonicalChannelMessage` with the exclusive `canonicalChannelMessageVersion: "1"` discriminator, the version-1 signature envelope, and the byte-exact CH-8 signed-byte framing `"dacs-canonical-channel-message:v1:" || ASCII(lowercase-hex sha256(JCS(unsigned_message)))`, while the historical Demos wire is demoted to an archival-only, explicitly selected `legacy-import` arm that a current reader MUST refuse on `current-read`; this candidate is bound to the exact coordinated profile tuple in `PROFILE.md` (CORE v0.3, DACS-1 v0.8, DACS-2 v0.6, DACS-3 v0.6, DACS-4 v0.8, DACS-5 v0.7) and does not claim ordinary cross-minor compatibility with a pre-v0.6 channel-message profile; as a further **breaking pre-v1 correction** under the same boundary, v0.6 makes the `agreementRef` of the `negotiate-fixed-price` and `negotiate-rfq` outputs optional under CA-4; v0.5 binds a `pay-alternative` Listing to exactly one complete `terms.rail` selection, validates payee-bound payout coverage against the DACS-4 APR effective pipeline, and signs any cross-job replacement through `priorPaymentDispositionRef`; v0.4 removes the commitment-timestamp circularity, makes the commitment signature explicit, and requires a finalized commitment before irreversible Settle effects; v0.3 adds the optional `feeSchedule` cost-disclosure on agreement artifacts §8.5.3, the optional `AgreementParty.encryptionKey` binding for `encrypt-to-buyer` private delivery, DACS-4 §9.6.1, sealed-envelope procurement role binding / SE-8 and same-bidder commit authority / SE-9, the minor-safe `PayeeBoundAgreementDocument` plus `commit-payee-bound-agreement` phase for DACS-4 §9.5.1 PB-1, and metered-pricing quantity carriage `terms.meteredQuantity` with the MTR-1..5 recompute + unrecognized-pricing-kind fail-closed rules §8.5.2). **Depends on:** SR-2 (required for public commitments), SR-4 (required for genuinely private negotiation patterns), and a registered authenticated candidate-set binding for complete sealed-envelope selection; references DACS-1 listings and DACS-2 verified bundles. **Used by:** DACS-4 (pricing + rail input to settlement), DACS-5 (agreement reference in session bundle).
 
 ### 8.1 Abstract
 
@@ -236,7 +236,7 @@ type NegotiateFixedPriceOutput = PhaseHandlerResult & {
   contextDelta?: {   // present only on ok:true; a failed phase returns a bare PhaseHandlerResult (no agreement)
     "negotiate-fixed-price": {
       agreementHash: string
-      agreementRef: AttestationRef
+      agreementRef?: AttestationRef    // only for a separate agreement anchor (CA-4, §8.6)
     }
   }
 }
@@ -247,8 +247,7 @@ type NegotiateFixedPriceOutput = PhaseHandlerResult & {
 1. construct the AgreementArtifact selected by the listing's commitment phase with derivedFromPattern: "fixed-price", copying terms directly from the listing’s pricing, acceptedRails (using the buyer’s selected rail; `terms.rail` is omitted for a zero-pay pipeline per §8.5.2 rule 3), deliverable, and deadline (computed as now + listing.terms.deadlineSecAfterCommit), and including the required payout bindings when the selected artifact is payee-bound;
 2. collect buyer signature;
 3. collect seller co-signature;
-4. anchor the agreement artifact via SR-2;
-5. return agreementHash and agreementRef.
+4. return agreementHash, and agreementRef only as CA-4 (§8.6) states.
 
 **Seller-side auto-accept (optional)**
 
@@ -290,7 +289,7 @@ type NegotiateRfqOutput = PhaseHandlerResult & {
   contextDelta?: {   // present only on ok:true; a failed phase (reject / maxTurns / timeout) returns a bare PhaseHandlerResult
     "negotiate-rfq": {
       agreementHash: string
-      agreementRef: AttestationRef
+      agreementRef?: AttestationRef    // only for a separate agreement anchor (CA-4, §8.6)
       turnCount: number
       channelTranscriptRef?: AttestationRef  // optional; member-only-decryptable
     }
@@ -305,7 +304,7 @@ type NegotiateRfqOutput = PhaseHandlerResult & {
 3. iterate — each side MAY respond with counter, accept, or reject; iteration continues until accept is received (proceed), reject is received (terminate; counterparty class), maxTurns is reached without accept (terminate; counterparty class), or timeoutSec elapses without a response (terminate; counterparty or substrate class);
 4. construct the AgreementArtifact selected by the listing's commitment phase with `derivedFromPattern: "rfq"` and the agreed terms, including the required payout bindings when payee-bound, then sign and send it as a final message;
 5. collect co-signatures from all parties;
-6. anchor the agreement via SR-2;
+6. set agreementHash in the output, and agreementRef only as CA-4 (§8.6) states;
 7. optionally, if all parties consent, anchor the encrypted transcript via SR-2 with a channelTranscriptRef. Consent MUST be explicit; default is no transcript anchoring.
 
 **Conformance.**
@@ -1256,7 +1255,11 @@ type AgreementCommitmentRecord = CommitmentRecord | FinalityCommitmentRecord
 - (CA-1) The orchestrator MUST NOT advance to any DACS-4 payment, value release, or irreversible delivery until the listing's declared agreement commitment phase returns `ok: true` with a verified `finalized` `anchorReceipt`. Signatures alone permit commitment submission, not irreversible effects.
 - (CA-2) Commitment records MUST be anchored on the public chain (not in a private channel).
 - (CA-3) Once either commitment-record type is anchored, its canonical record content is immutable for that `jobId`. A re-commitment that changes that content—including an attempt to replace a legacy record with a finality record or vice versa—MUST be rejected. This does not prohibit CORE §5.1 replacement of the **carrying native transaction** when the replacement carries byte-identical canonical record content at the same logical address and the replacement receipt is independently verified.
-- (CA-4) The agreement artifact itself MAY be anchored separately (publicly or privately). For institutional flows, the agreement artifact is typically NOT anchored on the public chain — only its hash is. Parties retain the agreement artifact off-chain (or encrypted-anchored).
+- (CA-4) The agreement artifact itself MAY be anchored separately (publicly or privately). For institutional flows, the agreement artifact is typically NOT anchored on the public chain — only its hash is. Parties retain the agreement artifact off-chain (or encrypted-anchored). For `negotiate-fixed-price` and `negotiate-rfq`:
+  - The phase itself anchors nothing for the agreement. The commitment of §8.6 step 6, written by the following commitment phase, is the only agreement record that negotiation and commitment have to put on the chain.
+  - A successful output MUST carry the `agreementHash` of the signed agreement (§8.6 step 2), in the lowercase-hex form of CORE §B.7.
+  - It MAY also carry `agreementRef`, naming any one separate anchor, but only when the orchestrator has verified that the agreement is Anchored there (CORE §B.2: `included` or stronger). The reference's `contentHash` MUST equal `agreementHash`, so an anchor whose content does not resolve to that hash under DACS-2 §7.5.2, such as ciphertext, is not named.
+  - DACS-5 §10.4.3 still applies: when the commitment completed, the bundle carries `agreementRef`, and a completed bundle needs the referenced agreement finalized and independently resolvable (CORE §5.1 SR2-9).
 - (CA-5) A commitment handler MUST enforce the exact five-way phase/artifact
   matrix before signature or listing-term interpretation. It MUST reject every
   off-diagonal pair and MUST NOT coerce an artifact by dropping or renaming a
@@ -1360,8 +1363,8 @@ A DACS-1 listing’s pipeline declares which negotiation pattern is used. Each P
 | Role | Requirements |
 | --- | --- |
 | Channel implementation | CH-1 through CH-10; current message/signature wire; strict historical import; failure detection |
-| negotiate-fixed-price | §8.4.1 procedure; signature collection; SR-2 anchoring |
-| negotiate-rfq | §8.4.2 procedure; RFQ-1 through RFQ-4; channel turn timeouts |
+| negotiate-fixed-price | §8.4.1 procedure; signature collection; output per CA-4 |
+| negotiate-rfq | §8.4.2 procedure; RFQ-1 through RFQ-4; channel turn timeouts; output per CA-4 |
 | negotiate-sealed-envelope / negotiate-sealed-envelope-procurement | §8.4.3 procedure; SE-1 through SE-9; deterministic selection; rule-ref content-hash binding; mode-bound role assignment; same-bidder commit authority |
 | complete sealed-envelope phases | §8.4.4 SAC-1 through SAC-12; authenticated current complete set; typed context-bound bidder records; built-in deterministic price selection; reproducible selection receipt; selection-bound agreement |
 | all five agreement commitment phases | CA-1 through CA-10; exact five-way dispatch; artifact-specific signature; identity proof only on the two identity-bound phases; SAC-8 only on the selection-bound phase; finalized receipt; timestamp separation; minor-safe type distinction; legacy-agreement activation gate for pay-bearing pipelines; conformance validation |
@@ -1397,6 +1400,8 @@ pipelines retain the old agreement option because no runtime payout destination
 is introduced.
 
 **Commitment records.** DACS-3 v0.4 adds `FinalityCommitmentRecord` as a distinct artifact type; it does not mutate the v0.1-v0.3 `CommitmentRecord`. New producers emit only the finality type. New readers retain the legacy validation arm for historical audit, including the `"dacs-commitment:v1:"` signature and the cross-check between its signed `committedAt` and authenticated historical anchor time. Legacy readers encounter `finalityCommitmentVersion` instead of `dacsVersion` and reject the unsupported type before acting, as required by CA-9 and CORE §11.1.2.
+
+**Negotiation output.** In DACS-3 v0.6 the `agreementRef` of a `negotiate-fixed-price` or `negotiate-rfq` output is optional under CA-4, so a reader that required it has to accept its absence. A producer that anchors the agreement separately and returns a matching `agreementRef` stays conformant within the same corrective profile.
 
 **Complete sealed-envelope selection.** DACS-3 v0.6 does not retrofit completeness into the historical `negotiate-sealed-envelope` phase or either earlier agreement type. It adds two negotiation phase kinds, one agreement type, one commitment phase, typed bidder records, and a selection receipt. An older reader rejects the unknown phase/type before action. Historical auctions remain reproducible only to the extent of the records their released semantics supplied and MUST NOT be relabelled SAC-complete. New publishers requiring omission resistance use the complete profile; this is additive new-type refusal, not an optional action-bearing field.
 

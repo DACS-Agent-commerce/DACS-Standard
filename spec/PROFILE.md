@@ -68,7 +68,7 @@ The complete coordinated tuple is:
 | [CORE](CORE.md) | 0.3 | Draft corrective candidate; JID-1 and shared Vet admission behaviour affected |
 | [DACS-1-IDENTIFY](DACS-1-IDENTIFY.md) | 0.8 | Draft corrective candidate; JID-1, session presentation, and current composed module behaviour affected; exact presenter control aligned |
 | [DACS-2-VET](DACS-2-VET.md) | 0.6 | Draft corrective candidate; Vet aggregation and authority behaviour affected; current presenter-proof requalification and verifier-identity control aligned |
-| [DACS-3-NEGOTIATE](DACS-3-NEGOTIATE.md) | 0.6 | Draft; current composed module |
+| [DACS-3-NEGOTIATE](DACS-3-NEGOTIATE.md) | 0.6 | Draft corrective candidate; current composed module; channel-message wire and negotiation output affected |
 | [DACS-4-SETTLE](DACS-4-SETTLE.md) | 0.8 | Draft corrective candidate; current composed module |
 | [DACS-5-VERIFY](DACS-5-VERIFY.md) | 0.7 | Draft corrective candidate |
 
@@ -126,6 +126,12 @@ by the explicitly selected `legacy-import` operation, refused on
 This tuple does not claim ordinary cross-minor compatibility with a pre-v0.6
 channel-message profile, and mixed corrective/pre-corrective live operation
 remains unsupported for channel messages exactly as for `jobId`.
+
+This tuple also carries the **breaking pre-v1 negotiation-output correction**,
+affecting DACS-3 v0.6 under CORE §11.1.2. The changed field is `agreementRef` in
+the `negotiate-fixed-price` and `negotiate-rfq` outputs: it was required and is now
+optional under DACS-3 §8.6 CA-4. A reader that required it has to accept its
+absence. No signed artifact, `AttestationRef` or signature domain changes.
 
 This tuple also carries the **breaking pre-v1 current-delivery admission
 correction**, affecting CORE v0.3, DACS-4 v0.8, and DACS-5 v0.7 under CORE

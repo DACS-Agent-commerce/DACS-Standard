@@ -340,12 +340,12 @@ async function negotiateRFQ(
   // "dacs-canonical-channel-message:v1:" per DACS-3 CH-7/CH-8.
   const transcript: CanonicalChannelMessage[] = [];
 
-  // Turn 1: buyer offers 85 USDC
+  // Turn 1: buyer offers 85 USDC (closed body form, DACS-3 RFQ-6)
   transcript.push(await sendChannelMsg(subnet, buyerDemos, {
     channelId: subnetId,
     sequence: 1,
     type: "offer",
-    body: { price: { amount: "85", currency: "USDC" }, deliverable: listing.offering.deliverable },
+    body: { rfqBodyVersion: "1", price: { amount: "85", currency: "USDC" } },
   }));
 
   // Turn 2: seller counters 95 USDC (refs at the message level, per §8.3.3)
@@ -354,7 +354,7 @@ async function negotiateRFQ(
     sequence: 2,
     type: "counter",
     refs: { repliesTo: 1 },
-    body: { price: { amount: "95", currency: "USDC" } },
+    body: { rfqBodyVersion: "1", price: { amount: "95", currency: "USDC" } },
   }));
 
   // Turn 3: buyer counters 90 USDC
@@ -363,20 +363,21 @@ async function negotiateRFQ(
     sequence: 3,
     type: "counter",
     refs: { repliesTo: 2 },
-    body: { price: { amount: "90", currency: "USDC" } },
+    body: { rfqBodyVersion: "1", price: { amount: "90", currency: "USDC" } },
   }));
 
-  // Turn 4: seller accepts
-  const acceptMsg = await sendChannelMsg(subnet, sellerDemos, {
+  // Turn 4: seller accepts the most recent turn (RFQ-9)
+  transcript.push(await sendChannelMsg(subnet, sellerDemos, {
     channelId: subnetId,
     sequence: 4,
     type: "accept",
     refs: { repliesTo: 3 },
-    body: { acceptedTerms: transcript[2].body },
-  });
-  transcript.push(acceptMsg);
+    body: { rfqBodyVersion: "1", acceptedSequence: 3 },
+  }));
 
-  // 3. Construct the AgreementDocument from accepted terms.
+  // 3. Construct the AgreementDocument from the accepted turn. It and its
+  // signatures travel outside the numbered channel messages: the side that
+  // constructs it signs first, the other answers with both (RFQ-12).
   const agreement = {
     jobId,
     derivedFromPattern: "rfq",  // AgreementDocument enum value (the DACS-3 phase kind is "negotiate-rfq"; the agreement records the bare pattern "rfq" per §8.5)
@@ -387,7 +388,7 @@ async function negotiateRFQ(
       seller: { primaryClaim: "lei:213800SELLER12345LEI",  address: sellerDemos.getAddress() },
     },
     terms: {
-      price: acceptMsg.body.acceptedTerms.price,
+      price: transcript[2].body.price,
       rail: "demos-tank:base-usdc-to-solana-usdc",
       deliverable: listing.offering.deliverable,
       deadline: Date.now() + listing.terms.deadlineSecAfterCommit * 1000,

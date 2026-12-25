@@ -141,6 +141,27 @@ The format used per release:
   agree under the five-way dispatch. Precommit omission remains valid, and
   released AB/FAB do not acquire EBFAB payment exact-set rules.
 
+### Added — channel receipt (DACS-3 v0.6)
+
+- **New artifact type and signature domain** (DACS-3 §8.3.4, §8.11; CORE §B.7) —
+  `ChannelReceipt` and `dacs-channel-receipt:v1:`. This is additive under CORE
+  §11.1.2: `CanonicalChannelMessage`, its types, and its domain are unchanged.
+- **Vectors** — `channel-receipt-v0.6.json` with 39 cases, its generator, and
+  `tests/test_channel_receipt_vectors.py`.
+
+### Fixed — undefined acknowledgement in a two-member channel (DACS-3 v0.6)
+
+- **What acknowledges a message** (DACS-3 §8.3.4 items 1–7, §8.12) — §8.3.4
+  required an acknowledgement and no rule defined one. In a channel with two
+  members, the other member now acknowledges a message by a later valid message
+  whose `refs.repliesTo` names it, or by a signed `ChannelReceipt`. An
+  acknowledgement covers only the message it names. A validly signed receipt
+  with another `messageHash` is a contradictory view of the channel.
+- **Narrows two open readings** — an implementation must change if it counted a
+  delivery notice from the channel operator alone, or a reply without
+  `refs.repliesTo`. No defined field or rule changes its meaning. The three
+  failure conditions and channels with more members are unchanged.
+
 ### Changed — legacy agreement activation boundary
 
 - **Current pay-bearing sessions require payout binding** (#377) — adds the

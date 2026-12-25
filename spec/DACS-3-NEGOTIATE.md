@@ -213,6 +213,65 @@ A member MUST treat the channel as failed when any of the following holds:
 
 On detected failure, the member MAY send an abort message (best-effort), abandon the channel, and record the failure in the session record (DACS-5) with classification counterparty or substrate as appropriate. An abort terminates the channel and the Negotiate phase. The abort message’s signed envelope MAY be anchored via SR-2 as an audit artifact. The phase returns PhaseHandlerResult with ok: false and an error class.
 
+**Acknowledgement in a channel with two members.** In a channel with two
+members, the quorum for a message is the other member; for a larger channel,
+the quorum is not defined further here. The other member acknowledges a message
+by a reply under item 1 or by a `ChannelReceipt` under item 2. Either one is
+enough:
+
+```
+type ChannelReceipt = {
+  channelReceiptVersion: "1"           // exclusive receipt discriminator
+  channelId: string                    // channelId of the received message
+  sequence: number                     // positive CF-5 safe integer; that message's sequence
+  messageHash: string                  // 64 lowercase hex; that message's CH-8 message_hash
+  receiver: ClaimReference             // acknowledging member's primary claim
+  signature: ChannelMessageSignature   // the §8.3.3 envelope
+}
+
+receipt_hash := lowercase_hex(sha256(UTF8(JCS(receipt_without_signature))))
+signed_bytes := UTF8("dacs-channel-receipt:v1:") || ASCII(receipt_hash)
+```
+
+1. **Reply.** A reply is a later message in the channel whose `sender` is the
+   other member and whose `refs.repliesTo` equals the `sequence` of the
+   acknowledged message. It acknowledges that message only if its first
+   `current-read` (§8.3.3) accepts it. A reply refused there, including for its
+   `sequence`, acknowledges nothing. A reply that passes it acknowledges the
+   message even when the pattern gives it no other effect.
+2. **Receipt.** A member MAY send a receipt for any message it received, an
+   `abort` included; a receipt does not reopen a closed channel. It is a separate
+   closed object, not a channel message: it uses no sequence number and needs no
+   receipt itself. For any message but an `abort`, a member SHOULD send one when
+   it does not expect to reply within the liveness bound, because the sender must
+   otherwise treat the channel as failed.
+3. **Checks.** The member who waits MUST NOT count a receipt as an
+   acknowledgement unless all of the following hold:
+   - the receipt has exactly the members above, each well-formed, with
+     `channelReceiptVersion: "1"` and both claims in CF-2 canonical byte form;
+   - `channelId`, `sequence`, and `messageHash` equal those of the message this
+     member sent, taken from its own record;
+   - `receiver` and `signature.signer` each identify the other member under CF-3;
+   - the signature verifies over `signed_bytes`, with the algorithm and key that
+     the authenticated membership binding of CH-7 gives for that member.
+4. **Results.** The order of §8.3.3 applies. A malformed receipt is `error`. A
+   proven contradiction, an algorithm mismatch included, is `fail` even without
+   key bytes; so is an invalid signature. Otherwise an unavailable membership
+   binding or key is `indeterminate`. Each of these leaves the message
+   unacknowledged, as a missing receipt does, and none proves who is at fault.
+5. **Scope.** An acknowledgement covers only the message it names. A later
+   sequence number does not prove receipt of an earlier message, because
+   sequence numbers may skip (§8.3.3).
+6. **Meaning.** A reply states that the member received a message with that
+   `sequence`. Only a receipt also states its exact content, through
+   `messageHash`. A validly signed receipt from the other member with the same
+   `channelId` and `sequence` but another `messageHash` is no acknowledgement. It
+   is a contradictory view of the channel, the third condition above. A receipt
+   is not an acceptance, a response under the per-pattern timeout or RFQ-4, an
+   agreement signature, or evidence of time.
+7. **Channel operator.** A delivery notice from the channel operator alone is
+   not an acknowledgement, because the operator is not a member of the quorum.
+
 ### 8.4 Negotiation patterns
 
 The closed v0.x set at this revision. Each is a DACS-3 phase type with a phase-handler contract.
@@ -1408,6 +1467,12 @@ entry to CORE IBH-1..IBH-6. An older reader refuses those phases and artifacts
 as unsupported; a current reader refuses an old artifact when the caller or
 signed Listing explicitly requires the stronger contract.
 
+**Channel acknowledgement.** `ChannelReceipt` (§8.3.4) is a new artifact type;
+`CanonicalChannelMessage`, its `type` set, and its signature domain are
+unchanged. A signed reply within the liveness bound is enough, so a member that
+replies in time need not send receipts; a reader that does not know the type
+refuses it as unsupported and leaves the message unacknowledged by it.
+
 **Institutional RFQ workflows.** A negotiate-rfq run maps to existing bilateral RFQ as a Bloomberg-chat RFQ maps to a Symphony RFQ: same semantic shape, different transport (the SR-4 channel). Existing desks wrap their negotiation logic as a DACS-3 phase without changing it.
 
 **Sealed-bid government procurement.** negotiate-sealed-envelope-procurement covers FAR Part 14's commit-then-reveal with cryptographic commitment (vs physical envelopes); the selection-rule abstraction (lowest-price / first-acceptable / rule-ref) covers FAR's "lowest responsive responsible bidder" and "best value". EU/UK equivalents map similarly.
@@ -1420,7 +1485,7 @@ signed Listing explicitly requires the stronger contract.
 
 ### 8.12 Security considerations
 
-**Channel-operator censorship.** *Threat:* the SR-4 channel operator drops messages, preventing a party from responding within the timeout. *Mitigation:* CH-4 mandates liveness detection. Members observing missed deliveries (no acknowledgement from a quorum) MUST treat the channel as failed. On Demos, Private Negotiation provides per-message acknowledgements; equivalent SR-4 implementations on other substrates SHOULD do the same.
+**Channel-operator censorship.** *Threat:* the SR-4 channel operator drops messages, preventing a party from responding within the timeout. *Mitigation:* CH-4 mandates liveness detection. Members observing missed deliveries (no acknowledgement from a quorum) MUST treat the channel as failed. On Demos, Private Negotiation provides per-message acknowledgements; equivalent SR-4 implementations on other substrates SHOULD do the same. In a channel with two members, §8.3.4 defines what acknowledges a message; a delivery notice from the channel operator alone does not.
 
 **Channel-operator forking.** *Threat:* the channel operator shows different views to different members, creating mutual misunderstanding. *Mitigation:* channel message envelopes carry monotonic sequence numbers and signatures; members SHOULD periodically exchange "current state" attestations and detect forks. SR-4 implementations are expected to provide a tamper-evident message log.
 

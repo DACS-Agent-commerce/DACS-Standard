@@ -161,7 +161,9 @@ def matches_schema(value: object, schema: dict) -> bool:
 
 
 def with_schema_identifier(credential: dict, schema: dict) -> dict:
-    """AVL-4: a working copy whose `s` is the schema's `$id`, already verified under AVL-3."""
+    """AVL-4: replace only an expanded `s` with the `$id` verified under AVL-3."""
+    if isinstance(credential["s"], str):
+        return credential
     return {**credential, "s": schema["$id"]}
 
 
@@ -495,7 +497,7 @@ def check(case: dict) -> dict:
             findings.note("AVL-3", "fail")
         else:
             working = with_schema_identifier(credential, schema)
-            if working["s"] != pinned or not matches_schema(working, schema):
+            if working["s"] != schema["$id"] or working["s"] != pinned or not matches_schema(working, schema):
                 findings.note("AVL-4", "fail")
         if any(not isinstance(credential.get(name), dict) for name in needed):
             findings.note("AVL-4", "fail")

@@ -438,8 +438,12 @@ def credential_vectors(base: dict) -> None:
     hidden = {**OTHER_ENTITY_SCHEMA, "$id": ENTITY_SCHEMA["$id"]}
     add_check("schema-in-full-wrong-identifier", "fail", fail(3), BASE.evidence(entity={**entity, "s": hidden}),
               "The expanded `s` states the pinned `$id`, but it holds another schema, which gives another identifier.", use=roomy)
-    add_check("entity-wrong-schema", "fail", fail(4), World(entity_schema=OTHER_ENTITY_SCHEMA).evidence(),
+    add_check("entity-wrong-schema", "fail", fail(4), other.evidence(),
               "Correctly issued and sealed, but under a schema that isn't pinned.")
+    mismatched = other.evidence()
+    mismatched["schemas"][other.entity["s"]] = ENTITY_SCHEMA
+    add_check("compact-schema-lookup-mismatch", "fail", fail(4), mismatched,
+              "Both identifiers verify, but the pinned schema returned for `s` has a different `$id`.")
     add_check("issuer-wrong-schema", "fail", fail(4), World(issuer_schema=OTHER_ISSUER_SCHEMA).evidence(),
               "The issuer credential uses a schema that isn't pinned.")
     add_check("edge-names-other-schema", "fail", fail(4),

@@ -327,6 +327,9 @@ class AcdcVleiVectorTests(unittest.TestCase):
             ("with_schema_identifier", lambda credential, schema: credential, {
                 "schema-in-full", "issuer-schema-in-full",
             }),
+            ("with_schema_identifier", lambda credential, schema: {**credential, "s": schema["$id"]}, {
+                "compact-schema-lookup-mismatch",
+            }),
             ("matches_schema", lambda value, schema: True, {
                 "edge-names-other-schema", "edge-extra-member", "required-member-missing",
             }),

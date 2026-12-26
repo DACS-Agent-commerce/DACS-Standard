@@ -3,8 +3,8 @@
  "spec": "DACS-2 §7.3.11 AVL-1..AVL-16 vLEI credential chain and holder binding",
  "tier": "candidate",
  "description": "Test-only model: identifiers are SHA-256 over JSON, not real self-addressing identifiers, and key events are plain JSON. The set checks the DACS rules, not ACDC, KERI or CESR encodings. All keys, identifiers, credentials and LEIs are made for this set.",
- "count": 195,
- "hash": "094865201dfc83ec9a81bcd7cbd566d0fa0e15b107a1a1ca369d1cd2774461ee",
+ "count": 196,
+ "hash": "ca870c87e7c7bd2a87d09be4a8f34005d20968abb2d246b0df73e17f7cefc5d5",
  "vectors": [
   {
    "name": "valid-chain",
@@ -2116,6 +2116,64 @@
       },
       "TEST-qtYZT_5Ja5WNpHGS8gDSzzQ8ZIwqm6JuwwItcouc-v0": {
        "$object": "09c297866d08470e45c5116ad238b1eed84c691117fe6efc5ba7afcecfdec78b"
+      }
+     },
+     "histories": {
+      "TEST-0VZGdGldiak1VXvHCQzdmWfRGKhiG4D_WfayK8Pll5c": {
+       "$object": "4a0bb04b689623a0c583ad196895f781cb49d602adc42bf571bc80585ce6d5c0"
+      },
+      "TEST-s118TdJniNMQ6Bs_zfWslp9KktfDnbZWqSBdjVB0PAQ": {
+       "$object": "6dca936e16cd9843a7077a277fc387efdcadb0e6d82c1c71a5b125ab1074d7d2"
+      },
+      "TEST-vr4Nek1ypYovEnxHwEL4Pbo5fMAPhDfxFh7jo8SMxpM": {
+       "$object": "f78c2187916eb16e648408bdf6537f02e01a9f33f8ebc1a0891befc32270f761"
+      }
+     },
+     "registries": {
+      "TEST-N9xj4rkkQXiQZWfH_BdoNNO16jc5BDBCYWhuu-12PZI": {
+       "$object": "17e875957df7786b988fad1b4b9b4d851b323f48c6c31bd9bb2a6d91816250ba"
+      },
+      "TEST-_1A9UCCc4BngVvYMH1qqMfBL7GZb0uLMQz5LnmS8kKU": {
+       "$object": "f997056855e79b3b3f2745806b5cde04a973cb1dc6b5f2c407384faa63278f02"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "compact-schema-lookup-mismatch",
+   "operation": "check",
+   "expected": "fail",
+   "note": "Both identifiers verify, but the pinned schema returned for `s` has a different `$id`.",
+   "want": {
+    "findings": [
+     [
+      "AVL-4",
+      "fail"
+     ]
+    ]
+   },
+   "input": {
+    "identifier": "TEST0000000000000001",
+    "now": 1800000000000,
+    "recipe": {
+     "$object": "4c435eb32ff1fe369bcbc39bd78a3df028ef4a656b481613e889a9525d86eb88"
+    },
+    "evidence": {
+     "credentials": {
+      "legalEntity": {
+       "$object": "ef2c1fde19e366b777c60120f3b3c2cec802d916837992c4cd31484ce3c8174b"
+      },
+      "issuer": {
+       "$object": "a12dcc098987675ffbf2b28751acda88f1966e40db13e991c9637e0cc91bd494"
+      }
+     },
+     "schemas": {
+      "TEST-abEPN_ORccifBH9zdbZP2bniZaxz9PDm_VKD-Fe2Imw": {
+       "$object": "3b52793deea7c1b94c958e7380d3d92d729a055590e5b1a00471247b356604c3"
+      },
+      "TEST-qtYZT_5Ja5WNpHGS8gDSzzQ8ZIwqm6JuwwItcouc-v0": {
+       "$object": "2cdd1633a89e4533e10f380316b21e18d253d0504c7c88c486af83c6ab362845"
       }
      },
      "histories": {

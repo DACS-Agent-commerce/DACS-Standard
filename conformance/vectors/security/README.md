@@ -35,7 +35,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 
 | Set | Spec surface | Vectors | Verdicts used |
 | --- | --- | --- | --- |
-| [`acdc-vlei-v0.6.json`](acdc-vlei-v0.6.json) | DACS-2 §7.3.11 AVL-1..AVL-16 vLEI credential chain and holder binding | 195 | `accept` / `error` / `fail` / `indeterminate` / `pass` / `reject` |
+| [`acdc-vlei-v0.6.json`](acdc-vlei-v0.6.json) | DACS-2 §7.3.11 AVL-1..AVL-16 vLEI credential chain and holder binding | 196 | `accept` / `error` / `fail` / `indeterminate` / `pass` / `reject` |
 | [`agreement-listing-v0.1.json`](agreement-listing-v0.1.json) | DACS §8.5.2 | 30 | `accept` / `indeterminate` / `reject` |
 | [`alternative-payment-projection-v0.1.json`](alternative-payment-projection-v0.1.json) | DACS-1 §6.3.4 LRR; DACS-3 §8.5.2; DACS-4 §9.9.1 APR-1..APR-8; DACS-5 §10.4.3 | 45 | `fail` / `indeterminate` / `pass` |
 | [`ap2-handler-safety-v0.6.json`](ap2-handler-safety-v0.6.json) | DACS-4 v0.8 current composed profile (JID-1 boundary declared at v0.7): §9.5.6 AP2-3/AP2-6/AP2-7 plus CORE §11.1.2 and JID-1 | 66 | `error` / `fail` / `pass` |
@@ -2346,14 +2346,15 @@ python3 -m unittest tests.test_cci_tlsn_stored_proof_check_vectors -v
 
 ### `acdc-vlei-v0.6.json` — DACS-2 §7.3.11 AVL-1..AVL-16
 
-195 vectors for the `acdc-vlei` method, with keys, identifiers, credentials and
+196 vectors for the `acdc-vlei` method, with keys, identifiers, credentials and
 LEIs made for this set. **The set checks the DACS rules over a test-only protocol.**
 An identifier is `TEST-` plus a Base64URL SHA-256 over JSON. A key event is plain
 JSON with Ed25519 signatures. The encodings of ACDC, KERI and CESR aren't covered.
 A pass doesn't show that an implementation can read a real vLEI credential.
 
 - **`check`:** the credential chain (AVL-1..AVL-13). `want.findings` lists each
-  rule that didn't hold and its outcome.
+  rule that didn't hold and its outcome. If both identifiers verify but a compact
+  `s` differs from the returned schema's `$id`, only AVL-4 fails.
 - **`control`:** whether a result, a state reading and a `VLEIHolderBinding` give
   control in one presentation (AVL-15, AVL-16). `reject` means no control;
   `want.resultDecision` stays as it was, and `want.part` names what failed first.

@@ -51,7 +51,7 @@ KNOWN_SCHEMES = set(REGISTERED_SCHEMES)
 KNOWN_METHODS = {
     "verifiable-credential", "tlsnotary", "zktls",
     "consensus-backed-proxy", "oauth-attested", "evm-rpc",
-    "domain-tls-control", "self-signed", "demos-gcr-domain",
+    "domain-tls-control", "self-signed", "demos-gcr-domain", "demos-gcr-web2",
 }
 PARSER_METHODS = {
     "verifiable-credential", "tlsnotary", "zktls",
@@ -559,7 +559,7 @@ def verification_method_valid(method):
         return isinstance(challenge_type, str) and challenge_type in {
             "http-01", "dns-01", "tls-alpn-01"
         }
-    # self-signed and demos-gcr-domain have no variant-specific fields.
+    # self-signed and the two demos-gcr methods have no variant-specific fields.
     return True
 
 
@@ -5777,6 +5777,7 @@ class Dacs1VetGoldenInputTests(unittest.TestCase):
             {"kind": "domain-tls-control", "challengeType": "tls-alpn-01"},
             {"kind": "self-signed", "futureSignedPolicy": {"version": 2}},
             {"kind": "demos-gcr-domain"},
+            {"kind": "demos-gcr-web2"},
         ]
         for method in valid_methods:
             with self.subTest(method=method["kind"]):

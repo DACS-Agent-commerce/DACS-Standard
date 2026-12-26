@@ -38,7 +38,8 @@ def seeded(label: str) -> Ed25519PrivateKey:
     return Ed25519PrivateKey.from_private_bytes(seed)
 
 
-KEYS = {name: seeded(name) for name in ("buyer", "seller", "third", "wallet", "stray")}
+KEYS = {name: seeded(name)
+        for name in ("buyer", "seller", "third", "orchestrator", "wallet", "stray")}
 
 
 def public_hex(name: str) -> str:
@@ -65,7 +66,8 @@ OLD_PIN = {
                        "dacs3": "0.3", "dacs4": "0.3", "dacs5": "0.3"},
 }
 
-CLAIMS = {name: f"key:{public_hex(name)}" for name in ("buyer", "seller", "third")}
+CLAIMS = {name: f"key:{public_hex(name)}"
+          for name in ("buyer", "seller", "third", "orchestrator")}
 CLAIMS["wallet"] = "cci-xm:evm:8453:0x00000000000000000000000000000000000000a1"
 SELLER_WALLET = "cci-xm:evm:8453:0x00000000000000000000000000000000000000b2"
 UNLINKED = "cci-xm:evm:8453:0x00000000000000000000000000000000000000c3"
@@ -210,9 +212,19 @@ def vector(name: str, note: str, steps: list[dict]) -> dict:
 
 BUYER, SELLER = CLAIMS["buyer"], CLAIMS["seller"]
 THIRD, WALLET = CLAIMS["third"], CLAIMS["wallet"]
+ORCHESTRATOR = CLAIMS["orchestrator"]
 TO_SELLER = issue("buyer", SELLER, "seller")
 WRONG_PIN = receive("buyer", SELLER, by_seller(**OLD_PIN), refuse("CPA-7", "release-equal"))
 BY_THIRD = declaration(THIRD, BUYER, "third", signer_key="third")
+# No rule defines `onBehalfOf`: it stands for whatever the challenge says about the
+# party that the orchestrator represents.
+FROM_ORCHESTRATOR = challenge_to_seller(verifier=ORCHESTRATOR, onBehalfOf=BUYER)
+# The seller runs an auction and has admitted the buyer as its first bidder.
+FIRST_BIDDER = [
+    issue("seller", BUYER, "buyer"),
+    receive("seller", BUYER, declaration(BUYER, SELLER, "buyer", signer_key="buyer")),
+]
+TO_LATER_BIDDER = issue("seller", THIRD, "third", expected=[BUYER, THIRD])
 
 
 def seller_case(name: str, note: str, document: dict | str, want: dict, **extra) -> dict:
@@ -382,6 +394,28 @@ def accepting() -> list[dict]:
                    answer("seller", challenge_to_seller(), declared(by_seller()), job=None),
                    answer("seller", challenge_to_seller(sessionNonce=nonce("second")),
                           declared(by_seller("second")))]),
+        vector("orchestrator-challenge-under-its-own-claim",
+               "The orchestrator runs the session for the buyer and issues the challenge under "
+               "its own claim. The seller's own context names this orchestrator for the "
+               "session, so the seller answers it and is admitted.", [
+                   issue("orchestrator", SELLER, "seller"),
+                   answer("seller", FROM_ORCHESTRATOR,
+                          declared(by_seller(verifier=ORCHESTRATOR)), verifier=ORCHESTRATOR),
+                   receive("orchestrator", SELLER, by_seller(verifier=ORCHESTRATOR)),
+                   act("orchestrator", [SELLER]),
+               ]),
+        vector("later-participant-added-by-the-own-context",
+               "The seller has admitted one bidder. A later bidder's own request adds nobody. "
+               "Then the seller's own context adds that bidder, which gets its own challenge "
+               "and is admitted. The first bidder's record stays usable.", [
+                   *FIRST_BIDDER,
+                   issue("seller", THIRD, "third", refuse("CPA-2", "expected-participant"),
+                         expected=[BUYER]),
+                   TO_LATER_BIDDER,
+                   receive("seller", THIRD,
+                           declaration(THIRD, SELLER, "third", signer_key="third")),
+                   act("seller", [BUYER, THIRD]),
+               ]),
     ]
 
 
@@ -465,6 +499,12 @@ def before_the_check() -> list[dict]:
                "party.",
                [answer("seller", challenge_to_seller(verifier=THIRD),
                        refuse("CPA-3", "intended-verifier"))]),
+        vector("orchestrator-challenge-when-the-context-names-only-the-buyer",
+               "The seller intends a session with the buyer, and its own context names no "
+               "orchestrator. The challenge says that the orchestrator represents the buyer, "
+               "which is no evidence of it.", [
+                   issue("orchestrator", SELLER, "seller"),
+                   answer("seller", FROM_ORCHESTRATOR, refuse("CPA-3", "intended-verifier"))]),
     ]
 
 
@@ -695,6 +735,14 @@ def comparison_and_refusal() -> list[dict]:
                "admits nothing any more.", [
                    TO_SELLER, issue("buyer", THIRD, "third"),
                    receive("buyer", THIRD, BY_THIRD), WRONG_PIN, act("buyer", [THIRD], refused)]),
+        vector("later-participant-with-another-pin",
+               "The seller's own context adds a later bidder, which states another pin. The "
+               "first bidder was admitted before, but the session is refused for it too.", [
+                   *FIRST_BIDDER, TO_LATER_BIDDER,
+                   receive("seller", THIRD,
+                           declaration(THIRD, SELLER, "third", signer_key="third", **OLD_PIN),
+                           release),
+                   act("seller", [BUYER], refused)]),
         vector("refused-session-with-no-other-participant-named",
                "The buyer wants to act and names nobody else. The session is refused all the "
                "same.", [TO_SELLER, WRONG_PIN, act("buyer", [], refused)]),

@@ -13,6 +13,58 @@ The format used per release:
 
 ## [Unreleased]
 
+### Added — `demos-gcr-web2` method for platform accounts linked to a Demos account (DACS-2 §7.3.11, §7.4, §7.6.1, §7.7.1; DACS-1 §6.3.1..§6.3.3)
+
+- **Method `demos-gcr-web2`** (DACS-2 §7.3.11 DGWR-1..DGWR-7) — verifies that
+  Demos recorded a link between a `twitter`, `github`, `discord` or `telegram`
+  account and a Demos account. The verifier authenticates the link
+  transaction, its result, its block and the acceptance rule in force. The
+  linked account, the sender and the account of a bot attestation are the same.
+  The verifier then reads every later block up to the checkpoint for a removal
+  or a replacement. `verifiedAt` is the inclusion time. Without an authenticated
+  rule schedule covering inclusion, DGWR-3 gives `indeterminate`. A removal or
+  replacement in an unread block is unclear. Under DGWR-4 a confirmed removal
+  or replacement in a read block still gives `fail`.
+- **When the checkpoint is known** (DACS-2 §7.3.11) — only once a finalized
+  block later than the chosen time, the closing block, was authenticated with
+  every block before it. A view without one is incomplete or lags and gives
+  `indeterminate`. A composite record states that time as `generatedAt`, so a
+  reconstruction reads up to the same checkpoint. A block dated ahead can
+  keep a confirmed removal beyond that checkpoint until the reader's time
+  catches up. The binding states no enforced bound on how far ahead it can be.
+- **Every use of a pass** (DACS-2 §7.3.11 DGWR-8, with VP-C3 and §7.7.1) — a
+  pass counts only for a bundle presented under the linked Demos account, and
+  only after a new read of the blocks after `checkedThrough`. The consumer
+  resolves the source transaction itself, because its kind decides which
+  removals apply, and reads the earlier evidence that settles another username.
+- **Requirement on a platform or a user number** (DACS-2 §7.3.11 DGWR-2) — a
+  passing result repeats `platform` and `userId` as top-level members of `data`,
+  alongside `demosGcrWeb2`. A missing or extra member or a differing copy gives
+  `error`. Verified requirements compare the resolved result. A presence-only
+  requirement compares `platform` with the signed claim metadata (DACS-1 §6.3.3).
+- **Recipe family `(cci-web2, demos-gcr-web2)`** (DACS-2 §7.4.2) — with
+  `defaultMaxAgeSec` 31536000 as the outer limit, which applies when a consumer
+  sets none. `ClaimRequirement.maxAge` sets a shorter one. Both cover the age of
+  the link transaction, not of the bot attestation or notarized response in it.
+  The `domain` and `lei` recipes are unchanged.
+- **Not usable yet** (DACS-2 §7.3.11) — the first recipe version is `disabled`
+  until an authenticated rule schedule exists: from the deployed genesis, and
+  from an authenticated record for each later change. A `disabled` recipe gives
+  `error`, and no result of the method counts. Under a usable recipe, a link
+  whose rule the schedule does not authenticate gives `indeterminate`.
+- **Claim form, metadata and presenter condition** (DACS-1 §6.3.1
+  WCR-1..WCR-4) — §6.3.2 step (5), the `identityTier` derivation and
+  `find_claim` (§6.3.3) point to the condition. The claim gives supporting
+  evidence only: it is never control, `presentedBy` or a reputation key, and
+  step (6) is unchanged.
+- **Compatibility** (CORE §11.1.2) — additive: a new registry entry with new
+  optional metadata. No existing rule is relaxed and no wire shape or signature
+  domain changes. A verified requirement on `cci-web2` had no registered method
+  and gave `error`; a reader without this one still does (PRA-5). The change
+  joins the unreleased DACS-1 v0.8 and DACS-2 v0.6 candidates, so no version
+  line moves.
+- Candidate vector set `demos-gcr-web2-v0.6`.
+
 ### Added — signed profile declaration for corrective-profile admission (CORE v0.3 §11.1.2, §B.1, §B.7, §B.8)
 
 - **Profile declaration (CPA-1..CPA-10)** — §11.1.2 rule 3 asked for
@@ -31,7 +83,11 @@ The format used per release:
   The verifier challenges only participants that it expects, one open challenge
   at a time, and CPA-4 fixes the order of its checks. A participant answers only
   for the exact CF-2 claim that it presents, and never for a refused `jobId` or,
-  on first contact, one that it already knows (CPA-3).
+  on first contact, one that it already knows (CPA-3). It answers an
+  orchestrator only when its own trusted context names that orchestrator for the
+  session; `verifier` is then the orchestrator's own claim. An expected
+  participant may be added later, through the verifier's own trusted context and
+  before its challenge is issued (CPA-2).
 - **Refusals** — an authenticated declaration with another pin refuses the whole
   session for that verifier and for every party that relies on its records: no
   challenge, open challenge or record for that `jobId` admits anyone, and no
@@ -50,7 +106,7 @@ The format used per release:
   optional mechanism, a new artifact type, and the new domain
   `dacs-profile-declaration:v1:`. No released field, signed shape, domain, or
   document version changes. Candidate vector set
-  `profile-declaration-admission-v0.3` (115 vectors). The §B.7 registry golden
+  `profile-declaration-admission-v0.3` (119 vectors). The §B.7 registry golden
   grows from 46 to 47 separators, and the walkthrough pins follow.
 
 ### Changed — `cci-tlsn` stored-proof check (DACS-2 §7.3.3; PSP-3)
@@ -208,6 +264,24 @@ The format used per release:
   that the referenced rule is available. The reference Listing shape check
   (`scripts/listing_artifact.py`) now refuses other spellings. No signed
   artifact shape or signature domain changes.
+
+### Breaking pre-v1 correction — negotiation output (DACS-3 v0.6)
+
+- **The negotiation phase anchors no agreement** (DACS-3 §8.4.1, §8.4.2, §8.6
+  CA-4, §8.9, §8.11; CORE §11.1.2) — `negotiate-fixed-price` and `negotiate-rfq`
+  no longer have to anchor the agreement artifact. That step contradicted CH-2,
+  §8.2, §8.7 and CA-4. Both phases return `agreementHash` on success (`ok: true`). The existing
+  output field `agreementRef` changes from required to optional: it may name one
+  separate anchor of the artifact that the orchestrator has verified as Anchored
+  (CORE §B.2), and its `contentHash` equals `agreementHash`.
+- **Compatibility** — the affected document is DACS-3 v0.6, within the exact
+  coordinated profile tuple in [PROFILE](spec/PROFILE.md). A reader that required
+  `agreementRef` has to accept its absence. A producer that anchors the artifact
+  separately and returns a matching reference stays conformant within the same
+  corrective profile. `AttestationRef`, the agreement types, CA-1, DACS-5
+  §10.4.3 and the sealed-envelope phases are unchanged.
+- **Vectors** — `negotiation-output-v0.6` covers both phases and checks that CA-1
+  requires both commitment success and a verified finalized receipt for payment.
 
 ### Changed — current-delivery admission corrective boundary
 

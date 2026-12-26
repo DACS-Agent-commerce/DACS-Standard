@@ -1,0 +1,814 @@
+{
+  "set": "negotiation-output-v0.6",
+  "spec": "DACS-3 §8.4.1 / §8.4.2 outputs; §8.6 CA-1 / CA-4",
+  "tier": "candidate",
+  "profile": {
+    "releasePin": "0000000000000000000000000000000000000001",
+    "moduleVersions": {
+      "core": "0.3",
+      "dacs1": "0.8",
+      "dacs2": "0.6",
+      "dacs3": "0.6",
+      "dacs4": "0.8",
+      "dacs5": "0.7"
+    }
+  },
+  "description": "What negotiate-fixed-price and negotiate-rfq return for the signed agreement: agreementHash on success, agreementRef optionally for one separate anchor of it.",
+  "decisionModel": "agreements holds the signed agreement of each phase and agreementHashes its §8.6 step 2 hash. separateAnchors is the orchestrator's own anchor state, not part of the output; receipt.contentHash is the hash of the content stored there. accept means the output passes CA-4 and, where payment is present, CA-1 permits payment. payment.commitmentOk is the commitment handler's ok result. CA-1 requires true and a verified finalized payment.commitmentReceipt. want.rejection is a descriptive label, not a wire code. Listing conformance of the agreements (§8.5.2) is outside this set.",
+  "count": 21,
+  "hash": "cca1e5031e3ea45cb9a58fbcbcd9a5659ebe782aeb9c98380957a61163712154",
+  "agreements": {
+    "negotiate-fixed-price": {
+      "payeeBoundAgreementVersion": "1",
+      "jobId": "01KTY8ZJ00CW7KSECW3FS6PQPK",
+      "listingRef": {
+        "listingId": "negotiation-output-fixed-price",
+        "version": 1,
+        "contentHash": "6150ab9c08a6593cb808c2f7dc603d1fb1b4fac0de298de47180424d0107a3fc"
+      },
+      "parties": [
+        {
+          "role": "buyer",
+          "bundleHash": "e985440329de470e5d1eb658c00c2c720feeb36f3fd311a80c285ede95e6f18c",
+          "primaryClaim": "cci:818183a40375fab3c7b899a1f8b13ff9f2d50bc6ed8945a76e665480ab016151",
+          "vetRecordRef": {
+            "anchor": {
+              "kind": "storage-program",
+              "locator": "stor-vet-buyer"
+            },
+            "contentHash": "e45209861f54b43a3ffb9bce42ee4e3248bffa4959e0359c811776218d2d1032"
+          }
+        },
+        {
+          "role": "seller",
+          "bundleHash": "83c5a849f4207f884b153b889bdc81d785bc0a77d71ed0d5a2cea4cb533c2d47",
+          "primaryClaim": "cci:eb524ba0bfcb221ea2b7e19cdcba4a436f38aa89e033529a40fe171530a90a43",
+          "vetRecordRef": {
+            "anchor": {
+              "kind": "storage-program",
+              "locator": "stor-vet-seller"
+            },
+            "contentHash": "04448f6296c03c375e09266ca603003d4c7b34a67e188cbd4a3735b41cdacb1e"
+          }
+        }
+      ],
+      "terms": {
+        "deliverable": {
+          "deliverableType": "storage-program",
+          "hash": "6493451ddbd77d3104e7d9f420d68cd74dd76b8ae83e836cd53aa76eb9a4f5cd"
+        },
+        "price": {
+          "amount": "5",
+          "currency": "USDC"
+        },
+        "rail": {
+          "railId": "evm-erc20:8453:USDC",
+          "railVersion": 1
+        },
+        "deadline": 1781283603000,
+        "payoutBindings": [
+          {
+            "railId": "evm-erc20:8453:USDC",
+            "phaseIndex": 3,
+            "payeeAddress": "0x0000000000000000000000000000000000000261"
+          }
+        ]
+      },
+      "derivedFromPattern": "fixed-price",
+      "generatedAt": 1781280003000,
+      "signatures": [
+        {
+          "party": "cci:818183a40375fab3c7b899a1f8b13ff9f2d50bc6ed8945a76e665480ab016151",
+          "algorithm": "ed25519",
+          "value": "mnVIZplWI9TKCaINwo6CAfciWyD9UBlQy-kqAVfK2tCy6BNRMdH8IpijTDunJmgmbCIWJcFnQ89MLL664cqKCQ"
+        },
+        {
+          "party": "cci:eb524ba0bfcb221ea2b7e19cdcba4a436f38aa89e033529a40fe171530a90a43",
+          "algorithm": "ed25519",
+          "value": "xSwd45FM-dVgxJbHreQ2OvAesLzF6ETXcqurDxEKNqVWhCGTfI0GYmFGGUwXqLxRh85WLpdAAUHAmgcL1zO0Dw"
+        }
+      ]
+    },
+    "negotiate-rfq": {
+      "payeeBoundAgreementVersion": "1",
+      "jobId": "01KTY8ZJ00CW7KSECW3FS6PQPM",
+      "listingRef": {
+        "listingId": "negotiation-output-rfq",
+        "version": 1,
+        "contentHash": "a07c358e49275355b68e8dca754d12f143ccd76a28de0407007a0c94bb3dcb20"
+      },
+      "parties": [
+        {
+          "role": "buyer",
+          "bundleHash": "e985440329de470e5d1eb658c00c2c720feeb36f3fd311a80c285ede95e6f18c",
+          "primaryClaim": "cci:818183a40375fab3c7b899a1f8b13ff9f2d50bc6ed8945a76e665480ab016151",
+          "vetRecordRef": {
+            "anchor": {
+              "kind": "storage-program",
+              "locator": "stor-vet-buyer"
+            },
+            "contentHash": "e45209861f54b43a3ffb9bce42ee4e3248bffa4959e0359c811776218d2d1032"
+          }
+        },
+        {
+          "role": "seller",
+          "bundleHash": "83c5a849f4207f884b153b889bdc81d785bc0a77d71ed0d5a2cea4cb533c2d47",
+          "primaryClaim": "cci:eb524ba0bfcb221ea2b7e19cdcba4a436f38aa89e033529a40fe171530a90a43",
+          "vetRecordRef": {
+            "anchor": {
+              "kind": "storage-program",
+              "locator": "stor-vet-seller"
+            },
+            "contentHash": "04448f6296c03c375e09266ca603003d4c7b34a67e188cbd4a3735b41cdacb1e"
+          }
+        }
+      ],
+      "terms": {
+        "deliverable": {
+          "deliverableType": "storage-program",
+          "hash": "6493451ddbd77d3104e7d9f420d68cd74dd76b8ae83e836cd53aa76eb9a4f5cd"
+        },
+        "price": {
+          "amount": "5",
+          "currency": "USDC"
+        },
+        "rail": {
+          "railId": "evm-erc20:8453:USDC",
+          "railVersion": 1
+        },
+        "deadline": 1781283603000,
+        "payoutBindings": [
+          {
+            "railId": "evm-erc20:8453:USDC",
+            "phaseIndex": 3,
+            "payeeAddress": "0x0000000000000000000000000000000000000261"
+          }
+        ]
+      },
+      "derivedFromPattern": "rfq",
+      "generatedAt": 1781280003000,
+      "signatures": [
+        {
+          "party": "cci:818183a40375fab3c7b899a1f8b13ff9f2d50bc6ed8945a76e665480ab016151",
+          "algorithm": "ed25519",
+          "value": "0uY1U8_tMZP5XlrOkN3OA8wa5X4MpMvjKuANAudRAV28lRS0yBEn_8hq3G4_HvEyx2iNg66yLCPPfCXDK1VECQ"
+        },
+        {
+          "party": "cci:eb524ba0bfcb221ea2b7e19cdcba4a436f38aa89e033529a40fe171530a90a43",
+          "algorithm": "ed25519",
+          "value": "2kH2XijXVEhwR-l8wvifhwQ7MeOCLcmuMHczCYSR_EoynHMncme3q727EgBPM5fU3QiLF-q1OKwR_yCJF-yEDA"
+        }
+      ]
+    }
+  },
+  "agreementHashes": {
+    "negotiate-fixed-price": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d",
+    "negotiate-rfq": "b25fcf73511588e85f4f18768163954fea207008d96d597ac9aef8d75d231456"
+  },
+  "vectors": [
+    {
+      "name": "fixed-price-hash-only",
+      "expected": "accept",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+          }
+        }
+      },
+      "note": "No separate anchor: agreementHash alone refers to the agreement."
+    },
+    {
+      "name": "fixed-price-with-separate-anchor",
+      "expected": "accept",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [
+        {
+          "anchor": {
+            "kind": "storage-program",
+            "locator": "stor-negotiate-fixed-price-agreement"
+          },
+          "receipt": {
+            "state": "included",
+            "observationDisposition": "established",
+            "authenticatedEvidence": true,
+            "blockRef": true,
+            "bindingsMatch": true,
+            "contentHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+          }
+        }
+      ],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d",
+            "agreementRef": {
+              "anchor": {
+                "kind": "storage-program",
+                "locator": "stor-negotiate-fixed-price-agreement"
+              },
+              "contentHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+            }
+          }
+        }
+      },
+      "note": "The orchestrator holds an included anchor of the artifact and returns it."
+    },
+    {
+      "name": "rfq-hash-only",
+      "expected": "accept",
+      "phase": "negotiate-rfq",
+      "separateAnchors": [],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-rfq": {
+            "agreementHash": "b25fcf73511588e85f4f18768163954fea207008d96d597ac9aef8d75d231456",
+            "turnCount": 3
+          }
+        }
+      },
+      "note": "The same rule for negotiate-rfq, without a separate anchor."
+    },
+    {
+      "name": "rfq-with-separate-anchor",
+      "expected": "accept",
+      "phase": "negotiate-rfq",
+      "separateAnchors": [
+        {
+          "anchor": {
+            "kind": "storage-program",
+            "locator": "stor-negotiate-rfq-agreement"
+          },
+          "receipt": {
+            "state": "included",
+            "observationDisposition": "established",
+            "authenticatedEvidence": true,
+            "blockRef": true,
+            "bindingsMatch": true,
+            "contentHash": "b25fcf73511588e85f4f18768163954fea207008d96d597ac9aef8d75d231456"
+          }
+        }
+      ],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-rfq": {
+            "agreementHash": "b25fcf73511588e85f4f18768163954fea207008d96d597ac9aef8d75d231456",
+            "agreementRef": {
+              "anchor": {
+                "kind": "storage-program",
+                "locator": "stor-negotiate-rfq-agreement"
+              },
+              "contentHash": "b25fcf73511588e85f4f18768163954fea207008d96d597ac9aef8d75d231456"
+            },
+            "turnCount": 3
+          }
+        }
+      },
+      "note": "The same rule for negotiate-rfq, with a separate anchor."
+    },
+    {
+      "name": "agreement-hash-missing",
+      "expected": "reject",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [
+        {
+          "anchor": {
+            "kind": "storage-program",
+            "locator": "stor-negotiate-fixed-price-agreement"
+          },
+          "receipt": {
+            "state": "included",
+            "observationDisposition": "established",
+            "authenticatedEvidence": true,
+            "blockRef": true,
+            "bindingsMatch": true,
+            "contentHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+          }
+        }
+      ],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementRef": {
+              "anchor": {
+                "kind": "storage-program",
+                "locator": "stor-negotiate-fixed-price-agreement"
+              },
+              "contentHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+            }
+          }
+        }
+      },
+      "note": "A valid agreementRef does not replace agreementHash.",
+      "want": {
+        "rejection": "agreement-hash-missing"
+      }
+    },
+    {
+      "name": "agreement-hash-of-other-bytes",
+      "expected": "reject",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementHash": "13551538d457d5a004f7744cb0e540eef88c8e98be9ec715e41a5f1a63a56221"
+          }
+        }
+      },
+      "note": "This invalid hash covers the artifact with its signatures; §8.6 step 2 omits them.",
+      "want": {
+        "rejection": "agreement-hash-mismatch"
+      }
+    },
+    {
+      "name": "rfq-agreement-hash-of-another-agreement",
+      "expected": "reject",
+      "phase": "negotiate-rfq",
+      "separateAnchors": [],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-rfq": {
+            "agreementHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d",
+            "turnCount": 3
+          }
+        }
+      },
+      "note": "The same rule for negotiate-rfq: a well-formed hash of a different agreement.",
+      "want": {
+        "rejection": "agreement-hash-mismatch"
+      }
+    },
+    {
+      "name": "agreement-hash-prefixed",
+      "expected": "reject",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementHash": "sha256:2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+          }
+        }
+      },
+      "note": "The right digest with a sha256: prefix is not the lowercase-hex form.",
+      "want": {
+        "rejection": "agreement-hash-form"
+      }
+    },
+    {
+      "name": "agreement-hash-uppercase",
+      "expected": "reject",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementHash": "2A4FD0720A51FC8ACF7B3F4C229F5708B3E7C1BD87F7579F0A544BF36F46429D"
+          }
+        }
+      },
+      "note": "The right digest in upper case is not the lowercase-hex form.",
+      "want": {
+        "rejection": "agreement-hash-form"
+      }
+    },
+    {
+      "name": "agreement-ref-without-anchor",
+      "expected": "reject",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [
+        {
+          "anchor": {
+            "kind": "storage-program",
+            "locator": "stor-negotiate-fixed-price-agreement"
+          },
+          "receipt": {
+            "state": "included",
+            "observationDisposition": "established",
+            "authenticatedEvidence": true,
+            "blockRef": true,
+            "bindingsMatch": true,
+            "contentHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+          }
+        }
+      ],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d",
+            "agreementRef": {
+              "contentHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+            }
+          }
+        }
+      },
+      "note": "DACS-2 §7.5: anchor is a required member, so a bare hash is no AttestationRef.",
+      "want": {
+        "rejection": "agreement-ref-malformed"
+      }
+    },
+    {
+      "name": "agreement-ref-other-content-hash",
+      "expected": "reject",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [
+        {
+          "anchor": {
+            "kind": "storage-program",
+            "locator": "stor-negotiate-fixed-price-agreement"
+          },
+          "receipt": {
+            "state": "included",
+            "observationDisposition": "established",
+            "authenticatedEvidence": true,
+            "blockRef": true,
+            "bindingsMatch": true,
+            "contentHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+          }
+        }
+      ],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d",
+            "agreementRef": {
+              "anchor": {
+                "kind": "storage-program",
+                "locator": "stor-negotiate-fixed-price-agreement"
+              },
+              "contentHash": "b25fcf73511588e85f4f18768163954fea207008d96d597ac9aef8d75d231456"
+            }
+          }
+        }
+      },
+      "note": "The locator is the held anchor, but contentHash is that of another agreement.",
+      "want": {
+        "rejection": "agreement-ref-content-hash-mismatch"
+      }
+    },
+    {
+      "name": "agreement-ref-without-held-anchor",
+      "expected": "reject",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d",
+            "agreementRef": {
+              "anchor": {
+                "kind": "storage-program",
+                "locator": "stor-negotiate-fixed-price-agreement"
+              },
+              "contentHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+            }
+          }
+        }
+      },
+      "note": "A well-formed reference with the right hash, but no such anchor exists.",
+      "want": {
+        "rejection": "agreement-ref-not-anchored"
+      }
+    },
+    {
+      "name": "agreement-ref-anchor-only-accepted",
+      "expected": "reject",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [
+        {
+          "anchor": {
+            "kind": "storage-program",
+            "locator": "stor-negotiate-fixed-price-agreement"
+          },
+          "receipt": {
+            "state": "accepted",
+            "observationDisposition": "established",
+            "authenticatedEvidence": true,
+            "blockRef": false,
+            "bindingsMatch": true,
+            "contentHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+          }
+        }
+      ],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d",
+            "agreementRef": {
+              "anchor": {
+                "kind": "storage-program",
+                "locator": "stor-negotiate-fixed-price-agreement"
+              },
+              "contentHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+            }
+          }
+        }
+      },
+      "note": "The anchor stores the agreement, but accepted is weaker than Anchored (CORE §B.2).",
+      "want": {
+        "rejection": "agreement-ref-not-anchored"
+      }
+    },
+    {
+      "name": "agreement-ref-anchor-holds-ciphertext",
+      "expected": "reject",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [
+        {
+          "anchor": {
+            "kind": "storage-program",
+            "locator": "stor-negotiate-fixed-price-agreement"
+          },
+          "receipt": {
+            "state": "included",
+            "observationDisposition": "established",
+            "authenticatedEvidence": true,
+            "blockRef": true,
+            "bindingsMatch": true,
+            "contentHash": "a05b4d82b965242b8e7bcff2df62c5d401adcbf5a823e087e4e32045a3498e1a"
+          }
+        }
+      ],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d",
+            "agreementRef": {
+              "anchor": {
+                "kind": "storage-program",
+                "locator": "stor-negotiate-fixed-price-agreement"
+              },
+              "contentHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+            }
+          }
+        }
+      },
+      "note": "The reference carries agreementHash, but the named anchor stores an encrypted copy.",
+      "want": {
+        "rejection": "agreement-ref-anchor-content-mismatch"
+      }
+    },
+    {
+      "name": "separate-anchor-not-returned",
+      "expected": "accept",
+      "phase": "negotiate-rfq",
+      "separateAnchors": [
+        {
+          "anchor": {
+            "kind": "storage-program",
+            "locator": "stor-negotiate-rfq-agreement"
+          },
+          "receipt": {
+            "state": "included",
+            "observationDisposition": "established",
+            "authenticatedEvidence": true,
+            "blockRef": true,
+            "bindingsMatch": true,
+            "contentHash": "b25fcf73511588e85f4f18768163954fea207008d96d597ac9aef8d75d231456"
+          }
+        }
+      ],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-rfq": {
+            "agreementHash": "b25fcf73511588e85f4f18768163954fea207008d96d597ac9aef8d75d231456",
+            "turnCount": 3
+          }
+        }
+      },
+      "note": "The orchestrator holds a separate anchor and may leave agreementRef out."
+    },
+    {
+      "name": "failed-phase-with-agreement-ref",
+      "expected": "reject",
+      "phase": "negotiate-rfq",
+      "separateAnchors": [
+        {
+          "anchor": {
+            "kind": "storage-program",
+            "locator": "stor-negotiate-rfq-agreement"
+          },
+          "receipt": {
+            "state": "included",
+            "observationDisposition": "established",
+            "authenticatedEvidence": true,
+            "blockRef": true,
+            "bindingsMatch": true,
+            "contentHash": "b25fcf73511588e85f4f18768163954fea207008d96d597ac9aef8d75d231456"
+          }
+        }
+      ],
+      "output": {
+        "ok": false,
+        "contextDelta": {
+          "negotiate-rfq": {
+            "agreementHash": "b25fcf73511588e85f4f18768163954fea207008d96d597ac9aef8d75d231456",
+            "agreementRef": {
+              "anchor": {
+                "kind": "storage-program",
+                "locator": "stor-negotiate-rfq-agreement"
+              },
+              "contentHash": "b25fcf73511588e85f4f18768163954fea207008d96d597ac9aef8d75d231456"
+            },
+            "turnCount": 3
+          }
+        },
+        "reason": "signature timeout",
+        "errorClass": "counterparty"
+      },
+      "note": "§8.4.2: a failed phase returns a bare PhaseHandlerResult.",
+      "want": {
+        "rejection": "failed-phase-with-context-delta"
+      }
+    },
+    {
+      "name": "failed-fixed-price-phase-with-agreement-hash",
+      "expected": "reject",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [],
+      "output": {
+        "ok": false,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+          }
+        },
+        "reason": "signature timeout",
+        "errorClass": "counterparty"
+      },
+      "note": "§8.4.1: a failed phase returns a bare PhaseHandlerResult.",
+      "want": {
+        "rejection": "failed-phase-with-context-delta"
+      }
+    },
+    {
+      "name": "agreement-ref-without-commitment-opens-no-payment",
+      "expected": "reject",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [
+        {
+          "anchor": {
+            "kind": "storage-program",
+            "locator": "stor-negotiate-fixed-price-agreement"
+          },
+          "receipt": {
+            "state": "included",
+            "observationDisposition": "established",
+            "authenticatedEvidence": true,
+            "blockRef": true,
+            "bindingsMatch": true,
+            "contentHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+          }
+        }
+      ],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d",
+            "agreementRef": {
+              "anchor": {
+                "kind": "storage-program",
+                "locator": "stor-negotiate-fixed-price-agreement"
+              },
+              "contentHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+            }
+          }
+        }
+      },
+      "payment": {
+        "commitmentOk": true,
+        "commitmentReceipt": null
+      },
+      "note": "The output is valid and carries agreementRef; no commitment receipt exists (CA-1).",
+      "want": {
+        "rejection": "commitment-not-finalized"
+      }
+    },
+    {
+      "name": "agreement-ref-with-nonfinal-commitment-opens-no-payment",
+      "expected": "reject",
+      "phase": "negotiate-rfq",
+      "separateAnchors": [
+        {
+          "anchor": {
+            "kind": "storage-program",
+            "locator": "stor-negotiate-rfq-agreement"
+          },
+          "receipt": {
+            "state": "included",
+            "observationDisposition": "established",
+            "authenticatedEvidence": true,
+            "blockRef": true,
+            "bindingsMatch": true,
+            "contentHash": "b25fcf73511588e85f4f18768163954fea207008d96d597ac9aef8d75d231456"
+          }
+        }
+      ],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-rfq": {
+            "agreementHash": "b25fcf73511588e85f4f18768163954fea207008d96d597ac9aef8d75d231456",
+            "agreementRef": {
+              "anchor": {
+                "kind": "storage-program",
+                "locator": "stor-negotiate-rfq-agreement"
+              },
+              "contentHash": "b25fcf73511588e85f4f18768163954fea207008d96d597ac9aef8d75d231456"
+            },
+            "turnCount": 3
+          }
+        }
+      },
+      "payment": {
+        "commitmentOk": true,
+        "commitmentReceipt": {
+          "state": "included",
+          "observationDisposition": "established",
+          "authenticatedEvidence": true,
+          "blockRef": true,
+          "bindingsMatch": true,
+          "contentHash": "45ae888c5db9d06387dc555e420ff5ce388758f2e0f2bf92984b424f969fad98"
+        }
+      },
+      "note": "The output is valid and carries agreementRef; the commitment is only included (CA-1).",
+      "want": {
+        "rejection": "commitment-not-finalized"
+      }
+    },
+    {
+      "name": "hash-only-with-finalized-commitment-opens-payment",
+      "expected": "accept",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+          }
+        }
+      },
+      "payment": {
+        "commitmentOk": true,
+        "commitmentReceipt": {
+          "state": "finalized",
+          "observationDisposition": "established",
+          "authenticatedEvidence": true,
+          "blockRef": true,
+          "bindingsMatch": true,
+          "contentHash": "45ae888c5db9d06387dc555e420ff5ce388758f2e0f2bf92984b424f969fad98"
+        }
+      },
+      "note": "Commitment succeeds with a finalized receipt. CA-1 passes without agreementRef."
+    },
+    {
+      "name": "failed-commitment-with-finalized-receipt-opens-no-payment",
+      "expected": "reject",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+          }
+        }
+      },
+      "payment": {
+        "commitmentOk": false,
+        "commitmentReceipt": {
+          "state": "finalized",
+          "observationDisposition": "established",
+          "authenticatedEvidence": true,
+          "blockRef": true,
+          "bindingsMatch": true,
+          "contentHash": "45ae888c5db9d06387dc555e420ff5ce388758f2e0f2bf92984b424f969fad98"
+        }
+      },
+      "note": "Negotiation succeeds and the receipt is final, but the commitment handler returns ok: false (CA-1).",
+      "want": {
+        "rejection": "commitment-failed"
+      }
+    }
+  ]
+}

@@ -129,7 +129,7 @@ Exercise each rule at its normative home; the full rule text is **not** restated
 | RT-1, RT-2 (rate phase) | §10.6.1 | run-after-settle; one-record-per-direction; rating domain-sep sig; RT-1 producer-reject out-of-range/over-length; RT-2 deriver-exclude non-conforming; `dimensions` opaque; current-profile consumption additionally satisfies SPA-7 exact artifact/roster/phase/outcome admission | `conformance/vectors/security/reputation-participation-admission-v0.7.json` |
 | ERC-8004 publication (optional) | §10.7 | token-owner-signed entry; bundle-anchor pointer; rate-limit | `conformance/` |
 
-### 14.6 Universal signature scheme & canonical form (SIG-1..SIG-6, CF-1..CF-5, JID-1..JID-4, CD-1, SN-1..SN-4)
+### 14.6 Universal signature scheme & canonical form (SIG-1..SIG-6, CF-1..CF-5, JID-1..JID-4, CD-1, SN-1..SN-4, CPA-1..CPA-10)
 
 A cross-cutting test category that every conforming implementation runs once:
 
@@ -175,6 +175,23 @@ A cross-cutting test category that every conforming implementation runs once:
 - **SN-1..SN-4 (session nonce).** Per-claim, session-key, and sr1-root use the signed top-level `sessionNonce`; SIWD uses only the `Nonce` parsed from its authenticated message. A presenter-chosen nonce the verifier did not issue MUST be rejected (SN-1); a native `sessionNonce` below 128 bits / not ≥32 lowercase-hex chars MUST be rejected (SN-2); a **same-session** replay of an already-consumed nonce MUST be rejected (SN-4); a nonce still unconsumed past its bounded challenge lifetime MUST be rejected (SN-4 retention); and a nonce issued for one `jobId` MUST NOT validate a presentation for another `jobId` — the cross-session case is caught by the §6.3.2 match against the jobId-issued nonce (SN-3), not SN-4. This fixture pack checks conveyance and the issuer-owned ledger; it does not exercise SR-1 aggregate cryptography.
 - **SIG-5 (preserve-unknown).** A verifier built against schema vN MUST successfully verify the signature on a document produced under vN+1 that adds an unknown field, by hashing the document as received (unknown field included); a verifier that strips the unknown field before hashing (and thus rejects) FAILS this test. The concrete Listing cases are `conformance/vectors/security/listing-preserve-unknown-v0.1.json`: an unchanged signed Listing carrying one inert unknown top-level field and a supported DPA-1 verification method passes, while mutation or removal of the unknown field fails the signature. A separately signed Listing with an unknown phase kind still refuses as unsupported under §11.1.2's new-type rule. Runners MUST apply signature, phase-kind, and DPA-1 eligibility checks before comparing each case's declared overall Listing disposition.
 - **SIG-6 (signature-value encoding).** Decode an unpadded Base64URL `value` whose bytes produce both `-` and `_`; exact re-encoding passes. Standard Base64 for the same bytes, padded Base64URL, whitespace, impossible lengths, and non-zero residual bits MUST fail before cryptographic verification. After canonical decoding, algorithm-specific length and signature validation still apply. The concrete cases are `conformance/vectors/security/signature-value-encoding-v0.1.json`.
+- **CPA-1..CPA-10 (profile declaration, §11.1.2).** Run
+  `conformance/vectors/security/profile-declaration-admission-v0.3.json`. Each
+  case is a sequence of steps against one party's issuance ledger, configured
+  pin, and admission records. Admit a `key:` and a `cci-xm:` participant, in
+  both directions. Refuse a declaration that is reused, late, relayed,
+  reflected, open, wrongly signed, or without a supported control key, and one
+  that states another pin. Read an SR-1 linkage only after the spelling, the
+  algorithm, and the decoded length of the signature value have passed. Consume
+  the nonce on the first attempt, also a failed one. After an authenticated
+  other pin, refuse the whole session: no challenge, open challenge, or record
+  for that `jobId` admits any participant. After a failure in CPA-4..CPA-6,
+  allow a new challenge. Answer no challenge whose `jobId` is refused or, on
+  first contact, already known. Refuse a second open challenge, a second record,
+  and a record under another configured pin. Use only the verifier's own record
+  as trusted context, never the declaration, and refuse a declaration as
+  conformance or rule 5 evidence. After admission, run the later artifact checks
+  unchanged.
 
 ### 14.7 Governance (GOV-1..GOV-3)
 

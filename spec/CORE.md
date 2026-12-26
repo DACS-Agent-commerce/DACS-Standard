@@ -822,7 +822,7 @@ The v0.x registry of domain separators at this revision is closed:
 | DACS-1 revocation state head | "dacs-revocation-state-head:v1:" | §6.3.4 |
 | DACS-1 identity bundle presentation | "dacs-bundle-presentation:v1:" | §6.3.2 |
 | DACS-2 VerifyResult | "dacs-verifyresult:v1:" | §7.5 |
-| DACS-2 vLEI holder binding | "dacs-vlei-holder-binding:v1:" | §7.3.11 |
+| DACS-2 vLEI holder binding | "dacs-vlei-holder-binding:v1:" | §7.3.12 |
 | DACS-2 composite verification record | "dacs-composite:v1:" | §7.7 |
 | DACS-2 recipe | "dacs-recipe:v1:" | §7.4 |
 | DACS-3 canonical channel message | "dacs-canonical-channel-message:v1:" | §8.3.3 |

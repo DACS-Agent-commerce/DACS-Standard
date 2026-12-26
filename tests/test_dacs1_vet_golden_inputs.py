@@ -51,7 +51,7 @@ KNOWN_SCHEMES = set(REGISTERED_SCHEMES)
 KNOWN_METHODS = {
     "verifiable-credential", "tlsnotary", "zktls",
     "consensus-backed-proxy", "oauth-attested", "evm-rpc",
-    "domain-tls-control", "self-signed", "demos-gcr-domain",
+    "domain-tls-control", "self-signed", "demos-gcr-domain", "demos-gcr-web2",
     "acdc-vlei",
 }
 VLEI_METHOD = {
@@ -591,7 +591,7 @@ def verification_method_valid(method):
                 for name in ("maxBytes", "maxJsonDepth", "maxEvents")
             )
         )
-    # self-signed and demos-gcr-domain have no variant-specific fields.
+    # self-signed and the two demos-gcr methods have no variant-specific fields.
     return True
 
 
@@ -5851,6 +5851,7 @@ class Dacs1VetGoldenInputTests(unittest.TestCase):
             {"kind": "domain-tls-control", "challengeType": "tls-alpn-01"},
             {"kind": "self-signed", "futureSignedPolicy": {"version": 2}},
             {"kind": "demos-gcr-domain"},
+            {"kind": "demos-gcr-web2"},
             VLEI_METHOD,
             {**VLEI_METHOD, "protocol": None, "rootIssuer": None, "maxStateAgeSec": None},
         ]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the DACS-2 §7.3.11 AVL-1..AVL-16 vectors (``--write`` / ``--check``).
+"""Generate the DACS-2 §7.3.12 AVL-1..AVL-16 vectors (``--write`` / ``--check``).
 
 Every key, identifier, credential and LEI here is made for this set and labelled
 TEST. No real company, issuer or credential is used. Expected results are written
@@ -1107,7 +1107,7 @@ def build_document() -> dict:
     encoded_vectors = json.dumps(VECTORS, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return {
         "set": SET,
-        "spec": "DACS-2 §7.3.11 AVL-1..AVL-16 vLEI credential chain and holder binding",
+        "spec": "DACS-2 §7.3.12 AVL-1..AVL-16 vLEI credential chain and holder binding",
         "tier": "candidate",
         "description": (
             "Test-only model: identifiers are SHA-256 over JSON, not real self-addressing identifiers, and key "

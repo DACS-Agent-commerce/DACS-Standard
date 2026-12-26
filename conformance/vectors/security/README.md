@@ -35,7 +35,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 
 | Set | Spec surface | Vectors | Verdicts used |
 | --- | --- | --- | --- |
-| [`acdc-vlei-v0.6.json`](acdc-vlei-v0.6.json) | DACS-2 §7.3.11 AVL-1..AVL-16 vLEI credential chain and holder binding | 196 | `accept` / `error` / `fail` / `indeterminate` / `pass` / `reject` |
+| [`acdc-vlei-v0.6.json`](acdc-vlei-v0.6.json) | DACS-2 §7.3.12 AVL-1..AVL-16 vLEI credential chain and holder binding | 196 | `accept` / `error` / `fail` / `indeterminate` / `pass` / `reject` |
 | [`agreement-listing-v0.1.json`](agreement-listing-v0.1.json) | DACS §8.5.2 | 30 | `accept` / `indeterminate` / `reject` |
 | [`alternative-payment-projection-v0.1.json`](alternative-payment-projection-v0.1.json) | DACS-1 §6.3.4 LRR; DACS-3 §8.5.2; DACS-4 §9.9.1 APR-1..APR-8; DACS-5 §10.4.3 | 45 | `fail` / `indeterminate` / `pass` |
 | [`ap2-handler-safety-v0.6.json`](ap2-handler-safety-v0.6.json) | DACS-4 v0.8 current composed profile (JID-1 boundary declared at v0.7): §9.5.6 AP2-3/AP2-6/AP2-7 plus CORE §11.1.2 and JID-1 | 66 | `error` / `fail` / `pass` |
@@ -54,6 +54,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`commitment-record-compatibility-v0.1.json`](commitment-record-compatibility-v0.1.json) | DACS-3 §8.6 CA-6/CA-8/CA-9 and §8.11; CORE §11.1.2 | 10 | `fail` / `pass` |
 | [`current-use-authenticated-window-v1.json`](current-use-authenticated-window-v1.json) | DACS-5 unallocated CUAW-1..CUAW-6 composing CUR-1..CUR-8 and AWT-1..AWT-8 | 15 | `indeterminate` / `pass` |
 | [`current-use-reputation-v1.json`](current-use-reputation-v1.json) | DACS-5 unallocated current-use candidate §10.4 LAB-1..LAB-7 and §10.5.1 CUR-1..CUR-8 | 13 | `fail` / `indeterminate` / `pass` |
+| [`demos-gcr-web2-v0.6.json`](demos-gcr-web2-v0.6.json) | DACS-2 §7.3.11 DGWR-1..DGWR-8; DACS-1 §6.3.1 WCR-1..WCR-4 | 196 | `accept` / `error` / `fail` / `indeterminate` / `pass` / `reject` |
 | [`domain-claim-gcr-v0.4.json`](domain-claim-gcr-v0.4.json) | DACS-1 §6.3.1 DCR-1..DCR-8; DACS-2 §7.3.10 DGCR-1..DGCR-6 | 63 | `error` / `fail` / `indeterminate` / `pass` |
 | [`fab-bundle-extended-pointer-v0.3.json`](fab-bundle-extended-pointer-v0.3.json) | DACS-5 §10.4.2 extended-pointer FaultAttestationBundle path + §10.4.1 triple-identity (E7) | 4 | `fail` / `pass` |
 | [`fault-bundle-perspective-pair-v0.3.json`](fault-bundle-perspective-pair-v0.3.json) | DACS-5 §10.4.3 FaultAttestationBundle-pair rule + §10.4.1 permissible set | 3 | `fail` / `pass` |
@@ -1583,6 +1584,45 @@ python3 scripts/generate_domain_gcr_vectors.py --check
 python3 -m unittest tests.test_domain_claim_gcr_vectors -v
 ```
 
+### `demos-gcr-web2-v0.6.json` — DACS-2 §7.3.11 DGWR-1..DGWR-8 / DACS-1 §6.3.1 WCR-1..WCR-4
+
+196 cases for platform accounts linked to a Demos account. `verify` cases run
+the method and state its decision. The schedule covers its last block,
+`authenticatedThroughBlock`. A schedule ending before inclusion stops the
+check at DGWR-3. A removal beyond that end is unclear under DGWR-4.
+A new Telegram link passes with an old bot attestation (DGWR-5). `admit-result` cases
+check the verifier's signature on an offered result, and whether a conforming
+run could have written it. `use` cases let a stored pass count for a signed bundle: the presentation
+with the issued nonce, the presenter condition, the source transaction, the new
+read of later blocks, the limits, the requirement's other parameters and the
+exact presenter. An unavailable view at use gives `indeterminate` even if it
+contains the source transaction. A stored pass signed by another key gives `error` under CRQ-1
+before it can count, and a `disabled` recipe gives `error` under CRQ-2 or RAV-3.
+A missing or unequal copy of `platform` or `userId`, or a fourth top-level
+member of `data`, gives `error` under DGWR-2. A numeric requirement does
+not match a `userId` string (CRQ-2). The recipe is `live` in the other
+cases so that the method can run; the published one stays `disabled` until an
+authenticated rule schedule exists. A vector that omits a member uses the
+member of `base` for its operation. `demosView` is what
+the Demos binding authenticated, not a statement of the presenter. The `use`
+cases take as given that the verifier's nonce ledger admitted this presentation
+and that the nonce is unused (CORE SN-1..SN-4). The repository tests of
+`dacs1-vet-golden-inputs-v0.1` and `presence-only-claim-requirement-v0.7` check
+single use against the reference ledger.
+
+Every bundle, session-binding and `VerifyResult` signature is real and is
+checked by the test. The test also compares the removal table with the text,
+and runs wrong implementations and names the vectors that must expose each one.
+It shortens every view block by block and checks that a lagging view gives the
+same outcome or `indeterminate`, never another one.
+
+Regenerate and execute from the repository root:
+
+```sh
+python3 scripts/generate_demos_gcr_web2_vectors.py --check
+python3 -m unittest tests.test_demos_gcr_web2_vectors -v
+```
+
 ### `agreement-listing-v0.1.json` — §8.5.2 (agreement ↔ listing validation)
 
 30 vectors for the §8.5.2 check that a signed `AgreementDocument`'s terms are
@@ -2344,7 +2384,7 @@ Execute with:
 python3 -m unittest tests.test_cci_tlsn_stored_proof_check_vectors -v
 ```
 
-### `acdc-vlei-v0.6.json` — DACS-2 §7.3.11 AVL-1..AVL-16
+### `acdc-vlei-v0.6.json` — DACS-2 §7.3.12 AVL-1..AVL-16
 
 196 vectors for the `acdc-vlei` method, with keys, identifiers, credentials and
 LEIs made for this set. **The set checks the DACS rules over a test-only protocol.**
@@ -2378,7 +2418,7 @@ What the set takes as given:
 - That the reading returns the last sealed event of each registry. A gap before a
   later sealed event gives `fail` (AVL-7), as in `registry-event-missing`. A seal
   in the test protocol is a plain identifier and doesn't name a registry. How a
-  real seal identifies its registry is open (§7.3.11), so no vector covers a
+  real seal identifies its registry is open (§7.3.12), so no vector covers a
   missing last event.
 - Its schemas use only the JSON Schema keywords that `matches_schema` in
   `scripts/acdc_vlei_reference.py` evaluates.

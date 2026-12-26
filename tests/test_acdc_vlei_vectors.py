@@ -1,4 +1,4 @@
-"""DACS-2 §7.3.11 AVL-1..AVL-16: run the vectors and check wrong implementations."""
+"""DACS-2 §7.3.12 AVL-1..AVL-16: run the vectors and check wrong implementations."""
 import base64
 import copy
 import itertools

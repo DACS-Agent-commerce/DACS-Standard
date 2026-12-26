@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reference evaluator for DACS-2 §7.3.11 AVL-1..AVL-16 over a test-only protocol.
+"""Reference evaluator for DACS-2 §7.3.12 AVL-1..AVL-16 over a test-only protocol.
 
 The evaluator applies the DACS rules: pins, limits, identifiers, delegation, chain,
 withdrawal, state age, LEI equality, selection, holder binding and control. It

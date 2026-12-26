@@ -9,7 +9,7 @@ This non-normative index helps implementers locate labelled conformance rules in
 | AMEND-* | Settlement amendment validation | §9.7.1 | §14.4 |
 | AP2-* | `pay-ap2` provider-receipt verification, session binding, split credential scope, capture semantics, idempotency-key derivation, and `transaction_id` tuple binding / replay-safe retry | §9.5.6 | §14.4 |
 | APR-* | Signed alternative-payment selection, projection, retry, and audit recomputation | §9.9.1 | §14.4 |
-| AVL-* | vLEI credential chain (`acdc-vlei`): pins, key histories and delegation, chain, withdrawal, state, selection, holder binding, control | §7.3.11 | §14.2 |
+| AVL-* | vLEI credential chain (`acdc-vlei`): pins, key histories and delegation, chain, withdrawal, state, selection, holder binding, control | §7.3.12 | §14.2 |
 | AWT-* | Standalone independently verified business-outcome occurrence window (narrower than combined current-use) | §10.5 | §14.5 |
 | BB-* | Bundle logical→native binding (publication, carriage, verification, resolution, multiplicity-void, fail-closed, suppression diligence) | §10.4.2 | §14.5 |
 | BP-* | Bundle producers for IdentityBundle | §6.3.2 | §14.1 |
@@ -26,6 +26,7 @@ This non-normative index helps implementers locate labelled conformance rules in
 | DV-* | Deliverable access / privacy (private delivery, credential handover) | §9.6.1 / §9.6.2 | §14.4 |
 | DCR-* | Canonical DNS-domain identity, Demos legacy alias compatibility, deduplication, metadata, and control boundary | §6.3.1 | §14.1 |
 | DGCR-* | Persistent Demos GCR domain verification | §7.3.10 | §14.2 |
+| DGWR-* | Verification of a platform account linked to a Demos account | §7.3.11 | §14.2 |
 | DPA-* | Attested-payload listing coherence, exact-byte method proof, commerce binding, success closure, and minor-safe record typing | §9.6.3 | §14.4 |
 | FP-* | Final settlement data and transitive evidence/bundle propagation | §9.7 | §14.4 |
 | FR-* | Disclosed-fee reconciliation (informational) | §9.7.2 | §14.4 |
@@ -75,6 +76,7 @@ This non-normative index helps implementers locate labelled conformance rules in
 | VP-C* | VerifyResult caching semantics | §7.6.1 | §14.2 |
 | VP-R* | VerifyResult retry semantics | §7.6.1 | §14.2 |
 | VPC-* | Vet phase contract | §7.8 | §14.2 |
+| WCR-* | Linked platform accounts: username form, claim metadata, presenter condition and no control | §6.3.1 | §14.1 |
 | WN-* | Advisory verification warnings | §7.7 | §14.2 |
 | X402-* | x402 settlement-response selection, canonical receipt hashing, and evidence consistency | §9.5.7 | §14.4 |
 

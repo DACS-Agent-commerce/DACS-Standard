@@ -1,6 +1,6 @@
 {
  "set": "acdc-vlei-v0.6",
- "spec": "DACS-2 §7.3.11 AVL-1..AVL-16 vLEI credential chain and holder binding",
+ "spec": "DACS-2 §7.3.12 AVL-1..AVL-16 vLEI credential chain and holder binding",
  "tier": "candidate",
  "description": "Test-only model: identifiers are SHA-256 over JSON, not real self-addressing identifiers, and key events are plain JSON. The set checks the DACS rules, not ACDC, KERI or CESR encodings. All keys, identifiers, credentials and LEIs are made for this set.",
  "count": 196,

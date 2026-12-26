@@ -76,7 +76,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`phase-kind-divergence-v0.3.json`](phase-kind-divergence-v0.3.json) | DACS-5 §10.4.3 / §10.5.1 guard (ii) shared-index phase-kind divergence | 1 | `reject` |
 | [`presence-only-claim-requirement-v0.7.json`](presence-only-claim-requirement-v0.7.json) | DACS-1 §6.3.3 PCR-1..PCR-6; DACS-2 §7.7.1 | 60 | `error` / `fail` / `indeterminate` / `pass` |
 | [`private-deliverables-v0.1.json`](private-deliverables-v0.1.json) | DACS-4 §9.3 / §9.6.1 / §9.6.2 (DV-1..DV-6) | 16 | `ACL-dropped` / `clean-negative` / `fail` / `indeterminate` / `pass` / `readable` |
-| [`profile-declaration-admission-v0.3.json`](profile-declaration-admission-v0.3.json) | CORE §11.1.2 CPA-1..CPA-10; §B.8 SN-1..SN-4; §B.7 | 115 | `accept` / `reject` |
+| [`profile-declaration-admission-v0.3.json`](profile-declaration-admission-v0.3.json) | CORE §11.1.2 CPA-1..CPA-10; §B.8 SN-1..SN-4; §B.7 | 119 | `accept` / `reject` |
 | [`rail-availability-selection-v0.1.json`](rail-availability-selection-v0.1.json) | DACS-4 §9.4.4 (RAV-R1/R2/R3/R5); DACS-1 §6.3.4 (LRR-6) | 28 | `error` / `fail` / `indeterminate` / `pass` |
 | [`raw-json-profile-v0.1.json`](raw-json-profile-v0.1.json) | CORE §B.2 CF-5 raw JSON admission | 59 | `accept` / `reject` |
 | [`receipt-rederivation-v0.3.json`](receipt-rederivation-v0.3.json) | DACS-5 §10.5 ReplayableReputationDerivation replay (authenticated per-copy validation) + §10.5.3 (1)-(3); round-6 blockers #1/#2 | 16 | `fail` / `pass` |
@@ -2354,17 +2354,21 @@ the first check that refuses, for diagnosis.
 
 - **Accepted:** both directions, a `key:` and a `cci-xm:` participant, the exact
   expiry instant, a new challenge after a failed attempt, a new `jobId` after a
-  refused session, a second answer in the session that first contact started, and
-  the orchestrator's own record that rule 3 already allowed.
+  refused session, a second answer in the session that first contact started, a
+  challenge that an orchestrator issues under its own claim, a participant that
+  the verifier's own context adds later, and the orchestrator's own record that
+  rule 3 already allowed.
 - **Refused:** a challenge for a participant that the verifier does not expect,
   a second one, or one that has already expired; an answer for a refused `jobId`,
-  for a known one on first contact, to itself, or for a claim with another
+  for a known one on first contact, to itself, to an orchestrator that only the
+  challenge connects with the expected party, or for a claim with another
   parameter; a nonce from another session, participant or purpose, or used
   before; a late, relayed or reflected declaration; an open, repeated or
   differently spelled record; a wrong signer, domain or key; a claim without a
   supported control key or a usable linkage; and any other pin.
 - **Refused session:** after an authenticated other pin, no challenge, open
-  challenge or record for that `jobId` admits any participant. A forged or late
+  challenge or record for that `jobId` admits any participant. This also holds
+  when a participant that was added later states the other pin. A forged or late
   declaration with another pin does not have this effect, and neither does a
   misspelled version such as `0.03` or `0.3.0`.
 - **Record scope:** the record covers one session, one participant, one
@@ -2390,7 +2394,8 @@ reason.
 | `name`, `expected`, `note` | case id, verdict of the last step, and the reason |
 | `steps[].at` / `op` | the party, and `issue`, `answer`, `receive`, `act`, `present` (the nonce step of a bundle presentation), `orchestrator-record`, `orchestrator-refusal`, `configure` (the party changes its own pin) or `next-path` |
 | `steps[].jobId` | the session; `null` in an `answer` step means first contact, where the challenge brings the `jobId` |
-| `steps[].expected` | the participants that the verifier's own context expects in the session |
+| `steps[].expected` | the participants that the verifier's own context expects in the session at that step |
+| `steps[].verifier` | in an `answer` step, the verifier that the participant's own context names for the session |
 | `steps[].received` | the exact received JSON text of the declaration |
 | `steps[].now` / `expiresAt` | the verifier's clock at that step, and the recorded expiry, in Unix milliseconds |
 | `steps[].others` | the claims that the other participants present when the party wants to act |

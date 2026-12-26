@@ -222,6 +222,30 @@ class OwnClaimByIdentity(P.Party):
         return P.cf3(claim) == P.cf3(self.claim)
 
 
+class BelievesWhomTheChallengeNames(P.Party):
+    """Takes the challenge's word for it that its issuer acts for the intended party."""
+    def answer(self, challenge, job_id, verifier):
+        represents = challenge.get("onBehalfOf") == verifier
+        return super().answer(challenge, job_id,
+                              challenge["verifier"] if represents else verifier)
+
+
+class DeclaresToTheRepresentedParty(P.Party):
+    """Names the party behind the orchestrator as `verifier`, not the orchestrator."""
+    def answer(self, challenge, job_id, verifier):
+        outcome = super().answer(challenge, job_id, verifier)
+        outcome.declaration["verifier"] = challenge["onBehalfOf"]
+        return outcome
+
+
+class FixesTheParticipantsAtTheStart(P.Party):
+    """Keeps the participants that it expected at the first challenge of a session."""
+    def issue(self, job_id, participant, nonce, now, expires_at, expected, *rest):
+        self.at_the_start = getattr(self, "at_the_start", {})
+        first = self.at_the_start.setdefault(job_id, expected)
+        return super().issue(job_id, participant, nonce, now, expires_at, first, *rest)
+
+
 class DropsItsRecordsAtAPinChange(P.Party):
     """Removes a record for good instead of comparing its pin at each action."""
     def configure(self, release, module_versions):
@@ -251,6 +275,8 @@ WITNESSES = {
     "answer-in-a-refused-session": without("jobid-not-refused"),
     "answer-to-a-challenge-for-another-session": without("intended-session"),
     "answer-to-a-challenge-of-another-verifier": without("intended-verifier"),
+    "orchestrator-challenge-when-the-context-names-only-the-buyer": (
+        BelievesWhomTheChallengeNames),
     "answer-to-a-malformed-jobid": without("jobid-grammar"),
     "answer-to-a-short-nonce": without("nonce-form"),
     "answer-to-a-verifier-in-another-spelling": without("claim-form"),
@@ -301,6 +327,7 @@ WITNESSES = {
     "other-claim-after-another-pin": RefusesOnlyThatClaim,
     "open-challenge-of-another-participant-after-another-pin": RefusesOnlyThatClaim,
     "record-of-another-participant-after-another-pin": RefusesOnlyThatClaim,
+    "later-participant-with-another-pin": RefusesOnlyThatClaim,
     "refused-session-with-no-other-participant-named": without("session-not-refused"),
     "earlier-orchestrator-record-after-another-pin": without("session-not-refused"),
     "later-orchestrator-record-after-another-pin": without("session-not-refused"),
@@ -351,6 +378,8 @@ STEP_WITNESSES = {
     "answer-states-the-own-pin": EchoesTheOfferedPin,
     "answer-on-first-contact": NeedsAJobIdFirst,
     "second-answer-in-the-same-session": NeedsANewJobId,
+    "orchestrator-challenge-under-its-own-claim": DeclaresToTheRepresentedParty,
+    "later-participant-added-by-the-own-context": FixesTheParticipantsAtTheStart,
     "refusal-selects-no-other-path": FallsBackToTheArchive,
     "key-claim-with-parameters": KeyClaimWithoutParameters,
     "new-challenge-after-an-unanswered-one": ExpiredStaysOpen,
@@ -399,6 +428,18 @@ class Corpus(unittest.TestCase):
                 outcomes = P.run(DATA["fixture"], vector, witness)
                 self.assertNotEqual([step["want"] for step in vector["steps"]],
                                     [observed(outcome) for outcome in outcomes])
+
+    def test_an_orchestrator_is_answered_the_same_way_on_first_contact(self):
+        """CPA-3: the own context names the orchestrator; the jobId may still be unknown."""
+        for name in ("orchestrator-challenge-under-its-own-claim",
+                     "orchestrator-challenge-when-the-context-names-only-the-buyer"):
+            with self.subTest(name):
+                steps = [{**step, "jobId": None} if step["op"] == "answer" else step
+                         for step in VECTORS[name]["steps"]]
+                self.assertNotEqual(VECTORS[name]["steps"], steps)
+                self.assertEqual([step["want"] for step in steps],
+                                 [observed(outcome) for outcome
+                                  in P.run(DATA["fixture"], {"steps": steps})])
 
     def test_every_rule_that_refuses_has_a_vector(self):
         rules = {step["want"]["rule"] for vector in VECTORS.values()

@@ -31,7 +31,11 @@ The format used per release:
   The verifier challenges only participants that it expects, one open challenge
   at a time, and CPA-4 fixes the order of its checks. A participant answers only
   for the exact CF-2 claim that it presents, and never for a refused `jobId` or,
-  on first contact, one that it already knows (CPA-3).
+  on first contact, one that it already knows (CPA-3). It answers an
+  orchestrator only when its own trusted context names that orchestrator for the
+  session; `verifier` is then the orchestrator's own claim. An expected
+  participant may be added later, through the verifier's own trusted context and
+  before its challenge is issued (CPA-2).
 - **Refusals** — an authenticated declaration with another pin refuses the whole
   session for that verifier and for every party that relies on its records: no
   challenge, open challenge or record for that `jobId` admits anyone, and no
@@ -50,7 +54,7 @@ The format used per release:
   optional mechanism, a new artifact type, and the new domain
   `dacs-profile-declaration:v1:`. No released field, signed shape, domain, or
   document version changes. Candidate vector set
-  `profile-declaration-admission-v0.3` (115 vectors). The §B.7 registry golden
+  `profile-declaration-admission-v0.3` (119 vectors). The §B.7 registry golden
   grows from 46 to 47 separators, and the walkthrough pins follow.
 
 ### Changed — `cci-tlsn` stored-proof check (DACS-2 §7.3.3; PSP-3)

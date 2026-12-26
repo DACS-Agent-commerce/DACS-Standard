@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reference evaluation of DACS-3 §8.4.2 RFQ-5..RFQ-15.
 
-``evaluate_negotiation`` reads an ordered list of signed channel messages
+``evaluate_negotiation`` reads a settled list of signed channel messages
 against one session (pinned Listing pricing, ``maxTurns``, ``rfqInitiator``,
 the two members) and says what each turn does. ``evaluate_agreement`` then
 checks a proposed Agreement against the accepted turn and what this side agreed
@@ -282,15 +282,22 @@ def evaluate_negotiation(
 
     pricing = session["pricing"]
     last_sequence = 0
+    seen = set()
     opened = False
     proposals: list[dict] = []
     final: dict = {"state": "open", "turnCount": 0}
     turns = []
     for message in messages:
         if not envelope_passes(session, message, last_sequence):
+            # A previously unseen authenticated predecessor contradicts the
+            # settled order. A replay or a bad signature proves no such thing.
+            if envelope_passes(session, message, 0) and message["sequence"] not in seen:
+                turns.append(_outcome("ends", "RFQ-5", "channel-failure"))
+                return {"turns": turns, "final": {"state": "channel-failed"}}
             turns.append(_outcome("none", "RFQ-5", "envelope"))
             continue
         last_sequence = message["sequence"]
+        seen.add(last_sequence)
         closed = agreement_closed_after is not None and last_sequence > agreement_closed_after
         kind, body = message["type"], message["body"]
         if closed or final["state"] == "ended":
@@ -347,6 +354,42 @@ def evaluate_negotiation(
             outcome = _outcome("ends", "RFQ-8", "max-turns")
         turns.append(outcome)
     return {"turns": turns, "final": final}
+
+
+def evaluate_delivery(session: dict, messages: list, views: dict) -> dict:
+    """Apply each member's settled prefix, then compare the two reported views.
+
+    An arrival includes a local send. The substrate supplies settledThrough,
+    the last sequence whose place is certain, independently of arrival order.
+    """
+    by_sequence = {message["sequence"]: message for message in messages}
+    prefixes = {}
+    results = {}
+    for member, events in views.items():
+        arrived = {}
+        applied = []
+        history = []
+        for event in events:
+            number = event["arrival"]
+            message = by_sequence[number]
+            if not envelope_passes(session, message, 0):
+                raise ValueError("delivery fixtures require authenticated messages")
+            arrived[number] = message
+            through = event["settledThrough"]
+            ready = sorted(n for n in arrived if n <= through and n not in applied)
+            applied.extend(ready)
+            outcome = evaluate_negotiation(session, [arrived[n] for n in applied])
+            history.append(outcome["final"]["state"])
+            if history[-1] == "channel-failed":
+                break
+        prefixes[member] = applied
+        results[member] = {"afterArrival": history, "final": outcome["final"]}
+
+    # Different progress is allowed. Disagreement at a shared position is not.
+    if any(a != b for a, b in zip(prefixes["buyer"], prefixes["seller"])):
+        for result in results.values():
+            result["final"] = {"state": "channel-failed"}
+    return results
 
 
 def unsigned_hash(agreement: Any) -> str | None:

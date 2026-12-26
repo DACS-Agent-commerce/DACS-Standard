@@ -40,6 +40,9 @@ class RfqTurnVectorTests(unittest.TestCase):
         )
 
     def run_vector(self, vector):
+        if vector["surface"] == "delivery":
+            return reference.evaluate_delivery(
+                self.document["sessions"][vector["session"]], vector["messages"], vector["views"])
         if vector["surface"] == "negotiation":
             return self.negotiate(vector)
         final = self.negotiate(self.vectors[vector["negotiation"]])["final"]
@@ -66,7 +69,7 @@ class RfqTurnVectorTests(unittest.TestCase):
 
     def test_every_new_rule_decides_a_vector_or_is_checked_here(self):
         decided = set()
-        for vector in self.document["vectors"]:
+        for vector in self.surface("negotiation") + self.surface("agreement"):
             want = vector["want"]
             decided |= {item["rule"] for item in want.get("turns", [want])}
         self.assertEqual(decided, {f"RFQ-{n}" for n in range(5, 16)})
@@ -176,6 +179,37 @@ class RfqTurnVectorTests(unittest.TestCase):
         spelled = {**accept, "body": {**accept["body"], "acceptedSequence": 2.0}}
         self.assertEqual(
             vector["want"], self.negotiate({**vector, "messages": [*turns, spelled]}))
+
+    def test_witness_arrival_order_fixes_stale_terms(self):
+        """A reader that advances its cursor on arrival drops the delayed revision."""
+        for name, member in (("revision-before-accept", "seller"),
+                             ("revision-before-accept-reversed", "buyer")):
+            vector = self.vectors[name]
+            session = self.document["sessions"][vector["session"]]
+            by_sequence = {m["sequence"]: m for m in vector["messages"]}
+            cursor = 0
+            consumed = []
+            for event in vector["views"][member]:
+                message = by_sequence[event["arrival"]]
+                if reference.envelope_passes(session, message, cursor):
+                    cursor = message["sequence"]
+                    consumed.append(message)
+            wrong = reference.evaluate_negotiation(session, consumed)["final"]
+            self.assertEqual("9", wrong["acceptedTerms"]["price"]["amount"])
+            self.assertEqual(1, wrong["turnCount"])
+            self.assertNotEqual(vector["want"][member]["final"], wrong)
+
+    def test_failed_order_precludes_signing(self):
+        for name in ("authenticated-predecessor", "contradictory-views"):
+            vector = self.vectors[name]
+            for result in self.run_vector(vector).values():
+                self.assertEqual({"state": "channel-failed"}, result["final"])
+                agreement = self.vectors["agreement-may-be-signed"]
+                decision = reference.evaluate_agreement(
+                    self.document["sessions"][vector["session"]], result["final"],
+                    agreement["proposed"], agreed=agreement["agreed"])
+                self.assertFalse(decision["maySign"])
+                self.assertEqual("no-accepted-turn", decision["detail"])
 
     def test_witness_accept_means_last_message_of_the_other_side(self):
         """A reader that ignores acceptedSequence settles stale accepts."""

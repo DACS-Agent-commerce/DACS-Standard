@@ -273,8 +273,8 @@
       ]
     }
   },
-  "count": 85,
-  "hash": "dc72fad528ebf10d12651a0d4548c666f01a10f7ef00c7ac3fe8fddf028f0a03",
+  "count": 91,
+  "hash": "7473d40b3533410c365f31a558180e6ea123e0458121f9cddd83800cc29cc619",
   "vectors": [
     {
       "name": "negotiable-both-band-ends-then-accept",
@@ -7550,6 +7550,716 @@
         "complete": false,
         "rule": "RFQ-13",
         "detail": "artifact"
+      }
+    },
+    {
+      "name": "revision-before-accept",
+      "surface": "delivery",
+      "expected": "reject",
+      "note": "the seller sees its own accept before the revision",
+      "session": "negotiable",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "9",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "hXRvP-v4JWtelAKChcK6TJMnEJlNp7kkQMOyQ0z7fIV7FB6tqOjmnF49LZ8aUWyhiBpQXCDKCzD3msjy3ra2Ag"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 2,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000002,
+          "type": "counter",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "10",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "w54fDIlHtwwObCH22ikeOVGKIAOoDiN6E4Ta_aLCl_kVpTO4Ld9iSywMJWld7lUKqFvvcNN3twXjYtKS9B7oAA"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 3,
+          "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "sentAt": 1900000000003,
+          "type": "accept",
+          "body": {
+            "rfqBodyVersion": "1",
+            "acceptedSequence": 1
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+            "algorithm": "ed25519",
+            "value": "KUrlIba4oEAiqHJEwu5LbpVV8NC6Hp6eyoyTBQEuXGnTuYKAErCH7-3c4PPGoxv2xBNWz0NwXRaPVFJyTY-oDg"
+          }
+        }
+      ],
+      "views": {
+        "buyer": [
+          {
+            "arrival": 1,
+            "settledThrough": 1
+          },
+          {
+            "arrival": 2,
+            "settledThrough": 2
+          },
+          {
+            "arrival": 3,
+            "settledThrough": 3
+          }
+        ],
+        "seller": [
+          {
+            "arrival": 1,
+            "settledThrough": 1
+          },
+          {
+            "arrival": 3,
+            "settledThrough": 1
+          },
+          {
+            "arrival": 2,
+            "settledThrough": 3
+          }
+        ]
+      },
+      "want": {
+        "buyer": {
+          "afterArrival": [
+            "open",
+            "open",
+            "open"
+          ],
+          "final": {
+            "state": "open",
+            "turnCount": 3
+          }
+        },
+        "seller": {
+          "afterArrival": [
+            "open",
+            "open",
+            "open"
+          ],
+          "final": {
+            "state": "open",
+            "turnCount": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "revision-before-accept-reversed",
+      "surface": "delivery",
+      "expected": "reject",
+      "note": "the buyer sees its own revision last",
+      "session": "negotiable",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "9",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "hXRvP-v4JWtelAKChcK6TJMnEJlNp7kkQMOyQ0z7fIV7FB6tqOjmnF49LZ8aUWyhiBpQXCDKCzD3msjy3ra2Ag"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 2,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000002,
+          "type": "counter",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "10",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "w54fDIlHtwwObCH22ikeOVGKIAOoDiN6E4Ta_aLCl_kVpTO4Ld9iSywMJWld7lUKqFvvcNN3twXjYtKS9B7oAA"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 3,
+          "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "sentAt": 1900000000003,
+          "type": "accept",
+          "body": {
+            "rfqBodyVersion": "1",
+            "acceptedSequence": 1
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+            "algorithm": "ed25519",
+            "value": "KUrlIba4oEAiqHJEwu5LbpVV8NC6Hp6eyoyTBQEuXGnTuYKAErCH7-3c4PPGoxv2xBNWz0NwXRaPVFJyTY-oDg"
+          }
+        }
+      ],
+      "views": {
+        "buyer": [
+          {
+            "arrival": 1,
+            "settledThrough": 1
+          },
+          {
+            "arrival": 3,
+            "settledThrough": 1
+          },
+          {
+            "arrival": 2,
+            "settledThrough": 3
+          }
+        ],
+        "seller": [
+          {
+            "arrival": 1,
+            "settledThrough": 1
+          },
+          {
+            "arrival": 2,
+            "settledThrough": 2
+          },
+          {
+            "arrival": 3,
+            "settledThrough": 3
+          }
+        ]
+      },
+      "want": {
+        "buyer": {
+          "afterArrival": [
+            "open",
+            "open",
+            "open"
+          ],
+          "final": {
+            "state": "open",
+            "turnCount": 3
+          }
+        },
+        "seller": {
+          "afterArrival": [
+            "open",
+            "open",
+            "open"
+          ],
+          "final": {
+            "state": "open",
+            "turnCount": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "own-accept-unsettled",
+      "surface": "delivery",
+      "expected": "accept",
+      "note": "only the buyer has a settled accept across a real gap",
+      "session": "negotiable",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "9",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "hXRvP-v4JWtelAKChcK6TJMnEJlNp7kkQMOyQ0z7fIV7FB6tqOjmnF49LZ8aUWyhiBpQXCDKCzD3msjy3ra2Ag"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 3,
+          "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "sentAt": 1900000000003,
+          "type": "accept",
+          "body": {
+            "rfqBodyVersion": "1",
+            "acceptedSequence": 1
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+            "algorithm": "ed25519",
+            "value": "KUrlIba4oEAiqHJEwu5LbpVV8NC6Hp6eyoyTBQEuXGnTuYKAErCH7-3c4PPGoxv2xBNWz0NwXRaPVFJyTY-oDg"
+          }
+        }
+      ],
+      "views": {
+        "buyer": [
+          {
+            "arrival": 1,
+            "settledThrough": 1
+          },
+          {
+            "arrival": 3,
+            "settledThrough": 3
+          }
+        ],
+        "seller": [
+          {
+            "arrival": 1,
+            "settledThrough": 1
+          },
+          {
+            "arrival": 3,
+            "settledThrough": 1
+          }
+        ]
+      },
+      "want": {
+        "buyer": {
+          "afterArrival": [
+            "open",
+            "terms-fixed"
+          ],
+          "final": {
+            "state": "terms-fixed",
+            "turnCount": 1,
+            "acceptedTerms": {
+              "price": {
+                "amount": "9",
+                "currency": "USDC"
+              }
+            },
+            "acceptMessageHash": "8d9fc8f93e7b8205b5dd0b64f6d96cd07fa5fd519d7731f45ddefdb5ec300dd1"
+          }
+        },
+        "seller": {
+          "afterArrival": [
+            "open",
+            "open"
+          ],
+          "final": {
+            "state": "open",
+            "turnCount": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "authenticated-predecessor",
+      "surface": "delivery",
+      "expected": "reject",
+      "note": "2 contradicts the order already applied through 3",
+      "session": "negotiable",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "9",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "hXRvP-v4JWtelAKChcK6TJMnEJlNp7kkQMOyQ0z7fIV7FB6tqOjmnF49LZ8aUWyhiBpQXCDKCzD3msjy3ra2Ag"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 2,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000002,
+          "type": "counter",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "10",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "w54fDIlHtwwObCH22ikeOVGKIAOoDiN6E4Ta_aLCl_kVpTO4Ld9iSywMJWld7lUKqFvvcNN3twXjYtKS9B7oAA"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 3,
+          "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "sentAt": 1900000000003,
+          "type": "accept",
+          "body": {
+            "rfqBodyVersion": "1",
+            "acceptedSequence": 1
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+            "algorithm": "ed25519",
+            "value": "KUrlIba4oEAiqHJEwu5LbpVV8NC6Hp6eyoyTBQEuXGnTuYKAErCH7-3c4PPGoxv2xBNWz0NwXRaPVFJyTY-oDg"
+          }
+        }
+      ],
+      "views": {
+        "buyer": [
+          {
+            "arrival": 1,
+            "settledThrough": 1
+          },
+          {
+            "arrival": 3,
+            "settledThrough": 3
+          },
+          {
+            "arrival": 2,
+            "settledThrough": 3
+          }
+        ],
+        "seller": [
+          {
+            "arrival": 1,
+            "settledThrough": 1
+          },
+          {
+            "arrival": 3,
+            "settledThrough": 3
+          },
+          {
+            "arrival": 2,
+            "settledThrough": 3
+          }
+        ]
+      },
+      "want": {
+        "buyer": {
+          "afterArrival": [
+            "open",
+            "terms-fixed",
+            "channel-failed"
+          ],
+          "final": {
+            "state": "channel-failed"
+          }
+        },
+        "seller": {
+          "afterArrival": [
+            "open",
+            "terms-fixed",
+            "channel-failed"
+          ],
+          "final": {
+            "state": "channel-failed"
+          }
+        }
+      }
+    },
+    {
+      "name": "contradictory-views",
+      "surface": "delivery",
+      "expected": "reject",
+      "note": "the settled views disagree on what followed 1",
+      "session": "negotiable",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "9",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "hXRvP-v4JWtelAKChcK6TJMnEJlNp7kkQMOyQ0z7fIV7FB6tqOjmnF49LZ8aUWyhiBpQXCDKCzD3msjy3ra2Ag"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 2,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000002,
+          "type": "counter",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "10",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "w54fDIlHtwwObCH22ikeOVGKIAOoDiN6E4Ta_aLCl_kVpTO4Ld9iSywMJWld7lUKqFvvcNN3twXjYtKS9B7oAA"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 3,
+          "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "sentAt": 1900000000003,
+          "type": "accept",
+          "body": {
+            "rfqBodyVersion": "1",
+            "acceptedSequence": 1
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+            "algorithm": "ed25519",
+            "value": "KUrlIba4oEAiqHJEwu5LbpVV8NC6Hp6eyoyTBQEuXGnTuYKAErCH7-3c4PPGoxv2xBNWz0NwXRaPVFJyTY-oDg"
+          }
+        }
+      ],
+      "views": {
+        "buyer": [
+          {
+            "arrival": 1,
+            "settledThrough": 1
+          },
+          {
+            "arrival": 2,
+            "settledThrough": 2
+          },
+          {
+            "arrival": 3,
+            "settledThrough": 3
+          }
+        ],
+        "seller": [
+          {
+            "arrival": 1,
+            "settledThrough": 1
+          },
+          {
+            "arrival": 3,
+            "settledThrough": 3
+          }
+        ]
+      },
+      "want": {
+        "buyer": {
+          "afterArrival": [
+            "open",
+            "open",
+            "open"
+          ],
+          "final": {
+            "state": "channel-failed"
+          }
+        },
+        "seller": {
+          "afterArrival": [
+            "open",
+            "terms-fixed"
+          ],
+          "final": {
+            "state": "channel-failed"
+          }
+        }
+      }
+    },
+    {
+      "name": "abort-crosses-accept",
+      "surface": "delivery",
+      "expected": "reject",
+      "note": "the buyer's abort precedes the seller's accept",
+      "session": "negotiable",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "9",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "hXRvP-v4JWtelAKChcK6TJMnEJlNp7kkQMOyQ0z7fIV7FB6tqOjmnF49LZ8aUWyhiBpQXCDKCzD3msjy3ra2Ag"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 2,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000002,
+          "type": "abort",
+          "body": {
+            "rfqBodyVersion": "1",
+            "reason": "withdrawn"
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "4Au8s67Qj0tR0DPIlQYH2XL1ucwAWqToPrllEUMMKUPphYVDnqPEJka2NjuP1iadyq1JcL1eYEyU7EV61SAgCw"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 3,
+          "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "sentAt": 1900000000003,
+          "type": "accept",
+          "body": {
+            "rfqBodyVersion": "1",
+            "acceptedSequence": 1
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+            "algorithm": "ed25519",
+            "value": "KUrlIba4oEAiqHJEwu5LbpVV8NC6Hp6eyoyTBQEuXGnTuYKAErCH7-3c4PPGoxv2xBNWz0NwXRaPVFJyTY-oDg"
+          }
+        }
+      ],
+      "views": {
+        "buyer": [
+          {
+            "arrival": 1,
+            "settledThrough": 1
+          },
+          {
+            "arrival": 2,
+            "settledThrough": 2
+          },
+          {
+            "arrival": 3,
+            "settledThrough": 3
+          }
+        ],
+        "seller": [
+          {
+            "arrival": 1,
+            "settledThrough": 1
+          },
+          {
+            "arrival": 3,
+            "settledThrough": 1
+          },
+          {
+            "arrival": 2,
+            "settledThrough": 3
+          }
+        ]
+      },
+      "want": {
+        "buyer": {
+          "afterArrival": [
+            "open",
+            "ended",
+            "ended"
+          ],
+          "final": {
+            "state": "ended",
+            "turnCount": 1,
+            "endedBy": {
+              "type": "abort",
+              "reason": "withdrawn"
+            }
+          }
+        },
+        "seller": {
+          "afterArrival": [
+            "open",
+            "open",
+            "ended"
+          ],
+          "final": {
+            "state": "ended",
+            "turnCount": 1,
+            "endedBy": {
+              "type": "abort",
+              "reason": "withdrawn"
+            }
+          }
+        }
       }
     }
   ]

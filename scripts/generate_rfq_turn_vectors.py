@@ -641,9 +641,65 @@ def agreement_vectors(negotiations: list[dict]) -> list[dict]:
     ]
 
 
+def delivery_vectors() -> list[dict]:
+    offer = turn(1, "buyer", "offer", price("9"))
+    revision = turn(2, "buyer", "counter", price("10"))
+    accepts = turn(3, "seller", "accept", accept(1))
+    abort = turn(2, "buyer", "abort", reason("withdrawn"))
+
+    def view(*steps):
+        return [{"arrival": n, "settledThrough": through} for n, through in steps]
+
+    ordered = view((1, 1), (2, 2), (3, 3))
+    delayed = view((1, 1), (3, 1), (2, 3))
+    gap = view((1, 1), (3, 3))
+    late = view((1, 1), (3, 3), (2, 3))
+    open_three = {"afterArrival": ["open"] * 3, "final": {"state": "open", "turnCount": 3}}
+    failed = {"state": "channel-failed"}
+    fixed = {
+        "state": "terms-fixed", "turnCount": 1,
+        "acceptedTerms": {"price": offer["body"]["price"]},
+        "acceptMessageHash": message_hash(accepts),
+    }
+    ended = {"state": "ended", "turnCount": 1, "endedBy": {"type": "abort", "reason": "withdrawn"}}
+
+    def delivery(name, note, buyer, seller, buyer_want, seller_want, *, middle=revision,
+                 expected="reject"):
+        return {
+            "name": name, "surface": "delivery", "expected": expected, "note": note,
+            "session": "negotiable",
+            "messages": [offer, middle, accepts] if middle else [offer, accepts],
+            "views": {"buyer": buyer, "seller": seller},
+            "want": {"buyer": buyer_want, "seller": seller_want},
+        }
+
+    invalidated = {"afterArrival": ["open", "terms-fixed", "channel-failed"], "final": failed}
+    return [
+        delivery("revision-before-accept", "the seller sees its own accept before the revision",
+                 ordered, delayed, open_three, open_three),
+        delivery("revision-before-accept-reversed", "the buyer sees its own revision last",
+                 delayed, ordered, open_three, open_three),
+        delivery("own-accept-unsettled", "only the buyer has a settled accept across a real gap",
+                 gap, view((1, 1), (3, 1)),
+                 {"afterArrival": ["open", "terms-fixed"], "final": fixed},
+                 {"afterArrival": ["open", "open"], "final": {"state": "open", "turnCount": 1}},
+                 middle=None, expected="accept"),
+        delivery("authenticated-predecessor", "2 contradicts the order already applied through 3",
+                 late, late, invalidated, invalidated),
+        delivery("contradictory-views", "the settled views disagree on what followed 1",
+                 ordered, gap, {**open_three, "final": failed},
+                 {"afterArrival": ["open", "terms-fixed"], "final": failed}),
+        delivery("abort-crosses-accept", "the buyer's abort precedes the seller's accept",
+                 ordered, delayed,
+                 {"afterArrival": ["open", "ended", "ended"], "final": ended},
+                 {"afterArrival": ["open", "open", "ended"], "final": ended},
+                 middle=abort),
+    ]
+
+
 def render() -> str:
     negotiations = negotiation_vectors()
-    vectors = negotiations + agreement_vectors(negotiations)
+    vectors = negotiations + agreement_vectors(negotiations) + delivery_vectors()
     document = {
         "set": "rfq-turn-bodies-v0.6",
         "spec": "DACS-3 §8.4.2 RFQ-5..RFQ-15",

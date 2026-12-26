@@ -69,7 +69,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`listing-string-length-v0.1.json`](listing-string-length-v0.1.json) | DACS-1 §6.3.4 Listing `max N chars` bounds: Unicode scalar values of the CF-1 (NFC) form | 13 | `fail` / `pass` |
 | [`metered-pricing-v0.3.json`](metered-pricing-v0.3.json) | DACS-3 §8.5.2 MTR-1..MTR-5; DACS-4 §9.4 PricingSpec | 22 | `accept` / `reject` |
 | [`mixed-version-reconciliation-v0.3.json`](mixed-version-reconciliation-v0.3.json) | DACS-5 §10.4.3 mixed-version rule + §10.5.1 authoritative selection | 8 | `fail` / `pass` |
-| [`negotiation-output-v0.6.json`](negotiation-output-v0.6.json) | DACS-3 §8.4.1 / §8.4.2 outputs; §8.6 CA-1 / CA-4 | 20 | `accept` / `reject` |
+| [`negotiation-output-v0.6.json`](negotiation-output-v0.6.json) | DACS-3 §8.4.1 / §8.4.2 outputs; §8.6 CA-1 / CA-4 | 21 | `accept` / `reject` |
 | [`outsider-binding-flooding-v0.3.json`](outsider-binding-flooding-v0.3.json) | DACS-5 §10.4.2 BB-6 authorized-candidate multiplicity + BB-7 side-level exhaustion (round-6 blocker #3) | 11 | `indeterminate` / `pass` |
 | [`payee-destination-binding-v0.1.json`](payee-destination-binding-v0.1.json) | DACS-3 §8.5/§8.6 PayeeBoundAgreementDocument compatibility; DACS-4 §9.5.1 PB-1..PB-3 | 28 | `error` / `fail` / `indeterminate` / `pass` |
 | [`payload-attestation-binding-v0.1.json`](payload-attestation-binding-v0.1.json) | DACS-4 §9.6.3 DPA-1..DPA-9; §9.7; CORE §B.7; Demos §A.3 | 28 | `fail` / `indeterminate` / `pass` |
@@ -1366,14 +1366,20 @@ operational metadata for substrate retrieval and audit.
 
 ### `negotiation-output-v0.6.json` — §8.4.1 / §8.4.2 outputs, §8.6 CA-1/CA-4
 
-Twenty vectors check what `negotiate-fixed-price` and `negotiate-rfq` return for the signed
-agreement they were made from. Both phases are accepted with `agreementHash` alone and with a
-matching `agreementRef`; a separate anchor may also be left out of the output. Each refused
+The 21 vectors cover `negotiate-fixed-price` and `negotiate-rfq`. The output reader checks
+only the CA-4 fields. It does not check the required RFQ `turnCount` (§8.4.2).
+Both phases are accepted with `agreementHash` alone and with a matching `agreementRef`.
+Either phase may omit the reference even if a separate anchor exists. Each refused
 output breaks exactly one rule: a missing, prefixed, upper-case or different `agreementHash`;
 an `agreementRef` without `anchor`, with another `contentHash`, to no anchor, to an anchor that
 is only `accepted`, or to one that holds other content; and an agreement on a failed phase.
-Three vectors add the CA-1 receipt gate: `agreementRef` does not open payment, and a finalized
-commitment does so without it.
+
+Four vectors also check CA-1. The reader takes the commitment handler's `ok` result as
+`payment.commitmentOk` alongside `payment.commitmentReceipt`. Three cases hold
+`commitmentOk: true` fixed. A missing or merely included receipt blocks payment even with
+`agreementRef`. A verified finalized receipt allows payment without that reference.
+The fourth case keeps the same successful negotiation and finalized receipt.
+Payment fails solely because `commitmentOk` is `false`.
 
 `separateAnchors` is the orchestrator's own anchor state and not part of the output. `profile`
 names the candidate version tuple (CORE §11.1.2 condition 5) with a test release pin. The two

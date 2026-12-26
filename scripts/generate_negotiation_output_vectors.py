@@ -8,7 +8,8 @@ DACS-3 §8.6 CA-4 says what these two phases return for the signed agreement:
     agreementRef   optional; names one separate anchor that the orchestrator has
                    verified as Anchored; its contentHash equals agreementHash
 
-Every expected result below is written down from that text, not computed. The
+CA-1 requires both commitment success and a verified finalized receipt for payment.
+Every expected result below is written down from these rules, not computed. The
 reference reader that evaluates the set is in
 ``tests/test_negotiation_output_vectors.py``. The agreements are signed with the
 public test keys of ``run_lifecycle_walkthrough.py``.
@@ -277,21 +278,29 @@ def document() -> dict:
             "agreement-ref-without-commitment-opens-no-payment", "reject", FIXED,
             "The output is valid and carries agreementRef; no commitment receipt exists (CA-1).",
             anchors=[held_anchor(FIXED)], out=output(FIXED, with_ref=True),
-            payment={"commitmentReceipt": None},
+            payment={"commitmentOk": True, "commitmentReceipt": None},
             rejection="commitment-not-finalized",
         ),
         vector(
             "agreement-ref-with-nonfinal-commitment-opens-no-payment", "reject", RFQ,
             "The output is valid and carries agreementRef; the commitment is only included (CA-1).",
             anchors=[held_anchor(RFQ)], out=output(RFQ, with_ref=True),
-            payment={"commitmentReceipt": receipt("included", commitment)},
+            payment={"commitmentOk": True, "commitmentReceipt": receipt("included", commitment)},
             rejection="commitment-not-finalized",
         ),
         vector(
             "hash-only-with-finalized-commitment-opens-payment", "accept", FIXED,
-            "Control: the CA-1 gate passes on the finalized commitment without any agreementRef.",
+            "Commitment succeeds with a finalized receipt. CA-1 passes without agreementRef.",
             anchors=[], out=output(FIXED, with_ref=False),
-            payment={"commitmentReceipt": receipt("finalized", commitment)},
+            payment={"commitmentOk": True, "commitmentReceipt": receipt("finalized", commitment)},
+        ),
+        vector(
+            "failed-commitment-with-finalized-receipt-opens-no-payment", "reject", FIXED,
+            "Negotiation succeeds and the receipt is final, but the commitment handler returns "
+            "ok: false (CA-1).",
+            anchors=[], out=output(FIXED, with_ref=False),
+            payment={"commitmentOk": False, "commitmentReceipt": receipt("finalized", commitment)},
+            rejection="commitment-failed",
         ),
     ]
     return {
@@ -301,13 +310,15 @@ def document() -> dict:
         "profile": PROFILE,
         "description": (
             "What negotiate-fixed-price and negotiate-rfq return for the signed agreement: "
-            "agreementHash always, agreementRef optionally for one separate anchor of it."
+            "agreementHash on success, agreementRef optionally for one separate anchor of it."
         ),
         "decisionModel": (
             "agreements holds the signed agreement of each phase and agreementHashes its §8.6 "
             "step 2 hash. separateAnchors is the orchestrator's own anchor state, not part of the "
             "output; receipt.contentHash is the hash of the content stored there. accept means the "
-            "output is valid and, where payment is present, that the CA-1 receipt gate is open. "
+            "output passes CA-4 and, where payment is present, CA-1 permits payment. "
+            "payment.commitmentOk is the commitment handler's ok result. CA-1 requires true "
+            "and a verified finalized payment.commitmentReceipt. "
             "want.rejection is a descriptive label, not a wire code. "
             "Listing conformance of the agreements (§8.5.2) is outside this set."
         ),

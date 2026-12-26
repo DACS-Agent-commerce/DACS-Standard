@@ -3,7 +3,8 @@
 ``violations`` is a small reference reader. It recomputes the agreement hash
 from the signed agreement and reports every rule an output breaks, so the test
 can show that each negative vector fails at its own rule and at no other. The
-CA-1 payment gate reuses the receipt check of the SR-2 lifecycle vectors.
+CA-1 payment gate checks the commitment handler result and reuses the receipt
+check of the SR-2 lifecycle vectors.
 """
 import base64
 import copy
@@ -106,8 +107,12 @@ def evaluate(vector, agreements):
     found = violations(
         vector["phase"], vector["output"], agreements[vector["phase"]], vector["separateAnchors"]
     )
-    if "payment" in vector and not LIFECYCLE.receipt_is_final(vector["payment"]["commitmentReceipt"]):
-        found.append("commitment-not-finalized")
+    if "payment" in vector:
+        payment = vector["payment"]
+        if payment.get("commitmentOk") is not True:
+            found.append("commitment-failed")
+        if not LIFECYCLE.receipt_is_final(payment["commitmentReceipt"]):
+            found.append("commitment-not-finalized")
     return found
 
 
@@ -225,6 +230,12 @@ class NegotiationOutputVectorTests(unittest.TestCase):
             found = evaluate(vector, self.agreements)
             return not found or (found == ["commitment-not-finalized"] and "agreementRef" in delta(vector))
 
+        def pays_on_finality_alone(vector):
+            changed = copy.deepcopy(vector)
+            if "payment" in changed:
+                changed["payment"]["commitmentOk"] = True
+            return not evaluate(changed, self.agreements)
+
         accepts_accepted = trusts_receipt(state="included", blockRef=True)
         cases = {
             requires_agreement_ref: {
@@ -239,6 +250,7 @@ class NegotiationOutputVectorTests(unittest.TestCase):
                 "agreement-ref-without-commitment-opens-no-payment",
                 "agreement-ref-with-nonfinal-commitment-opens-no-payment",
             },
+            pays_on_finality_alone: {"failed-commitment-with-finalized-receipt-opens-no-payment"},
         }
         for reader, want in cases.items():
             with self.subTest(reader=reader.__name__):

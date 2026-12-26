@@ -13,10 +13,10 @@
       "dacs5": "0.7"
     }
   },
-  "description": "What negotiate-fixed-price and negotiate-rfq return for the signed agreement: agreementHash always, agreementRef optionally for one separate anchor of it.",
-  "decisionModel": "agreements holds the signed agreement of each phase and agreementHashes its §8.6 step 2 hash. separateAnchors is the orchestrator's own anchor state, not part of the output; receipt.contentHash is the hash of the content stored there. accept means the output is valid and, where payment is present, that the CA-1 receipt gate is open. want.rejection is a descriptive label, not a wire code. Listing conformance of the agreements (§8.5.2) is outside this set.",
-  "count": 20,
-  "hash": "c353c8ce56b1cac6e324ce55b3f384a1283c1d4ae56ead574ddfc3350c93630d",
+  "description": "What negotiate-fixed-price and negotiate-rfq return for the signed agreement: agreementHash on success, agreementRef optionally for one separate anchor of it.",
+  "decisionModel": "agreements holds the signed agreement of each phase and agreementHashes its §8.6 step 2 hash. separateAnchors is the orchestrator's own anchor state, not part of the output; receipt.contentHash is the hash of the content stored there. accept means the output passes CA-4 and, where payment is present, CA-1 permits payment. payment.commitmentOk is the commitment handler's ok result. CA-1 requires true and a verified finalized payment.commitmentReceipt. want.rejection is a descriptive label, not a wire code. Listing conformance of the agreements (§8.5.2) is outside this set.",
+  "count": 21,
+  "hash": "cca1e5031e3ea45cb9a58fbcbcd9a5659ebe782aeb9c98380957a61163712154",
   "agreements": {
     "negotiate-fixed-price": {
       "payeeBoundAgreementVersion": "1",
@@ -695,6 +695,7 @@
         }
       },
       "payment": {
+        "commitmentOk": true,
         "commitmentReceipt": null
       },
       "note": "The output is valid and carries agreementRef; no commitment receipt exists (CA-1).",
@@ -739,6 +740,7 @@
         }
       },
       "payment": {
+        "commitmentOk": true,
         "commitmentReceipt": {
           "state": "included",
           "observationDisposition": "established",
@@ -767,6 +769,7 @@
         }
       },
       "payment": {
+        "commitmentOk": true,
         "commitmentReceipt": {
           "state": "finalized",
           "observationDisposition": "established",
@@ -776,7 +779,36 @@
           "contentHash": "45ae888c5db9d06387dc555e420ff5ce388758f2e0f2bf92984b424f969fad98"
         }
       },
-      "note": "Control: the CA-1 gate passes on the finalized commitment without any agreementRef."
+      "note": "Commitment succeeds with a finalized receipt. CA-1 passes without agreementRef."
+    },
+    {
+      "name": "failed-commitment-with-finalized-receipt-opens-no-payment",
+      "expected": "reject",
+      "phase": "negotiate-fixed-price",
+      "separateAnchors": [],
+      "output": {
+        "ok": true,
+        "contextDelta": {
+          "negotiate-fixed-price": {
+            "agreementHash": "2a4fd0720a51fc8acf7b3f4c229f5708b3e7c1bd87f7579f0a544bf36f46429d"
+          }
+        }
+      },
+      "payment": {
+        "commitmentOk": false,
+        "commitmentReceipt": {
+          "state": "finalized",
+          "observationDisposition": "established",
+          "authenticatedEvidence": true,
+          "blockRef": true,
+          "bindingsMatch": true,
+          "contentHash": "45ae888c5db9d06387dc555e420ff5ce388758f2e0f2bf92984b424f969fad98"
+        }
+      },
+      "note": "Negotiation succeeds and the receipt is final, but the commitment handler returns ok: false (CA-1).",
+      "want": {
+        "rejection": "commitment-failed"
+      }
     }
   ]
 }

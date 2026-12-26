@@ -166,7 +166,8 @@ The format used per release:
   separately and returns a matching reference stays conformant within the same
   corrective profile. `AttestationRef`, the agreement types, CA-1, DACS-5
   §10.4.3 and the sealed-envelope phases are unchanged.
-- **Vectors** — `negotiation-output-v0.6` covers both phases.
+- **Vectors** — `negotiation-output-v0.6` covers both phases and checks that CA-1
+  requires both commitment success and a verified finalized receipt for payment.
 
 ### Changed — current-delivery admission corrective boundary
 

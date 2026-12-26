@@ -159,6 +159,9 @@ jobs:
       - name: Verify legacy-agreement admission vectors are deterministic
         run: python3 scripts/generate_legacy_agreement_admission_vectors.py --check
 
+      - name: Verify negotiation-output vectors are deterministic
+        run: python3 scripts/generate_negotiation_output_vectors.py --check
+
       - name: Verify authenticated reputation-window vectors are deterministic
         run: python3 scripts/generate_reputation_authenticated_window_vectors.py --check
 

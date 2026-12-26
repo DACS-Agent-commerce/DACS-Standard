@@ -1292,6 +1292,8 @@ result does not itself assert or prove a producing profile.
 
 CORE v0.3 together with DACS-1 v0.8, DACS-2 v0.6, DACS-3 v0.6, DACS-4 v0.8, and DACS-5 v0.7 declares the same boundary for the DACS-3 channel-message wire (DACS-3 §8.3.3, #349): the historical Demos `ChannelMessage` with its bare-lowercase-hex signature and raw-32-byte-digest `dacs-channelmsg:v1:` framing is replaced by the discriminated `CanonicalChannelMessage` carrying the exclusive `canonicalChannelMessageVersion: "1"` discriminator, the version-1 signature envelope, and the byte-exact `dacs-canonical-channel-message:v1:` plus ASCII lowercase-hex-digest signed-byte framing. The historical wire is archival-only under the explicit `legacy-import` operation; `current-read` refuses it without fallback. The same complete tuple in `PROFILE.md` is the candidate profile for this replacement; these versions do not claim ordinary cross-minor compatibility with a pre-v0.6 channel-message profile.
 
+The same boundary covers the breaking correction to `negotiate-rfq` in DACS-3 v0.6 (§8.4.2 RFQ-5 through RFQ-15). It defines the turn bodies, message order, `maxTurns` count, acceptance and Agreement exchange. The signed envelope, its domain and the profile tuple stay unchanged.
+
 DACS-4 v0.8 also adds the governed legacy-agreement activation boundary
 (LAA-1..LAA-7), and DACS-3 v0.6 / DACS-5 v0.6 apply that checkpoint to
 pay-bearing commitment and bundle/reputation admission. The complete tuple and

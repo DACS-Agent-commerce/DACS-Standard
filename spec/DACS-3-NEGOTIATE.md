@@ -302,7 +302,7 @@ type NegotiateRfqOutput = PhaseHandlerResult & {
 
 1. establish an SR-4 channel between buyerBundle.presentedBy and sellerBundle.presentedBy;
 2. send an initial offer — buyer (or seller, per the negotiate-rfq `rfqInitiator` phase parameter; default `buyer`) sends a turn of type offer with proposed terms;
-3. iterate — each side MAY respond with counter, accept, reject, or abort; iteration continues until an accept that counts under RFQ-9 is received (proceed), reject is received (terminate; counterparty class), abort is received (terminate under §8.3.4), maxTurns is reached under RFQ-8 without such an accept (terminate; counterparty class), or timeoutSec elapses without a response (terminate; counterparty or substrate class);
+3. iterate — each side MAY respond with counter, accept, reject, or abort. Apply messages in RFQ-5 order. Proceed on an accept that counts under RFQ-9. Terminate on reject or exhaustion of `maxTurns` under RFQ-8 (counterparty class), abort (§8.3.4), or expiry of `timeoutSec` without a response (counterparty or substrate class);
 4. construct the AgreementArtifact selected by the listing's commitment phase with `derivedFromPattern: "rfq"` and the agreed terms, including the required payout bindings when payee-bound, then check, sign and send it under RFQ-12..RFQ-15;
 5. collect co-signatures from all parties;
 6. anchor the agreement via SR-2;
@@ -339,9 +339,13 @@ type RfqAbortBody = {                  // type "abort"
 
 These bodies negotiate price and quantity only. The other terms that the Agreement requires come from the pinned Listing as in §8.4.1 step 1. Optional Agreement members keep their own rules in §8.5.
 
-- (RFQ-5) **Three checks.** An `offer` or `counter` gives terms only when it passes the §8.3.3 envelope check, the body check of RFQ-6, and the price check of RFQ-7. A receiver MUST apply them in that order. The body check belongs to `negotiate-rfq`: it changes no envelope result, no historical import, and no other pattern. Before the member that `rfqInitiator` names has sent an authenticated `offer`, no `counter` gives terms, and no `offer` by the other member does. That opening `offer` opens the negotiation even if it gave no terms itself.
-- (RFQ-6) **Closed bodies.** Each body MUST match its type above exactly. A missing, unknown, or wrongly typed member at any depth makes the body invalid. The body is also invalid if `meteredQuantity` is missing for a `metered` Listing or present for any other. `price` is a DACS-4 `PriceTerm` with a positive CD-1 `amount`; `quantity` has the MTR-4 form.
-- (RFQ-7) **Complete price.** A receiver MUST read `price` as the complete price of the negotiated deal, as it would stand in `terms.price`. It is never a difference to an earlier turn, a percentage, or a unit price. Together with `meteredQuantity`, it MUST pass §8.5.2 checks 1 and 2 as Agreement terms would.
+- (RFQ-5) **Message order and checks.** The channel MUST give both members the same sequence order of authenticated messages for this negotiation, including their own sends. It MUST put concurrent sends one after the other. Each member MUST apply RFQ-5 through RFQ-11 only to the settled prefix of that order, in order. A prefix is settled when no further message can precede one in it. Sending an `accept` alone therefore fixes nothing for its sender. The substrate decides how to establish the order. Sequence numbers may skip. A gap alone proves nothing.
+
+  If an authenticated message belongs before one already applied, or a member observes contradictory views of that order, the third condition of §8.3.4 holds. The channel has failed. A member detecting this MUST discard any terms fixed under that order. It MUST NOT sign an Agreement from that state.
+
+  An `offer` or `counter` gives terms only when it passes the §8.3.3 envelope check, the body check of RFQ-6, and the price check of RFQ-7. Each member MUST apply them in that order. The body check belongs to `negotiate-rfq`: it changes no envelope result, no historical import, and no other pattern. Before the member that `rfqInitiator` names has sent an authenticated `offer`, no `counter` gives terms, and no `offer` by the other member does. That opening `offer` opens the negotiation even if it gave no terms itself.
+- (RFQ-6) **Closed bodies.** Each body MUST match its type above exactly. A missing, unknown, or wrongly typed member at any depth makes the body invalid. For `offer` and `counter` only, `meteredQuantity` MUST be present if and only if the pinned Listing is `metered`. `price` is a DACS-4 `PriceTerm` with a positive CD-1 `amount`; `quantity` has the MTR-4 form.
+- (RFQ-7) **Complete price.** A receiver MUST read `price` as the complete price of the negotiated deal, as it would stand in `terms.price`. It is never a difference to an earlier turn, a percentage, or a unit price. Together with `meteredQuantity`, it MUST pass §8.5.2 checks 1 and 2 as Agreement terms would. For a metered total, `price.unit` MUST be absent. The unit belongs in `meteredQuantity.unit`.
 - (RFQ-8) **Failed turns and the count.** An authenticated `offer` or `counter` that fails RFQ-5 gives no terms that can be accepted. Its sequence number stays used. The receiver MAY answer it with `counter`, `reject`, or `abort`.
 
   Until the terms are fixed, every authenticated message counts as one turn toward `maxTurns`, except `reject`, `abort`, and the `accept` that counts. A failed turn, any other `accept`, and a message of a type that this pattern does not use therefore count. The last allowed `offer` or `counter` can still be accepted. One more turn ends the negotiation as `maxTurns` reached. `turnCount` is this count.
@@ -352,10 +356,8 @@ These bodies negotiate price and quantity only. The other terms that the Agreeme
   - `refs.repliesTo`, if present, equals `acceptedSequence`.
 
   An `accept` that does not count settles nothing. It is a turn under RFQ-8.
-- (RFQ-10) **Fixed terms.** The first `accept` that counts fixes the terms. A later `offer`, `counter`, `accept`, or `reject` MUST NOT change them or end the negotiation. The `accept` is not a signed Agreement and commits nobody. Either member MAY still send `abort` until the trusted agreement closure of §8.3.3.
-- (RFQ-11) **End.** An authenticated `reject` ends the negotiation if the terms are not yet fixed. An authenticated `abort` ends it at any time before the trusted agreement closure of §8.3.3. Both do so even when the body is invalid; the receiver MUST then record the reason as `unspecified`. The reason is the sender's own statement. It proves nothing and does not decide `errorClass`, fault, or the DACS-5 outcome.
-
-  An `abort` can cross the last co-signature, so the two members can see different ends. A signed Agreement alone permits no payment before §8.6 completes (CA-1). DACS-5 ST-3 governs withdrawal from the session separately.
+- (RFQ-10) **Fixed terms.** The first `accept` that counts in the RFQ-5 order fixes the terms. This protection applies only while that order holds. A later `offer`, `counter`, `accept`, or `reject` MUST NOT change them or end the negotiation. The `accept` is not a signed Agreement and commits nobody. Either member MAY still send `abort` until it records closure under RFQ-15.
+- (RFQ-11) **End.** An authenticated `reject` ends the negotiation if the terms are not yet fixed. A member MUST apply an authenticated `abort` in RFQ-5 order even when it crosses another message. It ends the negotiation for that member before RFQ-15 closure, even after an `accept` that counts. After closure it has no effect. An invalid body prevents neither end. The member MUST then record the reason as `unspecified`. The reason is the sender's own statement. It proves nothing and does not decide `errorClass`, fault, or the DACS-5 outcome.
 
 **Agreement exchange.**
 
@@ -369,10 +371,16 @@ These bodies negotiate price and quantity only. The other terms that the Agreeme
   - it agrees to every other member that neither the accepted turn nor the pinned Listing fixes. Examples are `terms.rail` where several are accepted, `terms.deadline`, `additionalTerms`, and the optional disclosures.
 
   It MUST NOT sign otherwise.
-- (RFQ-14) **Channel link.** If `derivedFromChannel` is present, it MUST be a non-null object of its §8.5 type. Its `lastMessageHash` MUST be the CH-8 `message_hash` of the `accept` that counted.
+- (RFQ-14) **Channel link.** If `derivedFromChannel` is present, it MUST be a non-null object of its §8.5 type. Its `subnet` MUST equal the session's SR-4 `channelId` exactly. Its `lastMessageHash` MUST be the CH-8 `message_hash` of the `accept` that counted.
 - (RFQ-15) **Co-signature.** Each side MUST verify a received signature over the unsigned bytes that it checked itself under RFQ-13. The complete Agreement carries exactly one signature of each side. A returned Agreement with other unsigned bytes is another Agreement, not a co-signature. A party that has signed an Agreement for a `jobId` MUST NOT sign another one for that `jobId`. It MAY send the same one again. A party that has not signed decides anew under RFQ-13. If the sides do not agree on the same unsigned bytes after one of them has signed, no Agreement for that `jobId` can complete: the negotiation ends without one, by `abort`, by `timeoutSec`, or under DACS-5 ST-3 or ST-9, and a new attempt needs a new `jobId` (DACS-5 §10.3.1).
 
+  Each member MUST record the trusted agreement closure of §8.3.3 when it has verified and durably saved the complete Agreement. This requires both signatures over the bytes it checked under RFQ-13. The second signer MUST do so before sending its answer. The first signer does so on receipt of a valid answer, provided it completes verification and storage before its RFQ-12 timeout. Neither member can close after its negotiation has ended. A repeat of the same Agreement changes no state or timeout. A late answer cannot reopen the negotiation.
+
+  If the answer is lost or crosses an `abort`, one member can have closed while the other has not. Neither signatures nor local closure permit payment without the finalized commitment required by CA-1. DACS-5 ST-3 governs withdrawal from the session.
+
 **Example.** The Listing has `bandCenter` 9.99 USDC and 10 percent on each side, so the band is 8.99 to 10.99. The buyer offers `{ rfqBodyVersion: "1", price: { amount: "8.99", currency: "USDC" } }` as sequence 1. The seller counters with 10.99 as sequence 2. The buyer's `accept` with `acceptedSequence: 2` counts. With `acceptedSequence: 1` it would not, because the counter replaced the offer.
+
+> **Note (non-normative).** A channel can work without a sequencer. Only one member at a time may send an `offer`, `counter` or `accept`. It counts its own message once the other member's acknowledgement or reply shows that it arrived.
 
 > **Note (non-normative).** A reader that skipped an unknown body member would agree to something other than what the sender wrote. The reasons are closed lists because free text could reveal a party's limit. Failed turns and unused message types still count, so nobody can stretch a negotiation with them. A badly formed `reject` or `abort` still ends it, so nobody is kept in a negotiation by a formatting error.
 
@@ -1091,7 +1099,7 @@ For a `pay-alternative` listing, checks 3 and 9 MUST recompute APR-3/APR-4 from 
 
 **Ordering of the `committedAt`-relative checks.** For a newly produced `FinalityCommitmentRecord`, checks 5 and 6 reference the consensus timestamp in its finalized SR-2 receipt (§8.6), which only exists *after* the signed record is submitted. The checks therefore run in two phases:
 
-- **Pre-anchor (§8.6 step 3).** The value-independent checks — currency, price-band, rail, deliverable, pattern, sealed-envelope role direction, and artifact/commit-phase match — gate here. The orchestrator also runs a *provisional* check of the deadline and `notAfter` against the current clock.
+- **Pre-anchor (§8.6 step 3).** The value-independent checks — currency, price-band, rail, deliverable, pattern, sealed-envelope role direction, and artifact/commit-phase match — gate here. Check 10 (claimed replacement) also gates here where applicable. The orchestrator also runs a *provisional* check of the deadline and `notAfter` against the current clock.
 - **Post-finality (authoritative).** Once the finality commitment is finalized, the orchestrator MUST derive `committedAt` from `AnchorReceipt.blockRef.timestamp` and re-evaluate checks 5 and 6. Any consumer/verifier reading that type MUST likewise derive and check the value from the verified receipt; it MUST NOT accept a party- or orchestrator-supplied timestamp as `committedAt`. Historical legacy records follow the CA-8 legacy arm instead.
 
 A finality commitment whose receipt-derived `committedAt`, or a legacy commitment whose CA-8-verified signed `committedAt`, violates either check is invalid.

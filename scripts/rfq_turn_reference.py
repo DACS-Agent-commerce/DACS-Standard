@@ -238,6 +238,8 @@ def price_failure(pricing: dict, terms: dict) -> str | None:
     if kind == "negotiable":
         lower, upper = band(pricing)
         return None if 0 < lower <= amount <= upper else "outside-band"
+    if "unit" in terms["price"]:
+        return "metered-total-with-unit"
     measured = terms["meteredQuantity"]
     if measured["unit"] != pricing["unit"]:
         return "metered-unit-mismatch"
@@ -448,6 +450,8 @@ def agreement_failure(
             isinstance(channel.get(name), str) for name in ("subnet", "lastMessageHash")
         ):
             return "RFQ-14", "derivedFromChannel"
+        if channel["subnet"] != session["channelId"]:
+            return "RFQ-14", "subnet"
         if channel["lastMessageHash"] != final["acceptMessageHash"]:
             return "RFQ-14", "lastMessageHash"
     if not canonical_equal(open_members(agreement), agreed):

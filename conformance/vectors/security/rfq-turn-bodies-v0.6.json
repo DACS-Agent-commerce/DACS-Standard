@@ -273,8 +273,8 @@
       ]
     }
   },
-  "count": 82,
-  "hash": "0c0afdef26a0dbc146dd4be8cb196c22c8d2a71f26ba80b3e366e33c0946275e",
+  "count": 85,
+  "hash": "dc72fad528ebf10d12651a0d4548c666f01a10f7ef00c7ac3fe8fddf028f0a03",
   "vectors": [
     {
       "name": "negotiable-both-band-ends-then-accept",
@@ -483,6 +483,78 @@
             }
           },
           "acceptMessageHash": "a1e96e12597b787d9bacd201bbae03519189f702f537ac856ee7bfdd2bdfcb89"
+        }
+      }
+    },
+    {
+      "name": "metered-reject-keeps-reason",
+      "surface": "negotiation",
+      "expected": "accept",
+      "note": "a metered reject carries a reason without a quantity",
+      "session": "metered",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "25",
+              "currency": "USDC"
+            },
+            "meteredQuantity": {
+              "quantity": "100",
+              "unit": "1k-tokens"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "RXYbazexr0a3YANnwFHILikuR0b5fhpQg6lk6Z9IKUiQqzewop8l8Gztf7VWANho0gX2RsfWj44i7YAa3n0IBQ"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 2,
+          "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "sentAt": 1900000000002,
+          "type": "reject",
+          "body": {
+            "rfqBodyVersion": "1",
+            "reason": "quantity"
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+            "algorithm": "ed25519",
+            "value": "JNGlVfzV_B4a0uWUzMunKZDJxrEN4K35RmuZKUOp-MbsUKkBynfGIh_5_HfP-MS61Tv2u1vqBLDGxoFeYY1oDQ"
+          }
+        }
+      ],
+      "want": {
+        "turns": [
+          {
+            "effect": "gives-terms",
+            "rule": "RFQ-5"
+          },
+          {
+            "effect": "ends",
+            "rule": "RFQ-11"
+          }
+        ],
+        "final": {
+          "state": "ended",
+          "turnCount": 1,
+          "endedBy": {
+            "type": "reject",
+            "reason": "quantity"
+          }
         }
       }
     },
@@ -1377,6 +1449,54 @@
             "effect": "none",
             "rule": "RFQ-7",
             "detail": "currency-mismatch"
+          }
+        ],
+        "final": {
+          "state": "open",
+          "turnCount": 1
+        }
+      }
+    },
+    {
+      "name": "metered-total-with-rate",
+      "surface": "negotiation",
+      "expected": "reject",
+      "note": "only meteredQuantity carries the unit",
+      "session": "metered",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "25",
+              "currency": "USDC",
+              "unit": "per-call"
+            },
+            "meteredQuantity": {
+              "quantity": "100",
+              "unit": "1k-tokens"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "8oLfmz8_kz8xxwOclLJmU8Zedl8aeXA6j9H9DEl8FCi6_HuEqiS-fvpDOKsLoHPWmVBQ9YYT4urJQOvmv-HQBQ"
+          }
+        }
+      ],
+      "want": {
+        "turns": [
+          {
+            "effect": "none",
+            "rule": "RFQ-7",
+            "detail": "metered-total-with-unit"
           }
         ],
         "final": {
@@ -5118,6 +5238,86 @@
         "complete": false,
         "rule": "RFQ-14",
         "detail": "lastMessageHash"
+      }
+    },
+    {
+      "name": "agreement-other-subnet",
+      "surface": "agreement",
+      "expected": "reject",
+      "note": "even an agreed link must name this channel",
+      "session": "negotiable",
+      "negotiation": "negotiable-both-band-ends-then-accept",
+      "agreed": {
+        "terms": {
+          "deliverable": {
+            "deliverableType": "external",
+            "hash": "7f4b6661c6cfa27d98a424cb7f9e80a138c61b14f9e67cac51dc6d9358c31db0"
+          },
+          "deadline": 1900086400000
+        },
+        "generatedAt": 1900000001000,
+        "derivedFromChannel": {
+          "subnet": "other"
+        }
+      },
+      "proposed": {
+        "agreementVersion": "1",
+        "jobId": "01KTY8ZJ00CW7KSECW3FS6PQ0A",
+        "listingRef": {
+          "listingId": "rfq-negotiable",
+          "version": 1,
+          "contentHash": "19dc80df460bb5ec90e8b5d4270adf731a7f2e8b4a6b4025aec28e4206a71183"
+        },
+        "parties": [
+          {
+            "role": "buyer",
+            "bundleHash": "fbe33b8d2608c3f8da14cd938b9cbcffdc708c8534a49b11713fafd88b651d99",
+            "primaryClaim": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "vetRecordRef": {
+              "anchor": {
+                "kind": "storage-program",
+                "locator": "stor-rfq-buyer-vet"
+              },
+              "contentHash": "11de8f674180a7905c606d0b49963a308f6661e800078a355289d5df0559b8a1"
+            }
+          },
+          {
+            "role": "seller",
+            "bundleHash": "c73cdcd83410235fb02bd50fc08249adc36994c7e1bc960c0cf63979fd2c8d67",
+            "primaryClaim": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+            "vetRecordRef": {
+              "anchor": {
+                "kind": "storage-program",
+                "locator": "stor-rfq-seller-vet"
+              },
+              "contentHash": "02316d1d0d9af6c122fb16f118032615efd92e553e0bfdaf7d47132e193a47f1"
+            }
+          }
+        ],
+        "terms": {
+          "deliverable": {
+            "deliverableType": "external",
+            "hash": "7f4b6661c6cfa27d98a424cb7f9e80a138c61b14f9e67cac51dc6d9358c31db0"
+          },
+          "price": {
+            "amount": "10.99",
+            "currency": "USDC"
+          },
+          "deadline": 1900086400000
+        },
+        "derivedFromPattern": "rfq",
+        "derivedFromChannel": {
+          "subnet": "other",
+          "lastMessageHash": "3a6e1be28d1d0f4825e469b3947d0e8d6054ebbe6d5774661e7b12ec41614f8d"
+        },
+        "generatedAt": 1900000001000,
+        "signatures": []
+      },
+      "want": {
+        "maySign": false,
+        "complete": false,
+        "rule": "RFQ-14",
+        "detail": "subnet"
       }
     },
     {

@@ -201,6 +201,8 @@ def negotiation_vectors() -> list[dict]:
     agreed_turns = [TERMS, TERMS, ACCEPTS]
     done = {"accepted": 1, "accepted_by": 2, "counted": 2}
     metered_offer = turn(1, "buyer", "offer", metered("25", "100"))
+    qualified = metered("25", "100")
+    qualified["price"]["unit"] = "per-call"
     unit = price("9.5")
     unit["price"]["unit"] = 1
     nested = price("9.5")
@@ -217,6 +219,10 @@ def negotiation_vectors() -> list[dict]:
             [metered_offer, turn(2, "seller", "counter", metered("5", "10")),
              turn(3, "buyer", "accept", accept(2))],
             agreed_turns, kind="metered", **done),
+        negotiation(
+            "metered-reject-keeps-reason", "a metered reject carries a reason without a quantity",
+            [metered_offer, turn(2, "seller", "reject", reason("quantity"))], [TERMS, ENDS],
+            counted=1, ended=("reject", "quantity"), kind="metered"),
         negotiation(
             "valid-reject-ends", "a reject with a listed reason ends the negotiation",
             [offer, turn(2, "seller", "reject", reason("price"))], [TERMS, ENDS],
@@ -265,6 +271,8 @@ def negotiation_vectors() -> list[dict]:
                 price("0.5"), "RFQ-7", "outside-band"),
         refused("percentage-as-currency", "the currency must be the Listing's",
                 price("10", "%"), "RFQ-7", "currency-mismatch"),
+        refused("metered-total-with-rate", "only meteredQuantity carries the unit",
+                qualified, "RFQ-7", "metered-total-with-unit", "metered"),
         refused("metered-wrong-total", "100 units at 0.25 are 25, not 24.99",
                 metered("24.99", "100"), "RFQ-7", "metered-total-mismatch", "metered"),
         refused("metered-unit-price-as-price", "0.25 is the unit price, not the total",
@@ -564,6 +572,10 @@ def agreement_vectors(negotiations: list[dict]) -> list[dict]:
                   {**good, "listingRef": SESSIONS["metered"]["listingRef"]}, detail="listingRef"),
         agreement("agreement-other-last-message-hash", "this is the hash of the accepted counter",
                   plain, wrong_channel, rule="RFQ-14", detail="lastMessageHash"),
+        agreement("agreement-other-subnet", "even an agreed link must name this channel", plain,
+                  {**good, "derivedFromChannel": {**good["derivedFromChannel"], "subnet": "other"}},
+                  agreed={**agreed_members(), "derivedFromChannel": {"subnet": "other"}},
+                  rule="RFQ-14", detail="subnet"),
         agreement("agreement-without-accepted-turn", "the accept was stale and settled nothing",
                   by_name["stale-accept-after-own-counter"], good, detail="no-accepted-turn"),
         agreement("agreement-after-abort", "the abort ended the negotiation",

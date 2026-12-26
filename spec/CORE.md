@@ -1133,7 +1133,10 @@ signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
   and the other party uses the same value.
   - The verifier MUST issue a challenge only for a participant that its own
     context expects in that session. A message from another party MUST NOT add
-    a participant to a `jobId` that the verifier already knows.
+    a participant to a `jobId` that the verifier already knows. The verifier's
+    operator, or the orchestrator that runs the session, MAY add an expected
+    participant later, through the verifier's own trusted context and before
+    that participant's challenge is issued.
   - A challenge is *open* until its nonce is consumed or its recorded expiry
     has passed. The verifier MUST NOT issue a challenge while it holds an open
     challenge or an admission record for the same `jobId` and CF-3 participant.
@@ -1146,7 +1149,10 @@ signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
   - it intends a session with that verifier under that `jobId`. On first contact
     the `jobId` comes with the first challenge: it then intends a new session
     with that verifier, and its retained session history (JID-2) does not hold
-    that `jobId` yet.
+    that `jobId` yet. When the verifier is an orchestrator, `verifier` is the
+    orchestrator's own claim. The participant answers only if its own trusted
+    context already names that orchestrator for this session; the challenge
+    itself is not evidence of whom the orchestrator represents.
 
   It MUST take `release` and `moduleVersions` from its own configuration, never
   from a message that it received.
@@ -1247,8 +1253,10 @@ signed_bytes     := "dacs-profile-declaration:v1:" || declaration_hash
 > sealed-envelope auction, one bidder on another release costs the seller its
 > session with every other bidder. Before opening such a session, an operator
 > can ask each expected participant for its release commit and complete version
-> tuple, and compare both with its own configured pin. Such an answer only helps
-> to plan the session. It admits nobody and does not replace this exchange.
+> tuple, and compare both with its own configured pin. For a later bidder, it can
+> do so before it adds the bidder, because a refusal under CPA-9 still ends the
+> session for everyone. Such an answer only helps to plan the session. It admits
+> nobody and does not replace this exchange.
 >
 > It is best to finish open sessions before an upgrade changes the configured
 > pin. After the change, the records written before it admit nobody (CPA-8), and

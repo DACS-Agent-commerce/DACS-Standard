@@ -191,16 +191,19 @@ The format used per release:
 
 ### Fixed — undefined acknowledgement in a two-member channel (DACS-3 v0.6)
 
-- **What acknowledges a message** (DACS-3 §8.3.4 items 1–7, §8.12) — §8.3.4
+- **What acknowledges a message** (DACS-3 §8.3.4 CH-14..CH-16, §8.12) — §8.3.4
   required an acknowledgement and no rule defined one. In a channel with two
   members, the other member now acknowledges a message by a later valid message
-  whose `refs.repliesTo` names it, or by a signed `ChannelReceipt`. An
-  acknowledgement covers only the message it names. A validly signed receipt
-  with another `messageHash` is a contradictory view of the channel.
-- **Narrows two open readings** — an implementation must change if it counted a
-  delivery notice from the channel operator alone, or a reply without
-  `refs.repliesTo`. No defined field or rule changes its meaning. The three
-  failure conditions and channels with more members are unchanged.
+  whose `refs.repliesTo` names it, or by a signed `ChannelReceipt`. Only the
+  first read can acknowledge. An indeterminate read uses up that chance. An operator notice
+  alone cannot acknowledge. Proof of exact content requires a receipt under
+  the opening binding. A different receipt key requires a new channel.
+  A verified conflicting hash triggers failure without proving operator fault.
+- **Deadline** (DACS-3 §8.3.4 CH-11..CH-16, `8.4.2–8.4.4, §8.11) — use
+  `timeoutSec` for RFQ and authenticated agreement before opening for sealed
+  channels. Verification must finish by the deadline measured from first
+  submission, including across resends and restarts. Acknowledgement leaves
+  the response timeout unchanged. Channels with more members are unchanged.
 
 ### Changed — legacy agreement activation boundary
 

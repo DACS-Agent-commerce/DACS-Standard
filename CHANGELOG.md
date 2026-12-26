@@ -156,7 +156,7 @@ The format used per release:
 - **The negotiation phase anchors no agreement** (DACS-3 §8.4.1, §8.4.2, §8.6
   CA-4, §8.9, §8.11; CORE §11.1.2) — `negotiate-fixed-price` and `negotiate-rfq`
   no longer have to anchor the agreement artifact. That step contradicted CH-2,
-  §8.2, §8.7 and CA-4. Both phases always return `agreementHash`. The existing
+  §8.2, §8.7 and CA-4. Both phases return `agreementHash` on success (`ok: true`). The existing
   output field `agreementRef` changes from required to optional: it may name one
   separate anchor of the artifact that the orchestrator has verified as Anchored
   (CORE §B.2), and its `contentHash` equals `agreementHash`.

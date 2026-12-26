@@ -1257,9 +1257,14 @@ type AgreementCommitmentRecord = CommitmentRecord | FinalityCommitmentRecord
 - (CA-3) Once either commitment-record type is anchored, its canonical record content is immutable for that `jobId`. A re-commitment that changes that content—including an attempt to replace a legacy record with a finality record or vice versa—MUST be rejected. This does not prohibit CORE §5.1 replacement of the **carrying native transaction** when the replacement carries byte-identical canonical record content at the same logical address and the replacement receipt is independently verified.
 - (CA-4) The agreement artifact itself MAY be anchored separately (publicly or privately). For institutional flows, the agreement artifact is typically NOT anchored on the public chain — only its hash is. Parties retain the agreement artifact off-chain (or encrypted-anchored). For `negotiate-fixed-price` and `negotiate-rfq`:
   - The phase itself anchors nothing for the agreement. The commitment of §8.6 step 6, written by the following commitment phase, is the only agreement record that negotiation and commitment have to put on the chain.
-  - A successful output MUST carry the `agreementHash` of the signed agreement (§8.6 step 2), in the lowercase-hex form of CORE §B.7.
+  - Negotiation succeeds when the negotiation handler returns `ok: true`. On success, the output MUST carry the `agreementHash` of the signed agreement (§8.6 step 2) in the lowercase-hex form of CORE §B.7.
   - It MAY also carry `agreementRef`, naming any one separate anchor, but only when the orchestrator has verified that the agreement is Anchored there (CORE §B.2: `included` or stronger). The reference's `contentHash` MUST equal `agreementHash`, so an anchor whose content does not resolve to that hash under DACS-2 §7.5.2, such as ciphertext, is not named.
-  - DACS-5 §10.4.3 still applies: when the commitment completed, the bundle carries `agreementRef`, and a completed bundle needs the referenced agreement finalized and independently resolvable (CORE §5.1 SR2-9).
+  - DACS-5 §10.4.3 requires `agreementRef` in the bundle after a successful commitment. A completed bundle needs the referenced agreement finalized and independently resolvable (CORE §5.1 SR2-9).
+
+  **Example.** The handler returns `ok: true` with only `agreementHash` under `contextDelta["negotiate-fixed-price"]`. After commitment succeeds, the producer anchors the signed agreement separately. It puts the resulting `agreementRef` in the bundle with `contentHash` equal to the original `agreementHash`.
+
+  > **Note (non-normative).** A future rule for encrypted agreements would need to define who may decrypt and how to verify both the stored ciphertext and the recovered signed agreement.
+
 - (CA-5) A commitment handler MUST enforce the exact five-way phase/artifact
   matrix before signature or listing-term interpretation. It MUST reject every
   off-diagonal pair and MUST NOT coerce an artifact by dropping or renaming a

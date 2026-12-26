@@ -201,9 +201,16 @@ class AcdcVleiVectorTests(unittest.TestCase):
                 if event["d"] in seals and event["credential"] == credential
             }
 
+        # Isolate the Legal Entity registry. The issuer credential's history also seals a delegation.
+        vector = self.vectors["registry-complete-beside-unrelated-seal"]
+        evidence = reference.resolve(vector["input"]["evidence"], self.document["objects"])
+        entity_registry = json.loads(evidence["credentials"]["legalEntity"])["ri"]
+
         def every_seal_needs_an_event(record, registry, credential, seals):
             shown = {event.get("d") for event in returned(record)}
-            return registry_events(record, registry, credential, seals) if seals <= shown else None
+            if registry == entity_registry and any(re.fullmatch(r"TEST-[A-Za-z0-9_-]{43}", s) for s in seals - shown):
+                return None
+            return registry_events(record, registry, credential, seals)
 
         def altered(event):
             return event.get("d") != identifier(event)

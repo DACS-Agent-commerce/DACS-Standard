@@ -719,7 +719,7 @@ def state_vectors(base: dict) -> None:
     add_check("registry-two-sealed-versions", "fail", fail(7), state,
               "Two sealed events share the first position, so the registry's events don't follow each other.")
     world = World()
-    world.qualified.append(["TEST-seal-of-something-else"])
+    world.qualified.append([test_identifier({"d": "", "label": "TEST ONLY unrelated"})])
     add_check("registry-complete-beside-unrelated-seal", "pass", [], world.evidence(),
               "The issuer's history also seals something that no returned event states. Nothing ties that seal to this registry, whose events are all returned.")
     registry_order_vectors()

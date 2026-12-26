@@ -4,7 +4,7 @@
  "tier": "candidate",
  "description": "Test-only model: identifiers are SHA-256 over JSON, not real self-addressing identifiers, and key events are plain JSON. The set checks the DACS rules, not ACDC, KERI or CESR encodings. All keys, identifiers, credentials and LEIs are made for this set.",
  "count": 196,
- "hash": "ca870c87e7c7bd2a87d09be4a8f34005d20968abb2d246b0df73e17f7cefc5d5",
+ "hash": "48ae93c7afc60b2e0974c43d8c16d6f8a52bcca0aec1d562092de92a118b6666",
  "vectors": [
   {
    "name": "valid-chain",
@@ -5967,7 +5967,7 @@
        "$object": "6dca936e16cd9843a7077a277fc387efdcadb0e6d82c1c71a5b125ab1074d7d2"
       },
       "TEST-vr4Nek1ypYovEnxHwEL4Pbo5fMAPhDfxFh7jo8SMxpM": {
-       "$object": "a8dbdd33c41279de019b56e63a3a980ed8f3a4fcc7018d1e9fa5c968ea435578"
+       "$object": "d85b5390add30b8dd0baa77a01aa0ca3bf22c796b4705a6d2fc64edb86c0a6c5"
       }
      },
      "registries": {
@@ -11968,17 +11968,6 @@
     }
    ]
   },
-  "300b9a49df6b14666436cef21cab962aaa8d2775fd71657c5d7eda562a16ba7f": [
-   {
-    "$object": "d21d720e9bce75d83edacfc144b1978d9d96e08b6ada279c1560fbeaa1deb7e5"
-   },
-   {
-    "$object": "7f7c392a65265c4ddf698dd853633a4f05cb62d6aef1efb46bb568f16242c9a4"
-   },
-   {
-    "$object": "ea8c34dd49247da02d227dd1cd3bfbcd3e8fca42446eb3ed4383d2b2ca481d12"
-   }
-  ],
   "305884463eeddedcb151e5b24892c337acf6500cec9d764ca181f13f5409a961": [
    {
     "$object": "143b87912ff937a690251142eb6fb3081abca223a2a302e2a6e41d141e736297"
@@ -12812,6 +12801,40 @@
    "events": {
     "$object": "3da7d8c323fde0bda1c8c7a11248aa517ff503818669e6d833f39c6fe0f36c9b"
    }
+  },
+  "4d81b4fa485c9a7c2e8d5c7105b37c72eed8fd3914a2dbed5149ca21f319f566": {
+   "controller": "TEST-vr4Nek1ypYovEnxHwEL4Pbo5fMAPhDfxFh7jo8SMxpM",
+   "position": 2,
+   "prior": "TEST-GIR44Xuga6lQ9lO7lwPl0MyotGrC_0MvZyZPfriyrvI",
+   "seals": [
+    "TEST-6oDzViEpw-9jL7y8gqzx8zF1rE2rOEIHl2PKhICmD4M"
+   ],
+   "witnesses": [
+    "b241122e8bfdce910eb89aecc655a536e9ae8989b6c6968971562ebd70e465b0",
+    "76f34a8047b59d8af82f53a5efc3081a8eb0bc80fff35d7191fd4c234dc7f4be"
+   ],
+   "witnessThreshold": 2,
+   "d": "TEST-cJFRlJPEinnf0FTOy4vK1X2hp1QeL-wKFpcpE6YAVBg",
+   "signatures": [
+    {
+     "keyIndex": 0,
+     "value": "h-klJ7ex2wwLpEDB3ARKzL6KzEwtwJi2GUr57-kjNlfvrxqlnkG4R9vZIiqW_1SA1oYGKpzaAcodK3XpmuBEDw"
+    },
+    {
+     "keyIndex": 1,
+     "value": "NxAo30j72mYHgD_UXPpt2yNgxJeCnl_KX0SonPw_NuXbGk29E-V1Tu9Nt0VhUgmid4KGmNsypZQF3nPrHzOBCQ"
+    }
+   ],
+   "witnessSignatures": [
+    {
+     "keyIndex": 0,
+     "value": "4CuVFtPM3SQfnf9vJHKlFKfGQI2RE1r7LOp9BgHgKVDERkwiGF9m4Klkv8KNopN1nAWFwAtW05n0xmjzzVsGAw"
+    },
+    {
+     "keyIndex": 1,
+     "value": "9DUZNDyBix3vao9YVuJLUO48cG5EYVC-9LTC5rMM0Fr3MTL4uc3lbStyvUUN4_TQLMFTO_JCgHGXXBaaoMhjDw"
+    }
+   ]
   },
   "4d833f8f5f0f07f7d6e5decb731f156c4c572fa7f19ce27a8c24d2c091025882": {
    "controller": "TEST-s118TdJniNMQ6Bs_zfWslp9KktfDnbZWqSBdjVB0PAQ",
@@ -15682,14 +15705,6 @@
    "credential": "TEST-tTpyvlTr1GZ-L2WI0WicQ-hQrksTJ5a7GifPO-4_HW4",
    "type": "issued"
   },
-  "a8dbdd33c41279de019b56e63a3a980ed8f3a4fcc7018d1e9fa5c968ea435578": {
-   "readAt": 1799999940000,
-   "readBy": "verifier",
-   "readable": true,
-   "events": {
-    "$object": "300b9a49df6b14666436cef21cab962aaa8d2775fd71657c5d7eda562a16ba7f"
-   }
-  },
   "a935207a8502ba4b2b080f1ce193a92138d2ac601986bc773ce4b940a0e66469": {
    "controller": "TEST-s118TdJniNMQ6Bs_zfWslp9KktfDnbZWqSBdjVB0PAQ",
    "position": 0,
@@ -16852,6 +16867,14 @@
     "$object": "88b5aca5742180cfd4695180c598e68be20bcf29eafa6484eee4b91f1d0d5a96"
    }
   },
+  "d85b5390add30b8dd0baa77a01aa0ca3bf22c796b4705a6d2fc64edb86c0a6c5": {
+   "readAt": 1799999940000,
+   "readBy": "verifier",
+   "readable": true,
+   "events": {
+    "$object": "f754dfc53dd50b13c07adf2efacb098d23b64623534c40e0cae11519f32737d5"
+   }
+  },
   "d873766ab4f6b479a02ca4f374bd1c03e00c440af6f19b6a75ce453e5fb02dac": [
    {
     "$object": "d21d720e9bce75d83edacfc144b1978d9d96e08b6ada279c1560fbeaa1deb7e5"
@@ -17125,40 +17148,6 @@
    "events": {
     "$object": "e7665f2901b654db8321b69d0dd2ba38ea972587782ffe25a9b25461be55e7be"
    }
-  },
-  "ea8c34dd49247da02d227dd1cd3bfbcd3e8fca42446eb3ed4383d2b2ca481d12": {
-   "controller": "TEST-vr4Nek1ypYovEnxHwEL4Pbo5fMAPhDfxFh7jo8SMxpM",
-   "position": 2,
-   "prior": "TEST-GIR44Xuga6lQ9lO7lwPl0MyotGrC_0MvZyZPfriyrvI",
-   "seals": [
-    "TEST-seal-of-something-else"
-   ],
-   "witnesses": [
-    "b241122e8bfdce910eb89aecc655a536e9ae8989b6c6968971562ebd70e465b0",
-    "76f34a8047b59d8af82f53a5efc3081a8eb0bc80fff35d7191fd4c234dc7f4be"
-   ],
-   "witnessThreshold": 2,
-   "d": "TEST-gmeFmSK_GVXudADRA9nTDY0sy3WNre1DLJJt2zLxekI",
-   "signatures": [
-    {
-     "keyIndex": 0,
-     "value": "KlEvnfkQOlC2LTNhhVHtAwEToyRxuSeomkWdcbcMGU1OMdTpxN2NzItQ8inrQr6rrlG8lek1WdY9Aj9BH6zMCw"
-    },
-    {
-     "keyIndex": 1,
-     "value": "bNcz0cwViQ7lPJfiPETKl-2T8W-f6g4Rls1Gc_P77HGpw_gwLKIfxsFsMjRs6jUmX_i5hU8Dfkvi93pS7VRzBA"
-    }
-   ],
-   "witnessSignatures": [
-    {
-     "keyIndex": 0,
-     "value": "575dfEDcHOSX-ZJ2mnFGbuG59y5mVsSsm9Jf0vpVOzXacfsQuKUErLayzDFZwSLvkZz0QKAZxMc6F8r1cUDtCA"
-    },
-    {
-     "keyIndex": 1,
-     "value": "jXXrAMAvL7eLSBPF3x-rAIJn6QnuTr1UZoFgT_M2vO4J8uwUB9jt3qVhsKnm7kqZgne8ZWxl77CRe6CcVZJ-Aw"
-    }
-   ]
   },
   "ede14317160d4a50c76555682c8748108c41810bdf8a4e91db7fd6cc967c5ba2": [
    {
@@ -17528,6 +17517,17 @@
     "$object": "691a1c75066f9572163130f5d0ea6eb06b6e67ef1c0d76cca55d9c2220de2a91"
    }
   },
+  "f754dfc53dd50b13c07adf2efacb098d23b64623534c40e0cae11519f32737d5": [
+   {
+    "$object": "d21d720e9bce75d83edacfc144b1978d9d96e08b6ada279c1560fbeaa1deb7e5"
+   },
+   {
+    "$object": "7f7c392a65265c4ddf698dd853633a4f05cb62d6aef1efb46bb568f16242c9a4"
+   },
+   {
+    "$object": "4d81b4fa485c9a7c2e8d5c7105b37c72eed8fd3914a2dbed5149ca21f319f566"
+   }
+  ],
   "f7640c37c351c32a66791502055b6e7cdaacd9cd7bcc11989f4fc21184e8a8fa": {
    "readAt": 1800000000000,
    "readBy": "verifier",

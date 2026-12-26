@@ -52,7 +52,7 @@ On Demos, L2PS (Layer-2 Privacy Subnets) is the SR-4 implementation. Channel ses
 
 For v0.1, subnet membership MUST be bindable to the participants’ CCI primary claims, so that channel-message signatures verify against the same key that holds value on-chain and the agreement commitment anchor’s parties match the channel members. Until CCI-keyed membership ships, implementations MAY use a binding-proof step: each participant signs an "L2PS subnet X membership = CCI Y" attestation with their CCI primary key, anchored as a Storage Program before negotiation begins.
 
-Other substrates MAY implement SR-4 via TEE-based confidential channels, zk-based privacy circuits, or permissioned-overlay networks bound to public-chain identity, provided they satisfy CH-1 through CH-10. DACS-3 does not standardise the SR-4 transport, routing, or confidentiality envelope — those remain substrate choices — but it does standardise the signed DACS message carried inside that transport.
+Other substrates MAY implement SR-4 via TEE-based confidential channels, zk-based privacy circuits, or permissioned-overlay networks bound to public-chain identity, provided they satisfy CH-1 through CH-16. DACS-3 does not standardise the SR-4 transport, routing, or confidentiality envelope — those remain substrate choices — but it does standardise the signed DACS message carried inside that transport.
 
 #### 8.3.3 Message envelope (substrate-independent)
 
@@ -213,6 +213,90 @@ A member MUST treat the channel as failed when any of the following holds:
 
 On detected failure, the member MAY send an abort message (best-effort), abandon the channel, and record the failure in the session record (DACS-5) with classification counterparty or substrate as appropriate. An abort terminates the channel and the Negotiate phase. The abort message’s signed envelope MAY be anchored via SR-2 as an audit artifact. The phase returns PhaseHandlerResult with ok: false and an error class.
 
+**Acknowledgement in a channel with two members.** In a channel with two
+members, the quorum for a message is the other member; for a larger channel,
+the quorum is not defined further here. Either a reply under item 1 or a
+`ChannelReceipt` under item 2 suffices for delivery.
+
+- (CH-11) **Duration.** Each pattern using a two-member channel MUST specify
+  a positive acknowledgement duration or require both members to agree on one
+  before opening. They MUST authenticate that agreement in the same way as the
+  rest of the session. They MUST NOT open the channel without a duration.
+  This duration is the liveness bound for the first failure condition above.
+- (CH-12) **Deadline.** The sender MUST measure that duration on a monotonic
+  clock from first submission of the message to the channel. Resubmission
+  never resets the timer. The sender MUST count an otherwise valid
+  acknowledgement if and only if verification finishes at or before the deadline.
+  A late acknowledgement never reverses a timeout. Acknowledgement stops only
+  this timer. Any response timeout, including RFQ-4, runs independently.
+- (CH-13) **Restart.** After a restart the sender MUST account for at least
+  the elapsed time since first submission, including downtime, even if the
+  monotonic clock starts anew. If the sender cannot establish that the deadline
+  is still open, it MUST treat it as passed.
+
+```
+type ChannelReceipt = {
+  channelReceiptVersion: "1"           // exclusive receipt discriminator
+  channelId: string                    // channelId of the received message
+  sequence: number                     // positive CF-5 safe integer; that message's sequence
+  messageHash: string                  // 64 lowercase hex; that message's CH-8 message_hash
+  receiver: ClaimReference             // acknowledging member's primary claim
+  signature: ChannelMessageSignature   // the §8.3.3 envelope
+}
+
+receipt_hash := lowercase_hex(sha256(UTF8(JCS(receipt_without_signature))))
+signed_bytes := UTF8("dacs-channel-receipt:v1:") || ASCII(receipt_hash)
+```
+
+1. (CH-14) **Reply.** A reply is a later message in the channel whose `sender` is the
+   other member and whose `refs.repliesTo` equals the `sequence` of the
+   acknowledged message. It acknowledges that message only if its first
+   `current-read` (§8.3.3) accepts it by the CH-12 deadline, even when the
+   pattern gives it no other effect. Any other first result, including
+   `indeterminate`, exhausts that reply's chance to acknowledge. A later read
+   may accept the envelope but MUST NOT acknowledge the message. A separate
+   receipt can still acknowledge it by the same deadline.
+2. **Receipt.** A member MAY send a receipt for any message it received, an
+   `abort` included; a receipt does not reopen a closed channel. It is a separate
+   closed object, not a channel message: it uses no sequence number and needs no
+   receipt itself. Except for an `abort`, a member SHOULD send a receipt in time
+   for verification by the CH-12 deadline unless it expects the sender to
+   verify an acknowledging reply by that deadline.
+3. (CH-15) **Receipt checks.** The member who waits MUST NOT count a receipt as an
+   acknowledgement unless all of the following hold:
+   - the receipt has exactly the members above, each well-formed, with
+     `channelReceiptVersion: "1"` and both claims in CF-2 canonical byte form;
+   - `channelId`, `sequence`, and `messageHash` equal those of the message this
+     member sent, taken from its own record;
+   - `receiver` and `signature.signer` each identify the other member under CF-3;
+   - the signature verifies over `signed_bytes` with the algorithm and key
+     from that member's authenticated CH-7 binding at channel opening.
+
+   Using a different receipt key requires a new channel. DACS-1 revocation
+   rules and CH-7 verification of channel messages remain unchanged.
+4. **Results.** The order of §8.3.3 applies. A malformed receipt is `error`. A
+   proven contradiction, an algorithm mismatch included, is `fail` even without
+   key bytes; so is an invalid signature. Otherwise an unavailable membership
+   binding or key is `indeterminate`. Each of these leaves the message
+   unacknowledged, as a missing receipt does, and none proves who is at fault.
+5. **Scope.** An acknowledgement covers only the message it names. A later
+   sequence number does not prove receipt of an earlier message, because
+   sequence numbers may skip (§8.3.3).
+6. (CH-16) **Meaning.** A reply states that the member received a message with
+   that `sequence`. A member needing proof of the exact unsigned CH-8 content, for
+   example a sealed bid commitment, MUST require a receipt matching `messageHash`.
+   A validly signed receipt from the other member with the same
+   `channelId` and `sequence` but another `messageHash` is no acknowledgement. It
+   triggers the third failure condition above but does not establish operator
+   fault. A receipt is not an acceptance, a response under the per-pattern
+   timeout or RFQ-4, an agreement signature, or evidence of time.
+7. **Channel operator.** A delivery notice from the channel operator alone is
+   not an acknowledgement, because the operator is not a member of the quorum.
+
+**Example.** A sender constructs a message at 0 s, submits it at 2 s and
+resends it at 8 s. With a 10 s duration, verification at 11 s or 12 s counts.
+Verification at 13 s is late.
+
 ### 8.4 Negotiation patterns
 
 The closed v0.x set at this revision. Each is a DACS-3 phase type with a phase-handler contract.
@@ -268,6 +352,7 @@ Listings using auto-accept MUST publish the AutoAcceptCommitment alongside the l
 #### 8.4.2 negotiate-rfq
 
 Bounded multi-turn offer-and-counter exchange in a private channel.
+The CH-11 acknowledgement duration is `timeoutSec` seconds for each message.
 
 ```
 type NegotiateRfqInput = {
@@ -375,6 +460,8 @@ Exactly one contextDelta key is present on success, and it MUST equal the phase 
 **Procedure.** The orchestrator MUST:
 
 1. **Channels** — establish SR-4 channels between the seller and each bidder.
+   Each pair uses the authenticated agreement under CH-11 to set the
+   acknowledgement duration before opening. This step also applies to §8.4.4.
 2. **Bidder commit phase** (before commitDeadline) — each bidder constructs a bid and a fresh salt (per SE-7) and computes:
 
    `bidHash = sha256("dacs-sealed-bid:v1:" || sha256(canonical_JCS(bid)) || salt)`
@@ -1359,7 +1446,7 @@ A DACS-1 listing’s pipeline declares which negotiation pattern is used. Each P
 
 | Role | Requirements |
 | --- | --- |
-| Channel implementation | CH-1 through CH-10; current message/signature wire; strict historical import; failure detection |
+| Channel implementation | CH-1 through CH-16; current message/signature wire; strict historical import; failure detection |
 | negotiate-fixed-price | §8.4.1 procedure; signature collection; SR-2 anchoring |
 | negotiate-rfq | §8.4.2 procedure; RFQ-1 through RFQ-4; channel turn timeouts |
 | negotiate-sealed-envelope / negotiate-sealed-envelope-procurement | §8.4.3 procedure; SE-1 through SE-9; deterministic selection; rule-ref content-hash binding; mode-bound role assignment; same-bidder commit authority |
@@ -1408,11 +1495,17 @@ entry to CORE IBH-1..IBH-6. An older reader refuses those phases and artifacts
 as unsupported; a current reader refuses an old artifact when the caller or
 signed Listing explicitly requires the stronger contract.
 
+**Channel acknowledgement.** `ChannelReceipt` (§8.3.4) is a new artifact type;
+`CanonicalChannelMessage`, its `type` set, and its signature domain are
+unchanged. A timely reply under CH-14 suffices for delivery. Proof of exact
+content requires a receipt under CH-16. A reader that does not know the type
+refuses it as unsupported and leaves the message unacknowledged by it.
+
 **Institutional RFQ workflows.** A negotiate-rfq run maps to existing bilateral RFQ as a Bloomberg-chat RFQ maps to a Symphony RFQ: same semantic shape, different transport (the SR-4 channel). Existing desks wrap their negotiation logic as a DACS-3 phase without changing it.
 
 **Sealed-bid government procurement.** negotiate-sealed-envelope-procurement covers FAR Part 14's commit-then-reveal with cryptographic commitment (vs physical envelopes); the selection-rule abstraction (lowest-price / first-acceptable / rule-ref) covers FAR's "lowest responsive responsible bidder" and "best value". EU/UK equivalents map similarly.
 
-**Off-chain negotiation systems.** An existing RFQ system / procurement portal / B2B negotiation tool MAY serve as the SR-4 channel provided it satisfies CH-1..CH-10. Its transport remains private to that system, but current DACS messages carried through it use the CH-7/CH-8 wire; the public-chain binding and agreement shape are the other DACS-3 additions.
+**Off-chain negotiation systems.** An existing RFQ system / procurement portal / B2B negotiation tool MAY serve as the SR-4 channel provided it satisfies CH-1..CH-16. Its transport remains private to that system, but current DACS messages carried through it use the CH-7/CH-8 wire; the public-chain binding and agreement shape are the other DACS-3 additions.
 
 **ERC-8183 escrow.** A DACS-3 agreement whose `terms.rail` is an EVM rail MAY reference an ERC-8183 escrow as the settlement vehicle; the DACS-4 rail definition carries the contract address.
 
@@ -1420,7 +1513,7 @@ signed Listing explicitly requires the stronger contract.
 
 ### 8.12 Security considerations
 
-**Channel-operator censorship.** *Threat:* the SR-4 channel operator drops messages, preventing a party from responding within the timeout. *Mitigation:* CH-4 mandates liveness detection. Members observing missed deliveries (no acknowledgement from a quorum) MUST treat the channel as failed. On Demos, Private Negotiation provides per-message acknowledgements; equivalent SR-4 implementations on other substrates SHOULD do the same.
+**Channel-operator censorship.** *Threat:* the SR-4 channel operator drops messages, preventing a party from responding within the timeout. *Mitigation:* CH-4 mandates liveness detection. Members observing missed deliveries (no acknowledgement from a quorum) MUST treat the channel as failed. On Demos, Private Negotiation provides per-message acknowledgements; equivalent SR-4 implementations on other substrates SHOULD do the same. In a channel with two members, §8.3.4 defines what acknowledges a message; a delivery notice from the channel operator alone does not.
 
 **Channel-operator forking.** *Threat:* the channel operator shows different views to different members, creating mutual misunderstanding. *Mitigation:* channel message envelopes carry monotonic sequence numbers and signatures; members SHOULD periodically exchange "current state" attestations and detect forks. SR-4 implementations are expected to provide a tamper-evident message log.
 

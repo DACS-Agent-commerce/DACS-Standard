@@ -1,0 +1,2645 @@
+{
+  "set": "channel-receipt-v0.6",
+  "spec": "DACS-3 §8.3.4 + CORE §B.7 (acknowledgement in a two-member channel)",
+  "decisionModel": "§7.5.1 four-value result; only pass acknowledges sentMessage; failedChecks names every check that decided the result",
+  "count": 54,
+  "hash": "0f12722877be7d1121a6f3161b0fb09fa479ba9e1e8a825b2be2bf15ccdaec86",
+  "vectors": [
+    {
+      "name": "reply-acknowledges",
+      "expected": "pass",
+      "failedChecks": [],
+      "note": "a later message of the other member that names the sent message",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "answersMessage": true,
+      "reply": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 2,
+        "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "sentAt": 1900000001000,
+        "type": "counter",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "refs": {
+          "repliesTo": 1
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "wPdP4orknF3XsprCQN9ogIbbwNWQnhRF0o9fV5cZk7CPsbpUkp3xH0nbHMG_1XdP_BWKEDzkqpTxL-w8yJIbBw"
+        }
+      }
+    },
+    {
+      "name": "reply-without-pattern-effect-acknowledges",
+      "expected": "pass",
+      "failedChecks": [],
+      "note": "an offer has no effect after a sealed-envelope commit, but it still shows receipt",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "sealed-envelope-commit",
+        "body": {
+          "bidHash": "abababababababababababababababababababababababababababababababab"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "Dgm3oTSuD57xi7EoSLkiupq2bV6R1cbOjgJOgbxjZsFe1WuwaWNBgniiUJi3tOj7IMH2pwTQoCayRiXzEGDcCw"
+        }
+      },
+      "reply": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 2,
+        "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "sentAt": 1900000001000,
+        "type": "offer",
+        "body": {},
+        "refs": {
+          "repliesTo": 1
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "8JaDI7d_EfgvqkTKmEbS8nDTQwOLkqyOEsnres-2sCaDStSECRHYozx9-Guo6968pqmu1Hvt-pihx2GE4qQmDw"
+        }
+      }
+    },
+    {
+      "name": "reply-without-replies-to",
+      "expected": "fail",
+      "failedChecks": [
+        "repliesTo"
+      ],
+      "note": "a valid counter answers the offer but names no message",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "answersMessage": true,
+      "reply": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 2,
+        "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "sentAt": 1900000001000,
+        "type": "counter",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "u_UYYw0-kr6PSUS1GlMFSdr_uQKSwWI2WduJloAV3IT7NYy650_K5o_SJV5FCqQsFTVp2LFIUmObuMBBfmOsBw"
+        }
+      }
+    },
+    {
+      "name": "reply-names-another-message",
+      "expected": "fail",
+      "failedChecks": [
+        "repliesTo"
+      ],
+      "note": "a reply to message 3 does not acknowledge message 1",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "reply": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 4,
+        "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "sentAt": 1900000001000,
+        "type": "counter",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "refs": {
+          "repliesTo": 3
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "5jf3dmxskYFAYcZ_jwef1lY4TX_hRgZAcn9RNCZGMw8lQBaTm0zf_2A0QG5fQWnREnrTPueJIblQdK_CRBOLBQ"
+        }
+      }
+    },
+    {
+      "name": "reply-not-later",
+      "expected": "fail",
+      "failedChecks": [
+        "envelope"
+      ],
+      "note": "sequence 2 is not later than message 3, although it names it",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 3,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "zzggzZ3PJDt_H49xjQD0WWdjWsoYhfsF1uPni8oZWEqh3Q4JrOP1e0oQirhcb9qoDak0pBm8dYr3UG4uq9yhAw"
+        }
+      },
+      "reply": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 2,
+        "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "sentAt": 1900000001000,
+        "type": "counter",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "refs": {
+          "repliesTo": 3
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "XBuAd8uMUJeNBiMPIg1LZtqVuPNLLXCkt43dlD2-fEK-0OPLOawK7bFvdMojbZC3um8C0eNjYM8L3ICrIya8Dg"
+        }
+      }
+    },
+    {
+      "name": "reply-delayed",
+      "expected": "fail",
+      "failedChecks": [
+        "envelope"
+      ],
+      "note": "the reply of reply-acknowledges, first read after message 3 of the same member",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "alreadyRead": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349-pair",
+          "sequence": 3,
+          "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "sentAt": 1900000001000,
+          "type": "counter",
+          "body": {
+            "currency": "DEM",
+            "price": "12"
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+            "algorithm": "ed25519",
+            "value": "Qi9rUcD60WVodbLkZMGZ3gXP7CdmIy7pQxNCa9AgVzkLmAMtuZzalcyAY2Rapipo9SNGMl5v4_wPfgA3NJ99Ag"
+          }
+        }
+      ],
+      "reply": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 2,
+        "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "sentAt": 1900000001000,
+        "type": "counter",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "refs": {
+          "repliesTo": 1
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "wPdP4orknF3XsprCQN9ogIbbwNWQnhRF0o9fV5cZk7CPsbpUkp3xH0nbHMG_1XdP_BWKEDzkqpTxL-w8yJIbBw"
+        }
+      }
+    },
+    {
+      "name": "reply-null-refs",
+      "expected": "error",
+      "failedChecks": [
+        "envelope"
+      ],
+      "note": "a present refs member must be an object",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "reply": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 2,
+        "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "sentAt": 1900000001000,
+        "type": "counter",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "refs": null,
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "RzSzIZROS-sNmPUyKkVmLzW1ewbvqs5IzFK3t7r2gYs_iFreh5_iMVjCfG_AQZ9-CVXHVMDi4EsygQDWrk8bDQ"
+        }
+      }
+    },
+    {
+      "name": "reply-invalid-signature",
+      "expected": "fail",
+      "failedChecks": [
+        "envelope"
+      ],
+      "note": "the reply names the other member but is signed by the waiting member",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "reply": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 2,
+        "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "sentAt": 1900000001000,
+        "type": "counter",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "refs": {
+          "repliesTo": 1
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "lWtEcHMftujUmBAcfTkqd3fDCUM8NPEITJ-Pr8MMzN47Y44ZepQ3QPxYyZDYpqgU0jvhnE3EfDb02NdsjpL4CA"
+        }
+      }
+    },
+    {
+      "name": "reply-signed-under-receipt-domain",
+      "expected": "fail",
+      "failedChecks": [
+        "envelope"
+      ],
+      "note": "a receipt-domain signature does not authenticate a channel message",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "reply": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 2,
+        "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "sentAt": 1900000001000,
+        "type": "counter",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "refs": {
+          "repliesTo": 1
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "vyVB5Y8Sw9hT9vRr-8WKH2aZQiyLRdFmOILmg2Q8c3lB20n1hcVJtx1iSzupnkFJbuDAc4Qjb2TMwhhi-hLrDA"
+        }
+      }
+    },
+    {
+      "name": "reply-from-non-member",
+      "expected": "fail",
+      "failedChecks": [
+        "envelope"
+      ],
+      "note": "a correctly signed message of a non-member fails CH-7",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "reply": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 2,
+        "sender": "key:acb416dc21892b4025b5c8c153f97c3d7f2227d4c7adb1d1e4e624eb4b3ca949",
+        "sentAt": 1900000001000,
+        "type": "counter",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "refs": {
+          "repliesTo": 1
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:acb416dc21892b4025b5c8c153f97c3d7f2227d4c7adb1d1e4e624eb4b3ca949",
+          "algorithm": "ed25519",
+          "value": "PbgHEMoUFmKDugBvXNui5awTczxiOHOgCtUq5d0HKdJjd9gX0g9fH_hh4YYf2bAqjdA9vrpkoP6iwwvwnvi9Bw"
+        }
+      }
+    },
+    {
+      "name": "reply-on-historical-wire",
+      "expected": "error",
+      "failedChecks": [
+        "envelope"
+      ],
+      "note": "the historical wire is refused on current-read, so it acknowledges nothing",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "reply": {
+        "channelId": "channel-349-pair",
+        "sequence": 2,
+        "sender": "cci:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "sentAt": 1900000001000,
+        "type": "counter",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "refs": {
+          "repliesTo": 1
+        },
+        "signature": "7dd052eac632fbca89804a3567bba3ec0c92eff43ae2007e17ea2a8568bf2ef65cefd85d649646310857c8bd5d35977026ddaa71ea5b23552bc8bc4af26d770f"
+      }
+    },
+    {
+      "name": "own-message-as-reply",
+      "expected": "fail",
+      "failedChecks": [
+        "sender"
+      ],
+      "note": "the waiting member cannot acknowledge its own message",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "reply": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 2,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "counter",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "refs": {
+          "repliesTo": 1
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "ZqwK1xhAYLJ8EzjgIbqWYLdASkRk2b9F3a8MjICK2p-ChqcfgFJKjPWXzpI6aCdaza_gZPwrk_ziB7IwmVEUCA"
+        }
+      }
+    },
+    {
+      "name": "receipt-acknowledges",
+      "expected": "pass",
+      "failedChecks": [],
+      "note": "acknowledges the offer and is no answer to it",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "answersMessage": false,
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "coQOeUvFBGIg8NGUl9KJb3-MKG69lYtfnnD9kASdSa4qwyJ6-xf0BdJ3W_y6yPMlfOdlVcHHiXd_6CEI8QQZDQ"
+        }
+      }
+    },
+    {
+      "name": "receipt-ecdsa-acknowledges",
+      "expected": "pass",
+      "failedChecks": [],
+      "note": "the algorithm comes from the other member's authenticated binding",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "did:example:dacs-349-ecdsa"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "did:example:dacs-349-ecdsa",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "did:example:dacs-349-ecdsa",
+          "algorithm": "ecdsa-secp256k1",
+          "value": "MEQCIBnJvCRwd-y_hpZaqhvjfJj61rsPNOq8Hx2J9GPGqxdnAiAZx1jUWgA-5RWruirRuL3KVC8sQc2VNqHu2jwyk5oNBg"
+        }
+      }
+    },
+    {
+      "name": "receipt-for-abort",
+      "expected": "pass",
+      "failedChecks": [],
+      "note": "an abort can be acknowledged; the channel stays closed",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "abort",
+        "body": {},
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "fU28bmFRcOmSblOZpHYbU8RqR3nFm1KOlGPLPqdu8ASZHI3U5t2ocdW7HePhEz4W79PMX62a_2R2l2s3pY-DCQ"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "0da82059723469dc0cad3f5328264a350e719de5d68f2394fa350220489980a9",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "9sN3gR3ZaOufQvDI2lE4EOgfVMMGXXRMQf8ZEZTJqRrXZTe8eCamQp2p69AkbNbh6VoC-8KGi4dyFm6vtvn1Bw"
+        }
+      }
+    },
+    {
+      "name": "receipt-for-later-message-acknowledges-it",
+      "expected": "pass",
+      "failedChecks": [],
+      "note": "control for the next case: the same receipt, waiting for message 3",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 3,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "zzggzZ3PJDt_H49xjQD0WWdjWsoYhfsF1uPni8oZWEqh3Q4JrOP1e0oQirhcb9qoDak0pBm8dYr3UG4uq9yhAw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 3,
+        "messageHash": "9b8f001553c1dbf9a40bcb289dc1706e375d0fed449fdd8ba836692dc69df3f6",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "NlXwENe2UzIwbMXDRRUJ_leuUSII0gWdMB7raaF9Zk7vKbvIT-RRiQa6zLindDNFFz1H9fjsWWsidNT3_wicDw"
+        }
+      }
+    },
+    {
+      "name": "receipt-for-later-message-not-earlier",
+      "expected": "fail",
+      "failedChecks": [
+        "sequence",
+        "messageHash"
+      ],
+      "note": "a receipt for message 3 does not cover message 1",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 3,
+        "messageHash": "9b8f001553c1dbf9a40bcb289dc1706e375d0fed449fdd8ba836692dc69df3f6",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "NlXwENe2UzIwbMXDRRUJ_leuUSII0gWdMB7raaF9Zk7vKbvIT-RRiQa6zLindDNFFz1H9fjsWWsidNT3_wicDw"
+        }
+      }
+    },
+    {
+      "name": "receipt-other-channel",
+      "expected": "fail",
+      "failedChecks": [
+        "channelId",
+        "messageHash"
+      ],
+      "note": "a genuine receipt for the same offer in another channel",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-other",
+        "sequence": 1,
+        "messageHash": "9bd51aaf37fd8a5d45b36f49ee598ff5dca1c76aa883a56ddca386ea5213b14b",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "1BTEsLUNUwsFX62wK722U6lP_YelXkBF9KiJxmFtiNcmLn-PFG9fr76GUP54EFF5N6cDReK9JIahzxlPDj9oCg"
+        }
+      }
+    },
+    {
+      "name": "receipt-channel-id-only",
+      "expected": "fail",
+      "failedChecks": [
+        "channelId"
+      ],
+      "note": "only the channelId differs",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-other",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "vb7LvQqPZ7NesERgDIBa6Ex6RTNypYhYUxIUaQ4JVquKlH65-DxhxV5QoaTODV6GxmiI0ajc08bpVgQVgtNMAw"
+        }
+      }
+    },
+    {
+      "name": "receipt-other-sequence",
+      "expected": "fail",
+      "failedChecks": [
+        "sequence"
+      ],
+      "note": "only the sequence differs",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 3,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "I5xiLi_Kp66O1WFo-WFiWV8SXtl5C0gqNpRYvkNhtlDrNrnsfDSdlrZWw3cF7HPxnWt0Tc5QXbWYSGwWnWQ-AA"
+        }
+      }
+    },
+    {
+      "name": "receipt-other-message-same-sequence",
+      "expected": "fail",
+      "failedChecks": [
+        "messageHash"
+      ],
+      "note": "the other member received other content under the same sequence",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "contradictoryView": true,
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "4da8a80b028be951a21b799bd3b621429698333b64306c7fec8f34788ef42624",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "yCrJ-A03-W8zT0sIZeoW0DfFOllzZsdoDiu8n6eO2yIsTp5YwkEJHySHnL6ww5HweDij9JtmvOV7Rg5yGvI7Ag"
+        }
+      }
+    },
+    {
+      "name": "receipt-by-waiting-member",
+      "expected": "fail",
+      "failedChecks": [
+        "receiver",
+        "signer"
+      ],
+      "note": "the waiting member cannot issue its own receipt",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "w32lsqQQPL-RWohTAi5nHL5JUZj0vS6q80fkMIEF2nxlSXk4cab6YT6wOJ6vOUWDo4oz-c6M0LQKuxQ8mgPMDg"
+        }
+      }
+    },
+    {
+      "name": "receipt-by-non-member",
+      "expected": "fail",
+      "failedChecks": [
+        "receiver",
+        "signer"
+      ],
+      "note": "a correctly signed receipt of a non-member",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:acb416dc21892b4025b5c8c153f97c3d7f2227d4c7adb1d1e4e624eb4b3ca949",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:acb416dc21892b4025b5c8c153f97c3d7f2227d4c7adb1d1e4e624eb4b3ca949",
+          "algorithm": "ed25519",
+          "value": "TAYbsKXJ4FokTOR3INZ-fzCRcHmxFu8p8n5YiB78iNm9vi6ivjoCAdlfg67ajAk33iVNo6jPWPa4t4SmW9BsAw"
+        }
+      }
+    },
+    {
+      "name": "receipt-signer-not-receiver",
+      "expected": "fail",
+      "failedChecks": [
+        "signer"
+      ],
+      "note": "receiver is the other member, signer is not",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "8HdHSAqTxe9gdpwZ4Puq2mQyxy6dx10sY55aX4uL_xB5X8u2ynLTXk8-zo_Y4INNHHZ03sOCj-wDZf4CCI4sDQ"
+        }
+      }
+    },
+    {
+      "name": "receipt-receiver-not-signer",
+      "expected": "fail",
+      "failedChecks": [
+        "receiver"
+      ],
+      "note": "signer is the other member, receiver is not",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:acb416dc21892b4025b5c8c153f97c3d7f2227d4c7adb1d1e4e624eb4b3ca949",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "pkHulHo-pE1B1E1dGYgra3SGQzs2ax2Qvndrl2rV43Cn68d1DxbNHWm1E1XrfqLihglhrrdiWhsZxlvM16zxAw"
+        }
+      }
+    },
+    {
+      "name": "receipt-under-other-members-name",
+      "expected": "fail",
+      "failedChecks": [
+        "signature"
+      ],
+      "note": "the other member's name with a non-member's key",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "5FMWaAODGgQYE_06epzQGkbpRTOpEgnXd8gtli69IFvveNSRtDy5c_qoOcurqgE203F257q4OmjGSG9mxT0dAA"
+        }
+      }
+    },
+    {
+      "name": "receipt-signed-under-message-domain",
+      "expected": "fail",
+      "failedChecks": [
+        "signature"
+      ],
+      "note": "the channel-message domain does not authenticate a receipt",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "HefFs6GvdrC6fMZ7hbS-ZNPnPZHcEZ0GeGZ-G43jLxZWXaXPvlgZNok6PyeUt1b8yRTJ9tV5u7xtKJsENE3MAg"
+        }
+      }
+    },
+    {
+      "name": "message-signature-reused-as-receipt",
+      "expected": "fail",
+      "failedChecks": [
+        "signature"
+      ],
+      "note": "the signature of the other member's valid reply, copied into a receipt",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "wPdP4orknF3XsprCQN9ogIbbwNWQnhRF0o9fV5cZk7CPsbpUkp3xH0nbHMG_1XdP_BWKEDzkqpTxL-w8yJIbBw"
+        }
+      }
+    },
+    {
+      "name": "receipt-raw-digest-framing",
+      "expected": "fail",
+      "failedChecks": [
+        "signature"
+      ],
+      "note": "signed_bytes carry the ASCII hex hash, not the raw digest",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "ZZE49zNwjVvgCDLRwu9dQotTlxNaPn-tVL9vPeAKk0bydwjgPJzINNVinsZOrJ-PRhrlFabRi62gEtobTkhBAg"
+        }
+      }
+    },
+    {
+      "name": "receipt-algorithm-mismatch",
+      "expected": "fail",
+      "failedChecks": [
+        "algorithm"
+      ],
+      "note": "a known algorithm that differs from the authenticated binding",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "sr1-aggregate",
+          "value": "coQOeUvFBGIg8NGUl9KJb3-MKG69lYtfnnD9kASdSa4qwyJ6-xf0BdJ3W_y6yPMlfOdlVcHHiXd_6CEI8QQZDQ"
+        }
+      }
+    },
+    {
+      "name": "receipt-key-unavailable",
+      "expected": "indeterminate",
+      "failedChecks": [
+        "key"
+      ],
+      "note": "the other member's authenticated key cannot be resolved",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "did:example:unresolved"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "did:example:unresolved",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "did:example:unresolved",
+          "algorithm": "ed25519",
+          "value": "_7Xzf1SzJuMSDzw7F47W8zmKfEdJN3npZiG758R71WRba38RsjGbpRj63MmtgTfbVW-5k7myzrwUHPeox7jLDg"
+        }
+      }
+    },
+    {
+      "name": "receipt-binding-unavailable",
+      "expected": "indeterminate",
+      "failedChecks": [
+        "binding"
+      ],
+      "note": "the receipt of receipt-acknowledges without an authenticated membership binding",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "membershipBinding": "unavailable",
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "coQOeUvFBGIg8NGUl9KJb3-MKG69lYtfnnD9kASdSa4qwyJ6-xf0BdJ3W_y6yPMlfOdlVcHHiXd_6CEI8QQZDQ"
+        }
+      }
+    },
+    {
+      "name": "operator-delivery-notice",
+      "expected": "error",
+      "failedChecks": [
+        "shape"
+      ],
+      "note": "a signed delivery notice of the channel operator is no receipt (item 7)",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "deliveredAt": 1900000000000,
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:acb416dc21892b4025b5c8c153f97c3d7f2227d4c7adb1d1e4e624eb4b3ca949",
+          "algorithm": "ed25519",
+          "value": "8hC6yzVT_eP0oTUciCop56OBF1RZGSo2MRC2me4hfZmVsFzWhczIt2NNHwZ_suJUCNC0KojjZy-_FYb4DraYDQ"
+        }
+      }
+    },
+    {
+      "name": "receipt-unknown-member",
+      "expected": "error",
+      "failedChecks": [
+        "shape"
+      ],
+      "note": "the object is closed; a signed extra member makes it malformed",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "receivedAt": 1900000000000,
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "GIDC7CeFWirE8OtFgpzTIh2VLNKxpIU2zkFEkVRVh3z3Lw5xKUrNDaeNog076Vg5ZDRIRgeKHsePmQcq_iJoCw"
+        }
+      }
+    },
+    {
+      "name": "receipt-missing-member",
+      "expected": "error",
+      "failedChecks": [
+        "shape"
+      ],
+      "note": "messageHash is absent",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "SSIMR79usGjFbKHgMYsdd763LjtJdugf_-a5KdWwjQ0EXpezulrmnlUkbobFXEtQcZnO0wcMRzoMq8AsyBwdDw"
+        }
+      }
+    },
+    {
+      "name": "receipt-unknown-version",
+      "expected": "error",
+      "failedChecks": [
+        "shape"
+      ],
+      "note": "only channelReceiptVersion 1 is defined",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "2",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "V1Nz6fST5kg6k6ZjUauKc2FFO97uOGRod8gpEurgpqBlXVRKWVzA_csUo1NwqqNahFLS0ArAU549GoEHrNPpCQ"
+        }
+      }
+    },
+    {
+      "name": "receipt-uppercase-hash",
+      "expected": "error",
+      "failedChecks": [
+        "shape"
+      ],
+      "note": "messageHash is lowercase hex",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615DE0E1F870F93CD2EFA3F418BC5C4136B16F36E193D137621213E8CC23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "Fem-iRKikItlNRx9W_aKAzknhtizgHOEUqCQzb0gwpMqq7URJezAY1US3FBnEx_aDg3Py4aR8pGnRrA0j-HUDg"
+        }
+      }
+    },
+    {
+      "name": "receipt-non-canonical-receiver",
+      "expected": "error",
+      "failedChecks": [
+        "shape"
+      ],
+      "note": "receiver is not in CF-2 canonical byte form",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "KEY:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "xxVTdJG7ZIyl8NbfC8T8qW5K8z6v5W7tBtuMZykNPNlT0Fu9b6XBSXWODy098G_R0G-a-GfRHUQ1Yw7HzwaNCw"
+        }
+      }
+    },
+    {
+      "name": "receipt-padded-signature-value",
+      "expected": "error",
+      "failedChecks": [
+        "shape"
+      ],
+      "note": "SIG-6 requires unpadded Base64URL",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "coQOeUvFBGIg8NGUl9KJb3-MKG69lYtfnnD9kASdSa4qwyJ6-xf0BdJ3W_y6yPMlfOdlVcHHiXd_6CEI8QQZDQ=="
+        }
+      }
+    },
+    {
+      "name": "receipt-rfq-9s",
+      "expected": "pass",
+      "failedChecks": [],
+      "note": "verification finishes 9 s after submission with a 10 s duration",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "timing": {
+        "pattern": "negotiate-rfq",
+        "timeoutSec": 10,
+        "constructed": 0,
+        "submissions": [
+          2
+        ]
+      },
+      "verified": 11,
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "coQOeUvFBGIg8NGUl9KJb3-MKG69lYtfnnD9kASdSa4qwyJ6-xf0BdJ3W_y6yPMlfOdlVcHHiXd_6CEI8QQZDQ"
+        }
+      }
+    },
+    {
+      "name": "receipt-rfq-10s",
+      "expected": "pass",
+      "failedChecks": [],
+      "note": "verification finishes 10 s after submission with a 10 s duration",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "timing": {
+        "pattern": "negotiate-rfq",
+        "timeoutSec": 10,
+        "constructed": 0,
+        "submissions": [
+          2
+        ]
+      },
+      "verified": 12,
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "coQOeUvFBGIg8NGUl9KJb3-MKG69lYtfnnD9kASdSa4qwyJ6-xf0BdJ3W_y6yPMlfOdlVcHHiXd_6CEI8QQZDQ"
+        }
+      }
+    },
+    {
+      "name": "receipt-rfq-11s",
+      "expected": "fail",
+      "failedChecks": [
+        "deadline"
+      ],
+      "note": "verification finishes 11 s after submission with a 10 s duration",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "timing": {
+        "pattern": "negotiate-rfq",
+        "timeoutSec": 10,
+        "constructed": 0,
+        "submissions": [
+          2
+        ]
+      },
+      "verified": 13,
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "coQOeUvFBGIg8NGUl9KJb3-MKG69lYtfnnD9kASdSa4qwyJ6-xf0BdJ3W_y6yPMlfOdlVcHHiXd_6CEI8QQZDQ"
+        }
+      }
+    },
+    {
+      "name": "receipt-agreed-9s",
+      "expected": "pass",
+      "failedChecks": [],
+      "note": "verification finishes 9 s after submission with a 10 s duration",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "sealed-envelope-commit",
+        "body": {
+          "bidHash": "abababababababababababababababababababababababababababababababab"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "Dgm3oTSuD57xi7EoSLkiupq2bV6R1cbOjgJOgbxjZsFe1WuwaWNBgniiUJi3tOj7IMH2pwTQoCayRiXzEGDcCw"
+        }
+      },
+      "timing": {
+        "pattern": "negotiate-sealed-envelope-complete",
+        "agreedDurationSec": 10,
+        "constructed": 0,
+        "submissions": [
+          2
+        ]
+      },
+      "verified": 11,
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "f661cb641eaeae614495b6f7e0e1eab5a426fe768bf68daa53b40fd9467b6926",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "yJGymCPtrT27I2kCyCqyVvCSmx9wfeHrFHGN_ZonmQZ81pIABNPvqoPmRF8AqkUMhz2tzOodHE96E06yQmFsBQ"
+        }
+      }
+    },
+    {
+      "name": "receipt-agreed-10s",
+      "expected": "pass",
+      "failedChecks": [],
+      "note": "verification finishes 10 s after submission with a 10 s duration",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "sealed-envelope-commit",
+        "body": {
+          "bidHash": "abababababababababababababababababababababababababababababababab"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "Dgm3oTSuD57xi7EoSLkiupq2bV6R1cbOjgJOgbxjZsFe1WuwaWNBgniiUJi3tOj7IMH2pwTQoCayRiXzEGDcCw"
+        }
+      },
+      "timing": {
+        "pattern": "negotiate-sealed-envelope-complete",
+        "agreedDurationSec": 10,
+        "constructed": 0,
+        "submissions": [
+          2
+        ]
+      },
+      "verified": 12,
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "f661cb641eaeae614495b6f7e0e1eab5a426fe768bf68daa53b40fd9467b6926",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "yJGymCPtrT27I2kCyCqyVvCSmx9wfeHrFHGN_ZonmQZ81pIABNPvqoPmRF8AqkUMhz2tzOodHE96E06yQmFsBQ"
+        }
+      }
+    },
+    {
+      "name": "receipt-agreed-11s",
+      "expected": "fail",
+      "failedChecks": [
+        "deadline"
+      ],
+      "note": "verification finishes 11 s after submission with a 10 s duration",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "sealed-envelope-commit",
+        "body": {
+          "bidHash": "abababababababababababababababababababababababababababababababab"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "Dgm3oTSuD57xi7EoSLkiupq2bV6R1cbOjgJOgbxjZsFe1WuwaWNBgniiUJi3tOj7IMH2pwTQoCayRiXzEGDcCw"
+        }
+      },
+      "timing": {
+        "pattern": "negotiate-sealed-envelope-complete",
+        "agreedDurationSec": 10,
+        "constructed": 0,
+        "submissions": [
+          2
+        ]
+      },
+      "verified": 13,
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "f661cb641eaeae614495b6f7e0e1eab5a426fe768bf68daa53b40fd9467b6926",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "yJGymCPtrT27I2kCyCqyVvCSmx9wfeHrFHGN_ZonmQZ81pIABNPvqoPmRF8AqkUMhz2tzOodHE96E06yQmFsBQ"
+        }
+      }
+    },
+    {
+      "name": "reply-at-deadline",
+      "expected": "pass",
+      "failedChecks": [],
+      "note": "the first read finishes exactly at the deadline",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "timing": {
+        "pattern": "negotiate-rfq",
+        "timeoutSec": 10,
+        "constructed": 0,
+        "submissions": [
+          2
+        ]
+      },
+      "verified": 12,
+      "reply": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 2,
+        "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "sentAt": 1900000001000,
+        "type": "counter",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "refs": {
+          "repliesTo": 1
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "wPdP4orknF3XsprCQN9ogIbbwNWQnhRF0o9fV5cZk7CPsbpUkp3xH0nbHMG_1XdP_BWKEDzkqpTxL-w8yJIbBw"
+        }
+      }
+    },
+    {
+      "name": "reply-after-resend",
+      "expected": "fail",
+      "failedChecks": [
+        "deadline"
+      ],
+      "note": "resending at 8 s leaves the deadline at 12 s",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "timing": {
+        "pattern": "negotiate-rfq",
+        "timeoutSec": 10,
+        "constructed": 0,
+        "submissions": [
+          2,
+          8
+        ]
+      },
+      "verified": 13,
+      "reply": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 2,
+        "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "sentAt": 1900000001000,
+        "type": "counter",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "refs": {
+          "repliesTo": 1
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "wPdP4orknF3XsprCQN9ogIbbwNWQnhRF0o9fV5cZk7CPsbpUkp3xH0nbHMG_1XdP_BWKEDzkqpTxL-w8yJIbBw"
+        }
+      }
+    },
+    {
+      "name": "receipt-after-timeout",
+      "expected": "fail",
+      "failedChecks": [
+        "deadline"
+      ],
+      "note": "the sender has already observed timeout before verifying the receipt",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "timing": {
+        "pattern": "negotiate-rfq",
+        "timeoutSec": 10,
+        "constructed": 0,
+        "submissions": [
+          2
+        ],
+        "timeoutCheck": 13
+      },
+      "verified": 14,
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "coQOeUvFBGIg8NGUl9KJb3-MKG69lYtfnnD9kASdSa4qwyJ6-xf0BdJ3W_y6yPMlfOdlVcHHiXd_6CEI8QQZDQ"
+        }
+      }
+    },
+    {
+      "name": "receipt-restart-at-deadline",
+      "expected": "pass",
+      "failedChecks": [],
+      "note": "the new monotonic clock starts at zero after 6 s of use and a gap",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "timing": {
+        "pattern": "negotiate-rfq",
+        "timeoutSec": 10,
+        "constructed": 0,
+        "submissions": [
+          2
+        ],
+        "restart": {
+          "stopped": 8,
+          "downtimeBoundSec": 3,
+          "resumed": 0
+        }
+      },
+      "verified": 1,
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "coQOeUvFBGIg8NGUl9KJb3-MKG69lYtfnnD9kASdSa4qwyJ6-xf0BdJ3W_y6yPMlfOdlVcHHiXd_6CEI8QQZDQ"
+        }
+      }
+    },
+    {
+      "name": "receipt-restart-late",
+      "expected": "fail",
+      "failedChecks": [
+        "deadline"
+      ],
+      "note": "the new monotonic clock starts at zero after 6 s of use and a gap",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "timing": {
+        "pattern": "negotiate-rfq",
+        "timeoutSec": 10,
+        "constructed": 0,
+        "submissions": [
+          2
+        ],
+        "restart": {
+          "stopped": 8,
+          "downtimeBoundSec": 3,
+          "resumed": 0
+        }
+      },
+      "verified": 2,
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "coQOeUvFBGIg8NGUl9KJb3-MKG69lYtfnnD9kASdSa4qwyJ6-xf0BdJ3W_y6yPMlfOdlVcHHiXd_6CEI8QQZDQ"
+        }
+      }
+    },
+    {
+      "name": "receipt-restart-unknown",
+      "expected": "fail",
+      "failedChecks": [
+        "deadline"
+      ],
+      "note": "the new monotonic clock starts at zero after 6 s of use and a gap",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "timing": {
+        "pattern": "negotiate-rfq",
+        "timeoutSec": 10,
+        "constructed": 0,
+        "submissions": [
+          2
+        ],
+        "restart": {
+          "stopped": 8,
+          "downtimeBoundSec": null,
+          "resumed": 0
+        }
+      },
+      "verified": 0,
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "coQOeUvFBGIg8NGUl9KJb3-MKG69lYtfnnD9kASdSa4qwyJ6-xf0BdJ3W_y6yPMlfOdlVcHHiXd_6CEI8QQZDQ"
+        }
+      }
+    },
+    {
+      "name": "receipt-opening-key",
+      "expected": "pass",
+      "failedChecks": [],
+      "note": "after rotation the opening key still verifies receipts in this channel",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "did:example:receipt-member"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "keyChange": "rotated-without-revocation",
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "did:example:receipt-member",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "did:example:receipt-member",
+          "algorithm": "ed25519",
+          "value": "ue8GxerrhWfGOpVgw_Oc3CoOXIcFcEY1xHRECOzUozU1mG7UpGoGwiStskTNzkIsGAl-L3m-pJOPs_pvfd6rDg"
+        }
+      }
+    },
+    {
+      "name": "receipt-replacement-key",
+      "expected": "fail",
+      "failedChecks": [
+        "signature"
+      ],
+      "note": "the same DID now resolves to the replacement key, which needs a new channel",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "did:example:receipt-member"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "keyChange": "rotated-without-revocation",
+      "receipt": {
+        "channelReceiptVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+        "receiver": "did:example:receipt-member",
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "did:example:receipt-member",
+          "algorithm": "ed25519",
+          "value": "Wr4xZesA3vR3QARyOypcbPfIQV27ba4qfuxrJo_7WNijdBI09WJNLZnJeygjelLSeQ-9KjCNRqTiFp4sNYN_DA"
+        }
+      }
+    },
+    {
+      "name": "reply-read-again",
+      "expected": "fail",
+      "failedChecks": [
+        "firstRead"
+      ],
+      "note": "restored membership permits envelope acceptance but only the separate receipt acknowledges",
+      "members": [
+        "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"
+      ],
+      "waitingMember": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+      "sentMessage": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 1,
+        "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+        "sentAt": 1900000000000,
+        "type": "offer",
+        "body": {
+          "currency": "DEM",
+          "price": "10"
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "value": "VooLo4ZBLHSAHM-R9YqDeGiiJbXpQmwQdCJGuMFb78vnScgx6GKJ0cXio1pZkZxpxeM8yuFdgZuIauaKx16wCw"
+        }
+      },
+      "timing": {
+        "pattern": "negotiate-rfq",
+        "timeoutSec": 10,
+        "constructed": 0,
+        "submissions": [
+          2
+        ]
+      },
+      "firstRead": {
+        "membershipBinding": "unavailable",
+        "verified": 5,
+        "expected": "indeterminate"
+      },
+      "verified": 8,
+      "expectedEnvelope": "pass",
+      "followUp": {
+        "receipt": {
+          "channelReceiptVersion": "1",
+          "channelId": "channel-349-pair",
+          "sequence": 1,
+          "messageHash": "1615de0e1f870f93cd2efa3f418bc5c4136b16f36e193d137621213e8cc23787",
+          "receiver": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+            "algorithm": "ed25519",
+            "value": "coQOeUvFBGIg8NGUl9KJb3-MKG69lYtfnnD9kASdSa4qwyJ6-xf0BdJ3W_y6yPMlfOdlVcHHiXd_6CEI8QQZDQ"
+          }
+        },
+        "verified": 12,
+        "expected": "pass"
+      },
+      "reply": {
+        "canonicalChannelMessageVersion": "1",
+        "channelId": "channel-349-pair",
+        "sequence": 2,
+        "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+        "sentAt": 1900000001000,
+        "type": "counter",
+        "body": {
+          "currency": "DEM",
+          "price": "12"
+        },
+        "refs": {
+          "repliesTo": 1
+        },
+        "signature": {
+          "signatureVersion": "1",
+          "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "value": "wPdP4orknF3XsprCQN9ogIbbwNWQnhRF0o9fV5cZk7CPsbpUkp3xH0nbHMG_1XdP_BWKEDzkqpTxL-w8yJIbBw"
+        }
+      }
+    }
+  ]
+}

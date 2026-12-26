@@ -88,7 +88,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`reputation-settlement-semantics-v0.4.json`](reputation-settlement-semantics-v0.4.json) | DACS-5 v0.4 §10.5.1 RSV-1..RSV-4; settlement-verified types; consumes existing DACS-4 rules | 24 | `accept` / `indeterminate` / `reject` |
 | [`revocation-binding-v0.3.json`](revocation-binding-v0.3.json) | DACS-1 v0.3 §6.3.4 RB-1..RB-6 historical revocation-marker discovery and fail-closed resolution | 14 | `fail` / `indeterminate` / `pass` |
 | [`revocation-state-completeness-v0.8.json`](revocation-state-completeness-v0.8.json) | DACS-1 v0.8 §6.3.4 RSC-1..RSC-10 authoritative revocation completeness | 118 | `fail` / `indeterminate` / `pass` |
-| [`rfq-turn-bodies-v0.6.json`](rfq-turn-bodies-v0.6.json) | DACS-3 §8.4.2 RFQ-5..RFQ-15 | 82 | `accept` / `reject` |
+| [`rfq-turn-bodies-v0.6.json`](rfq-turn-bodies-v0.6.json) | DACS-3 §8.4.2 RFQ-5..RFQ-15 | 99 | `accept` / `reject` |
 | [`sb2-collision-authority-v0.8.json`](sb2-collision-authority-v0.8.json) | DACS-4 §9.5.8 SB-2 authenticated collision authority | 32 | `error` / `fail` / `indeterminate` / `pass` |
 | [`sb2-settlement-uniqueness-v0.1.json`](sb2-settlement-uniqueness-v0.1.json) | Historical DACS v0.1 §9.5.8 (SB-2); SB-1 key only | 20 | `error` / `fail` / `indeterminate` / `pass` |
 | [`sb3-binding-required-v0.8.json`](sb3-binding-required-v0.8.json) | DACS-4 §9.5.8 SB-3 required-binding four-value gate | 22 | `error` / `fail` / `indeterminate` / `pass` |
@@ -1733,43 +1733,54 @@ current, mixed, and frozen historical verdict with
 
 ### `rfq-turn-bodies-v0.6.json` — §8.4.2 RFQ-5..RFQ-15
 
-82 deterministic cases for one bilateral `negotiate-rfq` negotiation: 50 for the
-turns and 32 for the Agreement that follows. Messages carry real CH-7/CH-8
+99 deterministic cases cover bilateral `negotiate-rfq`. Messages carry real CH-7/CH-8
 signatures and Agreements real §8.5.1 signatures, with the fixture keys of the
 canonical channel-message set.
 
 `profile` names the corrective module tuple under a synthetic release pin.
 `sessions` holds the pinned Listing pricing (`negotiable` or `metered`) and
 commitment phase, `maxTurns`, `rfqInitiator`, the two members, and the session's
-`jobId` and `listingRef`. A vector has one of two forms, named by `surface`:
+`jobId` and `listingRef`. A vector has one of four forms, named by `surface`:
 
-- `negotiation` — an ordered list of `messages`. `want.turns` gives one outcome
+- `negotiation` (52) — a settled list of `messages`. `want.turns` gives one outcome
   per message: `gives-terms`, `accepts`, `ends`, or `none`, with the deciding
   rule. `want.final` gives the state at the end, the accepted terms, the CH-8
   hash of the accept that counted, and the RFQ-8 `turnCount`.
   `agreementClosedAfter` is the trusted agreement closure of §8.3.3, which this
   member's channel recorded after that sequence number. Every message with a
   higher number is late, even if no message has the number itself.
-- `agreement` — a `proposed` Agreement checked against the result of the named
+- `agreement` (33) — a `proposed` Agreement checked against the result of the named
   `negotiation`, and the `returned` one with its signatures. `want` says whether
   the proposed one may be signed and whether the returned one completes it.
   `agreed` holds the members that this side agreed to and that this set cannot
   derive from the turn or the session. `receivedFrom` is the role of the side that
   constructed and sent the Agreement. `signedBefore` is the hash of the Agreement
   that this side already signed for the `jobId`.
+- `delivery` (6) — each member's `views` entry lists arrivals by sequence,
+  including its own sends. At each step the substrate confirms the order
+  through `settledThrough`. `afterArrival` records local states. `final` includes
+  the result of comparing the two settled prefixes. A shorter prefix alone
+  does not contradict a longer one.
+- `exchange` (8) — local events for the first signer (buyer) and second signer
+  (seller) refer to a named Agreement case. `verify` checks the same signed
+  bytes on each delivery. `save` means durable storage. `send` attempts to
+  return the answer. `abort` is an authenticated abort in settled order.
+  `timeout` is a trusted timeout. `afterEvent` records each local state or
+  send result, followed by both signers' final states.
 
-`expected` is `reject` when any message or the Agreement is refused. `detail` is
+`expected` is `reject` for a refused message, Agreement or action, or channel failure. `detail` is
 a diagnostic of this fixture, not a protocol value. The `AgreementDocument`s belong
 to a zero-pay pipeline, so they carry no rail; one `PayeeBoundAgreementDocument`
 has a rail and a payout binding. The identity-bound types are not covered. Of the
 §8.5.2 checks that RFQ-13 names, only 1, 2, 7, and the artifact match of 9 are
-evaluated here. `timeoutSec` is not evaluated.
+evaluated here. The fixtures supply ordering and timeout events. They do not
+measure transport delay or run a clock.
 
 Every message except one passes the §8.3.3 envelope check, so a refused body or
 price fails only at its own rule. The test compares that result with the
-channel-message reference. It also runs three wrong readers: one that lets an
-accept refer to the other side's last message, one that takes a valid envelope for
-valid terms, and one that signs members this side never agreed to. Missing members
+channel-message reference. It also runs four wrong readers. They apply arrivals
+immediately, let an accept refer to the other side's last message, take a valid
+envelope for valid terms, or sign members this side never agreed to. Missing members
 and wrong types in an Agreement refuse without an exception.
 
 Generate/check with `python3 scripts/generate_rfq_turn_vectors.py --check`;

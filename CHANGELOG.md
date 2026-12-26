@@ -182,8 +182,8 @@ The format used per release:
   DACS-3 v0.6 candidate within its declared boundary and unchanged tuple (CORE
   v0.3 / DACS-1 v0.8 / DACS-2 v0.6 / DACS-3 v0.6 / DACS-4 v0.8 / DACS-5 v0.7).
   DACS-5 SPA-2 still resolves a message by its envelope alone.
-- **Conformance** — `rfq-turn-bodies-v0.6.json`: 82 vectors with real signatures,
-  a reference evaluation (`scripts/rfq_turn_reference.py`), and three
+- **Conformance** — `rfq-turn-bodies-v0.6.json`: 99 vectors with real signatures,
+  a reference evaluation (`scripts/rfq_turn_reference.py`), and four
   wrong-implementation checks. The bodies in `docs/flow-trace.md` §5 use the new
   form.
 

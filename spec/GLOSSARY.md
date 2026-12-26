@@ -73,6 +73,7 @@ A single alphabetical glossary across all five per-stage standards, the front ma
 - **Presentation signature.** The signature on an identity bundle. §6.3.2.
 - **sr1-root presentation.** A bundle-presentation kind in which a single SR-1 root key co-signs every claim under one aggregate signature, producing a single cryptographic artifact for the whole bundle. The natural presentation for a party self-binding a single document. §6.3.2.
 - **Primary identity claim.** The claim within a bundle that serves as the canonical identifier of the party for reputation, audit, and addressing.
+- **ProfileDeclaration.** A participant's signed statement, for one session and one verifier, that it is configured for one exact corrective profile. It is participant input; only the admission record that the verifier writes from it is trusted context. It does not prove conformance. Defined in §11.1.2.
 - **Rate phase.** Optional DACS-5 phase producing structured ratings between parties. §10.6.
 - **RatingRecord.** A signed rating from one party about another. §10.6.
 - **Recipe.** A DACS-2 binding of claim scheme to verification method, parsing rules, and defaults. §7.4.

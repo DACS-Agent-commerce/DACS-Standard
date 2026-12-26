@@ -698,6 +698,18 @@ PINNED_UNIT_REGRESSIONS = {
         "file": "tests/test_phase_bound_delivery_vectors.py",
         "test": "PhaseBoundDeliveryVectorTests.test_credential_field_vectors_reject_delivery_signature_bypass",
     },
+    "pr474-acknowledgement-deadline": {
+        "file": "tests/test_channel_receipt_vectors.py",
+        "test": "ChannelReceiptVectorTests.test_wrong_deadlines_disagree",
+    },
+    "pr474-receipt-opening-key": {
+        "file": "tests/test_channel_receipt_vectors.py",
+        "test": "ChannelReceiptVectorTests.test_receipt_key_is_fixed_at_opening",
+    },
+    "pr474-first-reply-read": {
+        "file": "tests/test_channel_receipt_vectors.py",
+        "test": "ChannelReceiptVectorTests.test_indeterminate_reply_then_receipt",
+    },
 }
 
 EXACT_UNITTEST_COMPLETION_MARKER = "DACS-EXACT-UNITTEST-COMPLETE"

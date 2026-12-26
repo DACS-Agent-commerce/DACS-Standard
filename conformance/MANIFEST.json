@@ -180,7 +180,7 @@
       "status": "golden",
       "reason": "steward-corrected from §B.7 + executable exact-membership predicate",
       "want": {
-        "count": 47,
+        "count": 48,
         "separators": [
           "dacs-agreement:v1:",
           "dacs-amendment:v1:",
@@ -216,6 +216,7 @@
           "dacs-payee-bound-agreement:v1:",
           "dacs-payload-attestation:v1:",
           "dacs-prior-payment-disposition:v1:",
+          "dacs-profile-declaration:v1:",
           "dacs-rail:v1:",
           "dacs-rating:v1:",
           "dacs-recipe:v1:",

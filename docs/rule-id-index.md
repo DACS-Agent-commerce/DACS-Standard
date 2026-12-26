@@ -19,6 +19,7 @@ This non-normative index helps implementers locate labelled conformance rules in
 | CF-* | Canonical form, raw JSON admission, and logical-address encoding | §B.1 / §B.2 / §6.3.4 | §14.6 |
 | CH-* | Private-channel membership, replay handling, canonical message/signature wire, and strict historical-import dispatch | §8.3.1 / §8.3.3 | §14.3 |
 | CM-* | Content-addressed anchoring | §7.3.1 | §14.8 |
+| CPA-* | Corrective-profile admission of one participant through a signed, session-bound profile declaration | §11.1.2 | §14.6 |
 | CRQ-* | ClaimRequirement candidate qualification before aggregation | §7.7.1 | §14.2 |
 | CUR-* | Explicit all-or-nothing current-use dependency derivation and replay with its original window clock | §10.5.1 | §14.5 |
 | CUAW-* | Exclusive composed current-use authenticated-window admission, all-job occurrence, and complete replay | §10.5.1 | §14.5 |

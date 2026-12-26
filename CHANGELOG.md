@@ -54,6 +54,46 @@ The format used per release:
   already returns `error` for a method it doesn't know (PRA-5). Candidate vector set
   `acdc-vlei-v0.6` (195 vectors); `recipe-parser-applicability-v0.5` gains one.
 
+### Added — signed profile declaration for corrective-profile admission (CORE v0.3 §11.1.2, §B.1, §B.7, §B.8)
+
+- **Profile declaration (CPA-1..CPA-10)** — §11.1.2 rule 3 asked for
+  authenticated evidence of every participant's exact profile and named no
+  interoperable way to get it. A verifier MAY now use a `ProfileDeclaration`:
+  the participant signs, for one session and one verifier-issued challenge, the
+  specification commit and the complete version tuple it is configured for. The
+  verifier compares both with its own configured pin and writes its own
+  admission record. Only that record is trusted context. Each side admits the
+  other, and existing mechanisms such as an orchestrator's record stay valid.
+  CPA-5 fixes the spelling of a `moduleVersions` value, so `0.03` and `0.3.0`
+  are refused as misspelled and not compared as other versions.
+- **Before admission** — only the challenge and the declaration may exist, and
+  neither authorizes an action (CPA-1; pointer in §B.1). The nonce follows
+  SN-1..SN-4 and is consumed on the first attempt, also a failed one (§B.8).
+  The verifier challenges only participants that it expects, one open challenge
+  at a time, and CPA-4 fixes the order of its checks. A participant answers only
+  for the exact CF-2 claim that it presents, and never for a refused `jobId` or,
+  on first contact, one that it already knows (CPA-3).
+- **Refusals** — an authenticated declaration with another pin refuses the whole
+  session for that verifier and for every party that relies on its records: no
+  challenge, open challenge or record for that `jobId` admits anyone, and no
+  other profile or archival path is selected. A new `jobId` stays possible. A
+  failure before the pin comparison allows a new challenge. Only a `key:` claim,
+  or a `cci-xm:` claim with a finalized, unrevoked SR-1 key linkage, can use a
+  declaration. The linkage is read only after the spelling, the algorithm and
+  the decoded length of the signature value have passed.
+- **Record** — it admits only while the configured pin of the party that relies
+  on it equals the recorded pin. A pin that changes and changes back makes the
+  record usable again. `PROFILE.md` alone states which pin is admissible for
+  live operation.
+- **What it proves** — what the participant states, not how its implementation
+  behaves. It is not conformance evidence.
+- **Compatibility** — additive within the unreleased CORE v0.3 candidate: an
+  optional mechanism, a new artifact type, and the new domain
+  `dacs-profile-declaration:v1:`. No released field, signed shape, domain, or
+  document version changes. Candidate vector set
+  `profile-declaration-admission-v0.3` (115 vectors). The §B.7 registry golden
+  grows from 46 to 47 separators, and the walkthrough pins follow.
+
 ### Changed — `cci-tlsn` stored-proof check (DACS-2 §7.3.3; PSP-3)
 
 - **Stored-proof check** — the §7.3.3 `tlsnotary` procedure is unchanged. A new

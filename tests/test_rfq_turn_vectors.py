@@ -78,7 +78,7 @@ class RfqTurnVectorTests(unittest.TestCase):
         for vector in self.surface("negotiation") + self.surface("agreement"):
             want = vector["want"]
             decided |= {item["rule"] for item in want.get("turns", [want])}
-        self.assertEqual(decided, {f"RFQ-{n}" for n in range(5, 16)})
+        self.assertEqual(decided, {f"RFQ-{n}" for n in (2, *range(5, 16))})
         for number in range(1, 16):
             self.assertEqual(1, self.spec.count(f"(RFQ-{number}) "), number)
 
@@ -165,6 +165,25 @@ class RfqTurnVectorTests(unittest.TestCase):
         wrapped = generator.turn(4, "buyer", "agreement", artifact)
         self.assertEqual("error", channel_oracle.evaluate(
             wrapped, "current-read", channel_oracle.AUTHORITY, state))
+
+    def test_missing_replies_to_on_accept_reject_and_abort(self):
+        """RFQ-2: missing refs.repliesTo stops accept, never reject or abort."""
+        offer = generator.turn(1, "buyer", "offer", generator.price("8.99"))
+        session = self.document["sessions"]["negotiable"]
+        accept = reference.evaluate_negotiation(
+            session, [offer, generator.turn(2, "seller", "accept", generator.accept(1))]
+        )
+        self.assertEqual(
+            {"effect": "none", "rule": "RFQ-9", "detail": "replies-to-missing"},
+            accept["turns"][1],
+        )
+        self.assertEqual(2, accept["final"]["turnCount"])
+        for kind, why in (("reject", "price"), ("abort", "withdrawn")):
+            ended = reference.evaluate_negotiation(
+                session, [offer, generator.turn(2, "seller", kind, generator.reason(why))]
+            )
+            self.assertEqual("ended", ended["final"]["state"], kind)
+            self.assertEqual("RFQ-11", ended["turns"][1]["rule"], kind)
 
     def test_failed_turn_keeps_its_sequence_number(self):
         """RFQ-8: a second message cannot reuse the number of a failed turn."""

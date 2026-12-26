@@ -376,8 +376,8 @@ async function negotiateRFQ(
   }));
 
   // 3. Construct the AgreementDocument from the accepted turn. It and its
-  // signatures travel outside the numbered channel messages: the side that
-  // constructs it signs first, the other answers with both (RFQ-12).
+  // signatures travel outside the numbered channel messages: the buyer-side
+  // orchestrator constructs it and signs first, the other answers with both (RFQ-12).
   const agreement = {
     jobId,
     derivedFromPattern: "rfq",  // AgreementDocument enum value (the DACS-3 phase kind is "negotiate-rfq"; the agreement records the bare pattern "rfq" per §8.5)

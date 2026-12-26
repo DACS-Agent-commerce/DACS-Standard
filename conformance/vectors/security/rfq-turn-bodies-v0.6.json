@@ -273,8 +273,8 @@
       ]
     }
   },
-  "count": 99,
-  "hash": "905cb107f6c12e03aed7da04f59768b9040c74aea84d6cf4f86221a44b524251",
+  "count": 101,
+  "hash": "dd2c8e50209fa34307bbfa1dbae73782018b95c5e046d99975bd59638a758fda",
   "vectors": [
     {
       "name": "negotiable-both-band-ends-then-accept",
@@ -428,11 +428,14 @@
               "unit": "1k-tokens"
             }
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "bYSZxo4x0zoXJJvmXH5DO2icXjn16kqwUmuoYn2dJ2Hf04cscYpiAe3JnpxJTtsuMvy_XDDuniOTfCopBtWXAg"
+            "value": "QwgrKf1JQj6_5Kh1j3ChIyalIHgqZWGsl2tqmBVm1aK7IcaUU5dR7Q2zF6DPA8bDvOalPaGBE1i_LwnYYsI8AA"
           }
         },
         {
@@ -446,11 +449,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 2
           },
+          "refs": {
+            "repliesTo": 2
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
             "algorithm": "ed25519",
-            "value": "d9Ut6KkBcrzniKNZJbVwBNZHJSBDeiLDq-phBmjmI56ArEvsHQsnUYmJxUdA0VsUsioD3NsaVQFG79b97Hb3CA"
+            "value": "L2lpTRcSuNItOh6X8J6aEDyPN3PuSWneWu9TRXzhKluxL5_kHqjsW-sV1oQZuLHt64HZ2R2z490X2sUjTUycBw"
           }
         }
       ],
@@ -482,7 +488,7 @@
               "unit": "1k-tokens"
             }
           },
-          "acceptMessageHash": "a1e96e12597b787d9bacd201bbae03519189f702f537ac856ee7bfdd2bdfcb89"
+          "acceptMessageHash": "3a6e1be28d1d0f4825e469b3947d0e8d6054ebbe6d5774661e7b12ec41614f8d"
         }
       }
     },
@@ -529,11 +535,14 @@
             "rfqBodyVersion": "1",
             "reason": "quantity"
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "JNGlVfzV_B4a0uWUzMunKZDJxrEN4K35RmuZKUOp-MbsUKkBynfGIh_5_HfP-MS61Tv2u1vqBLDGxoFeYY1oDQ"
+            "value": "Yw2nPufk8v5rz7Ytxmo3sNL_cfqNY78W9w88WfnTGXHps-LW9Cij-Tii8WgEL1ugqFq0SDgnK9AQ4QOyGVQrAg"
           }
         }
       ],
@@ -597,11 +606,14 @@
             "rfqBodyVersion": "1",
             "reason": "price"
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "gNdu_JY9-K91hzPLt9FzOGhUGlf9bF4387JIMG09KDqGRzBOEhwnhGh8jqtDAjlYeAIoMCLFj_iGl0HhWfx1Dw"
+            "value": "rD8z2NnrNCbXPr1xxBNj0PZKp9Mtb9B8RXS56UU8li62AlqBdNHwkeRvlH6ja--BhvQJHFD8M6F-CXpO5yO6AA"
           }
         }
       ],
@@ -1809,11 +1821,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 1
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "KUrlIba4oEAiqHJEwu5LbpVV8NC6Hp6eyoyTBQEuXGnTuYKAErCH7-3c4PPGoxv2xBNWz0NwXRaPVFJyTY-oDg"
+            "value": "zH4HcllXNLzUe3JWFWl4jwCjINsCAX2ttW8qsxXl9H2PdAovO5lmqHs1oXQ0kYJao7XDD78MEJfVmFGOQKTFAA"
           }
         }
       ],
@@ -1902,11 +1917,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 1
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "KUrlIba4oEAiqHJEwu5LbpVV8NC6Hp6eyoyTBQEuXGnTuYKAErCH7-3c4PPGoxv2xBNWz0NwXRaPVFJyTY-oDg"
+            "value": "zH4HcllXNLzUe3JWFWl4jwCjINsCAX2ttW8qsxXl9H2PdAovO5lmqHs1oXQ0kYJao7XDD78MEJfVmFGOQKTFAA"
           }
         }
       ],
@@ -1971,11 +1989,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 1
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
             "algorithm": "ed25519",
-            "value": "ZFFEbS8kN1DelPFv1sPPns1LBt0cLBc9CNtBKW0xyJVtzQ_ksZHkVhElJKYoXH1ZbuqsWjYvxDRf-HvA6H-yBA"
+            "value": "OXHgbvpzmWua65OnUNDOz3VfZjR4DVsAftM5JzXQ9FzGQ67VaS07XyaBjy-uBj6PWxWY4VuxPmmBIZCgydvkDg"
           }
         }
       ],
@@ -2057,11 +2078,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 2
           },
+          "refs": {
+            "repliesTo": 2
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "c8-eVwJaTMk9xzvM8Qtcms1m2WNacBDEiQWqnp9V-fpz93LPNRX-MVDipJlB0uZGFyr8jNhpFyRPGKdb9Hw3CQ"
+            "value": "t9Z2CufpPhztoUm9aJxgcmVKRMhiD5Cd9Czrbgm_biN8ZH6Hw3fDplySqYwtnLC4-rRN8z_YQRdDFjLXdLocBw"
           }
         },
         {
@@ -2075,11 +2099,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 1
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "UZyP0Lkq4rfjf24CgYkQC4M676PGLLypGbb9tOx98myvNDXrcNqIzjcakDJ2Mwjb30qDtLD8EB9SDZWRB9M3DQ"
+            "value": "TuITyfyr84iy9H3noVIOIDCL0M73LAQFL5lJoxpzkvaSPLqP3hQ8btMpXTEBbsLZ8ELN2rR0063MYxw3MIRKDA"
           }
         }
       ],
@@ -2108,6 +2135,173 @@
         "final": {
           "state": "open",
           "turnCount": 4
+        }
+      }
+    },
+    {
+      "name": "counter-without-replies-to",
+      "surface": "negotiation",
+      "expected": "reject",
+      "note": "a counter answering the other member's turn must set refs.repliesTo",
+      "session": "negotiable",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "8.99",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "tjgEewiz-TnCIZGlQzQLTeCVukenj2VFqYNo_NmG0ZB2ZR3NoFw_PSbzfPB6iWY9fcypwmi7UmkCfiahOYTECg"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 2,
+          "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "sentAt": 1900000000002,
+          "type": "counter",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "10.99",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+            "algorithm": "ed25519",
+            "value": "CQV-DRueoX2xbgebxPYqnuoLxqGv7zVdp8qhz4ZPZjXwPdrDgZuxi13X97exWeqRwNEtxEX0S-SdtuRBchYqCQ"
+          }
+        }
+      ],
+      "want": {
+        "turns": [
+          {
+            "effect": "gives-terms",
+            "rule": "RFQ-5"
+          },
+          {
+            "effect": "none",
+            "rule": "RFQ-2",
+            "detail": "replies-to-missing"
+          }
+        ],
+        "final": {
+          "state": "open",
+          "turnCount": 2
+        }
+      }
+    },
+    {
+      "name": "counter-with-other-replies-to",
+      "surface": "negotiation",
+      "expected": "reject",
+      "note": "refs.repliesTo on a counter must equal the answered turn's sequence",
+      "session": "negotiable",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "8.99",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "tjgEewiz-TnCIZGlQzQLTeCVukenj2VFqYNo_NmG0ZB2ZR3NoFw_PSbzfPB6iWY9fcypwmi7UmkCfiahOYTECg"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 2,
+          "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "sentAt": 1900000000002,
+          "type": "counter",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "10.99",
+              "currency": "USDC"
+            }
+          },
+          "refs": {
+            "repliesTo": 1
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+            "algorithm": "ed25519",
+            "value": "K3wPVRS5k3n5CJUuTqErI8kobDW2xXir4527cqxEpK3vCx7pq1V0HWWiw-_vLmnRRsekTNorwY-LJdVhxEo9Dg"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 3,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000003,
+          "type": "counter",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "9.5",
+              "currency": "USDC"
+            }
+          },
+          "refs": {
+            "repliesTo": 1
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "rxO9_Ow_B-86UvKSXybznCmNHsJnAqhiXz8aZTZWKP_n407FSlVq6m6GlBGWE9l_L5jQYCSscJB20lvggRvUCA"
+          }
+        }
+      ],
+      "want": {
+        "turns": [
+          {
+            "effect": "gives-terms",
+            "rule": "RFQ-5"
+          },
+          {
+            "effect": "gives-terms",
+            "rule": "RFQ-5"
+          },
+          {
+            "effect": "none",
+            "rule": "RFQ-2",
+            "detail": "replies-to-mismatch"
+          }
+        ],
+        "final": {
+          "state": "open",
+          "turnCount": 3
         }
       }
     },
@@ -2251,11 +2445,14 @@
               }
             }
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "zMbN2ufTs04fiyDaacJETX1AfpV0VSmMElE_iErXTcBtrv72t8BKbrqRCUF6bU_Lr0Lcmk3p5tLy92IPblXZDg"
+            "value": "6gfe_ZSiKwYL48E4zsFHrEEjENpQB5brCYfMMk470NkjO2Vj6wDx7IPPCI6zRC1l7qc-oZU-RBKin5pWW_PODg"
           }
         },
         {
@@ -2269,11 +2466,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": "1"
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "Ime_RZrCwDTmnCCQND9w38skAmiq_3wH9Oe-7EPIFDwkfcPPzDhgGBxVlG9korYYqMDosfoFhonm56Mm_M5EAQ"
+            "value": "9bbRNdcavfS1SRN6H0ZCANKCPVwR-SAHThHrnk1PAmNUo9h9XzJDURrVykA_k8l1UTmko0_dk0wjkbdcIToeDg"
           }
         },
         {
@@ -2287,11 +2487,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": true
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "8sQGLmyIUEUQjfZoFgjiCPfPYq1Ac7CbtB0jUAnO17E7kRC8kxG3NbHUJ5kNzXcHC4oGv8Vcgb4Y2JkRJ82lAQ"
+            "value": "Y2Xhx5gmr6T-sW_o4Sam_HFb9qo3d4YL3MxK8EGBFByTPMcNo0A6f7fKwt9sRf2CSWE5kyHy42VbjBspK7mKDg"
           }
         }
       ],
@@ -2407,11 +2610,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 2
           },
+          "refs": {
+            "repliesTo": 2
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
             "algorithm": "ed25519",
-            "value": "_NfwrjdBCaymoWWkEuFxs9Zj2FGU5hLe-O7Ep2Uc7vekWm9IGAMw91sNOt20eQtRUqCcx5gXO2KqNGrz-dr3AQ"
+            "value": "MfY4CApBcqp_P4qd2-sHUVsUN7vEY-DoQo2UF3FjiA6jMR8WqT9Eae1WXvqb90plU9VkDfaNtNTi9IwCfJyiCQ"
           }
         },
         {
@@ -2425,11 +2631,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 3
           },
+          "refs": {
+            "repliesTo": 3
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "lEak13RYCvKbyutvDMAamy9_rYBN0WUM_VrfJOt5ldzeULuOId0RoBR6vgIuq1pfL_FwttmcACB0iPKNfAywDA"
+            "value": "hQAlr7_m_nsGeBj_EDXkhpc_JWmHfDwATuYAbDU5zIM_WktxaIfCFPPdLEMEWNZPTnK6vatIiacfuJuPBmGMAA"
           }
         }
       ],
@@ -2466,7 +2675,7 @@
               "currency": "USDC"
             }
           },
-          "acceptMessageHash": "8f71023dc4b13f4803d75dcf2e9c1b12407eea7681902ceb7f77fdbf97a372ee"
+          "acceptMessageHash": "f6013a6d2daf121118590fec07265d59159d8ca9ec2907ed8a5f7f02a6dd2343"
         }
       }
     },
@@ -2555,11 +2764,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 1
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
             "algorithm": "ed25519",
-            "value": "ZFFEbS8kN1DelPFv1sPPns1LBt0cLBc9CNtBKW0xyJVtzQ_ksZHkVhElJKYoXH1ZbuqsWjYvxDRf-HvA6H-yBA"
+            "value": "OXHgbvpzmWua65OnUNDOz3VfZjR4DVsAftM5JzXQ9FzGQ67VaS07XyaBjy-uBj6PWxWY4VuxPmmBIZCgydvkDg"
           }
         },
         {
@@ -2594,11 +2806,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 3
           },
+          "refs": {
+            "repliesTo": 3
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "BR7NbVvkmoV6_EAg2zcOOBJq-4_utm7Wnoqg2O_4oO77jKbqs-dtFbKyFVr9uEH6BMhrAMBMiJgxZsC5beV2AQ"
+            "value": "JiRELE12TZhITk0P_9UHMoD2BwXvW1ydRJU1WjPxkA0-O_GqT7wU8o1SafG6hmKMe8wzCoCJCM7JqYbC1wkzAQ"
           }
         }
       ],
@@ -2632,7 +2847,7 @@
               "currency": "USDC"
             }
           },
-          "acceptMessageHash": "a2da34c18f8898a2ea608162b2d708883d1a9dba72fb9a7d9bb705eb23f553b6"
+          "acceptMessageHash": "8c23a01be7cc6d7c9087e2a45d49473ec04534c6da585ecc57fa54ec0119c3c6"
         }
       }
     },
@@ -2718,11 +2933,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 1
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
             "algorithm": "ed25519",
-            "value": "ZFFEbS8kN1DelPFv1sPPns1LBt0cLBc9CNtBKW0xyJVtzQ_ksZHkVhElJKYoXH1ZbuqsWjYvxDRf-HvA6H-yBA"
+            "value": "OXHgbvpzmWua65OnUNDOz3VfZjR4DVsAftM5JzXQ9FzGQ67VaS07XyaBjy-uBj6PWxWY4VuxPmmBIZCgydvkDg"
           }
         }
       ],
@@ -2746,7 +2964,7 @@
               "currency": "USDC"
             }
           },
-          "acceptMessageHash": "b55f08736045ac9193a0852083f72ffd3956cf32fdccbcdec7be489f9e7ba1ac"
+          "acceptMessageHash": "74cecb47acf7be4087db984c1425f2b4108dfceb33866e2d9d58bcbc54e6a417"
         }
       }
     },
@@ -2793,11 +3011,14 @@
               "currency": "USDC"
             }
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
             "algorithm": "ed25519",
-            "value": "3lgui8Y2u1ER5FAdkU4AK0U8EamIe5jxGEFXP3V4UxFLZT7K6aYorL6Kj-8HELzRMldMP-FbnEJf5N4CJkCfCQ"
+            "value": "t6gSFmTupTMveUNS0aOQVocadj16cVqYjS2T8q0vPXTDN9y1i9kLuqo2qyLsB0xYVU83PjjSX4Y9SV80A4APBQ"
           }
         },
         {
@@ -2811,11 +3032,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 2
           },
+          "refs": {
+            "repliesTo": 2
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "c8-eVwJaTMk9xzvM8Qtcms1m2WNacBDEiQWqnp9V-fpz93LPNRX-MVDipJlB0uZGFyr8jNhpFyRPGKdb9Hw3CQ"
+            "value": "t9Z2CufpPhztoUm9aJxgcmVKRMhiD5Cd9Czrbgm_biN8ZH6Hw3fDplySqYwtnLC4-rRN8z_YQRdDFjLXdLocBw"
           }
         }
       ],
@@ -2844,7 +3068,7 @@
               "currency": "USDC"
             }
           },
-          "acceptMessageHash": "3cc63dc38846b4ae0daea70d3aef4a4816d91c0ca9f711114b5bf145e2b2f73c"
+          "acceptMessageHash": "9fed404ef1b4be44b8194946ca3be7c383afd182fa02f1e317adeddd7fa18cd7"
         }
       }
     },
@@ -3016,11 +3240,14 @@
               "currency": "USDC"
             }
           },
+          "refs": {
+            "repliesTo": 2
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
             "algorithm": "ed25519",
-            "value": "vJxrNDPe_bKXDw2zTyjUhI38ar5NVHkYfR6c5qKK2I09SqZ1HW5tAmVXozdHo8GhtH9wenbZXk6Avh_dOb9DDg"
+            "value": "bfYk71LpandwUQFQ-fk89z8NmkFNLCvQucxHT5bHkQY4ae17yzEFd4cY-mina72KRUCPR8g8fTIfdtPeXYp_BA"
           }
         }
       ],
@@ -3088,11 +3315,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 1
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
             "algorithm": "ed25519",
-            "value": "ZFFEbS8kN1DelPFv1sPPns1LBt0cLBc9CNtBKW0xyJVtzQ_ksZHkVhElJKYoXH1ZbuqsWjYvxDRf-HvA6H-yBA"
+            "value": "OXHgbvpzmWua65OnUNDOz3VfZjR4DVsAftM5JzXQ9FzGQ67VaS07XyaBjy-uBj6PWxWY4VuxPmmBIZCgydvkDg"
           }
         },
         {
@@ -3109,11 +3339,14 @@
               "currency": "USDC"
             }
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "5FcCKCnou1q9buWTVto1LTXlaJ7l1TCUwGtM_2iHi0asc0ncFd7EFHkRlJeuDgHuJI15kMHKamyNZHml3rcqCg"
+            "value": "Qn7wfuTbYut6ZTxnyez6bTjaxceMvou9nSHrSZmk0jCbllOttaihTb7vzwzLY5lmhTPQcKhK6g4aNy-yQsLNAA"
           }
         }
       ],
@@ -3199,11 +3432,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 1
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "KUrlIba4oEAiqHJEwu5LbpVV8NC6Hp6eyoyTBQEuXGnTuYKAErCH7-3c4PPGoxv2xBNWz0NwXRaPVFJyTY-oDg"
+            "value": "zH4HcllXNLzUe3JWFWl4jwCjINsCAX2ttW8qsxXl9H2PdAovO5lmqHs1oXQ0kYJao7XDD78MEJfVmFGOQKTFAA"
           }
         }
       ],
@@ -3232,7 +3468,7 @@
               "currency": "USDC"
             }
           },
-          "acceptMessageHash": "8d9fc8f93e7b8205b5dd0b64f6d96cd07fa5fd519d7731f45ddefdb5ec300dd1"
+          "acceptMessageHash": "45e775fcccaf8a8aac00cebb1d345eefdba89bb09c0ba04183175fe899e787a0"
         }
       }
     },
@@ -3320,11 +3556,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 2
           },
+          "refs": {
+            "repliesTo": 2
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
             "algorithm": "ed25519",
-            "value": "_NfwrjdBCaymoWWkEuFxs9Zj2FGU5hLe-O7Ep2Uc7vekWm9IGAMw91sNOt20eQtRUqCcx5gXO2KqNGrz-dr3AQ"
+            "value": "MfY4CApBcqp_P4qd2-sHUVsUN7vEY-DoQo2UF3FjiA6jMR8WqT9Eae1WXvqb90plU9VkDfaNtNTi9IwCfJyiCQ"
           }
         },
         {
@@ -3341,11 +3580,14 @@
               "currency": "USDC"
             }
           },
+          "refs": {
+            "repliesTo": 3
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "YbSEZ4yaIwxiTaz7H5kfkEel1idspDz4DU5uoAe6qXhgjN1HR08LreEDGIf0vuhz42TgMb3TWm1SKxjrdEQzAA"
+            "value": "qe9t6hnxNPsM-zhGlxYd4BEJm2_GQ-6P-AYqrBNm3zxBkJZiq7-Bxy3WjVd9-Ks2k2okyqi1SDjUyhEPrVr3Dw"
           }
         },
         {
@@ -3359,11 +3601,14 @@
             "rfqBodyVersion": "1",
             "reason": "price"
           },
+          "refs": {
+            "repliesTo": 3
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "7jXn_T6y9zNVvIH3x-33fpnxz65pMxiwyYbdudSdV1WJYZle4JFsPAQvLOCTi960mP2hyWl9NHnruv3N1s-nCw"
+            "value": "TOm8UgKHLa3J5eR55R0K5PyfQ_2HtdnKNyEvD9TuBLaOtOiWz5FE8aepCfXRtb1K7Vn84gjwwyBzIMhh9ygPAQ"
           }
         }
       ],
@@ -3696,11 +3941,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 1
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "Z5zxV5GQhLcDizh600tmRpmFOhk0n_Kq-e5CXJKVFT3X3RfkRzUmDfOaMuEdo_0jpwPTHTtE-chRzw1Yb0qVCw"
+            "value": "YTY20FRHepu_eSo77iJurM1ocuhgoOSj6tSp7Kry85pkCqs73o5-Eq6fdDg3TYlW9K0SelXMFJzh60tFTElCDw"
           }
         },
         {
@@ -3714,11 +3962,14 @@
             "rfqBodyVersion": "1",
             "reason": "withdrawn"
           },
+          "refs": {
+            "repliesTo": 2
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
             "algorithm": "ed25519",
-            "value": "3qXAhEPqi-jaV6DbuHx5lIc17xgiedw7lgGkrU30pQA2LC4x6Rrk_U9GydfITZnJh4IqN1BSdpcaE8ummLRuAA"
+            "value": "vCvW00aQCXT82-7bJSeXS5EH_AXPzb3iwoPi6WT4RBACGrV1L7kuAA4w21RZ9SGhYcMgDnYYq-4yQOj35jtbCw"
           }
         }
       ],
@@ -3747,7 +3998,7 @@
               "currency": "USDC"
             }
           },
-          "acceptMessageHash": "e4a8bac0ae3786ff149deaae9c4f346298e4ce241934fd2e428b577b61bc5c36"
+          "acceptMessageHash": "b89fd29afeb4f634ccad817088093eb1f3011e31b5f5d765ed8d6ec557dd7757"
         }
       },
       "agreementClosedAfter": 3
@@ -3791,11 +4042,14 @@
             "rfqBodyVersion": "1",
             "reason": "my limit was 9.20"
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "Dv11y0k372IkQypLWxOpoK8HyHEVobVqQTmsHeep16bukiy1fTSmXyk_cYUsnRF3WLdw5bGO8PoJ6LVWQ212BQ"
+            "value": "TD71g-07N-FDz95XVxDrRy2OLCQTUBX0PCUSPgCM7ZdIOHAbDCMg2aP08XwQzWv0JLsu0SQwzO5A9UrdrhLqBg"
           }
         }
       ],
@@ -3857,11 +4111,14 @@
           "sentAt": 1900000000002,
           "type": "abort",
           "body": "stop",
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "D1dammwW0JMcwI4dn4EHXQtCGuQsXlZKuqqypEhYCOkf6IsovMY8oo8qRY5a7XRj-JW_z9dZUkC8lZ-B82UMCQ"
+            "value": "9471O6f5cgZGwqwKEBFIydw27g_kGGoee93ZdOZX6PWJzEy3kRUf4r0c_WQr4_isBYdi0uK5Bz26gxPjEpgoDw"
           }
         }
       ],
@@ -3927,11 +4184,14 @@
             "reason": "price",
             "text": "too low"
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "vxS9iWyqfw66DhiB0-lK7q31rPtsWomZQAnN9gYHxy6mpDDVzseXIHoDVj3hCpHJLj5mnKexmIdJotUwCVUxCw"
+            "value": "DWfLQvf1j0MT032lOE2ThtVBsCbxJHgGB9orTGZ_dGTrBsYn092L7e0_qNJz6L7bwzeTxKzgxAsSheTFLyj8Bg"
           }
         }
       ],
@@ -3996,11 +4256,14 @@
             "rfqBodyVersion": "1",
             "reason": "quantity"
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "JNGlVfzV_B4a0uWUzMunKZDJxrEN4K35RmuZKUOp-MbsUKkBynfGIh_5_HfP-MS61Tv2u1vqBLDGxoFeYY1oDQ"
+            "value": "Yw2nPufk8v5rz7Ytxmo3sNL_cfqNY78W9w88WfnTGXHps-LW9Cij-Tii8WgEL1ugqFq0SDgnK9AQ4QOyGVQrAg"
           }
         },
         {
@@ -4017,11 +4280,14 @@
               "currency": "USDC"
             }
           },
+          "refs": {
+            "repliesTo": 2
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
             "algorithm": "ed25519",
-            "value": "vJxrNDPe_bKXDw2zTyjUhI38ar5NVHkYfR6c5qKK2I09SqZ1HW5tAmVXozdHo8GhtH9wenbZXk6Avh_dOb9DDg"
+            "value": "bfYk71LpandwUQFQ-fk89z8NmkFNLCvQucxHT5bHkQY4ae17yzEFd4cY-mina72KRUCPR8g8fTIfdtPeXYp_BA"
           }
         }
       ],
@@ -4132,11 +4398,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 2
           },
+          "refs": {
+            "repliesTo": 2
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
             "algorithm": "ed25519",
-            "value": "_NfwrjdBCaymoWWkEuFxs9Zj2FGU5hLe-O7Ep2Uc7vekWm9IGAMw91sNOt20eQtRUqCcx5gXO2KqNGrz-dr3AQ"
+            "value": "MfY4CApBcqp_P4qd2-sHUVsUN7vEY-DoQo2UF3FjiA6jMR8WqT9Eae1WXvqb90plU9VkDfaNtNTi9IwCfJyiCQ"
           }
         }
       ],
@@ -4464,7 +4733,7 @@
         "derivedFromPattern": "rfq",
         "derivedFromChannel": {
           "subnet": "channel-349",
-          "lastMessageHash": "a1e96e12597b787d9bacd201bbae03519189f702f537ac856ee7bfdd2bdfcb89"
+          "lastMessageHash": "3a6e1be28d1d0f4825e469b3947d0e8d6054ebbe6d5774661e7b12ec41614f8d"
         },
         "generatedAt": 1900000001000,
         "signatures": []
@@ -4526,19 +4795,19 @@
         "derivedFromPattern": "rfq",
         "derivedFromChannel": {
           "subnet": "channel-349",
-          "lastMessageHash": "a1e96e12597b787d9bacd201bbae03519189f702f537ac856ee7bfdd2bdfcb89"
+          "lastMessageHash": "3a6e1be28d1d0f4825e469b3947d0e8d6054ebbe6d5774661e7b12ec41614f8d"
         },
         "generatedAt": 1900000001000,
         "signatures": [
           {
             "party": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
             "algorithm": "ed25519",
-            "value": "umPxJogLY89OsMJ_yx_L4yuKq0G3oPe7T2Ejkequg57j9tVY6nuOKXybuFG0qgiNmSr1ngEUOVdSznjCn2poAA"
+            "value": "3xqwLGXlAWjMMWAbtXpLEx7LcGUeTr68NIrpXYulpdQhs8UGfJq44u1IyIG8F61lZjGiy7HomRSWnQVcCefPBA"
           },
           {
             "party": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "QMlEaQ4GTdYbDZgBnVGOAibLlL-Rgs9vzA4yyaS5Yc3y067Xs-HLEmrDKL_NNC-siXIJXfxd2YlPvRnmKFeADQ"
+            "value": "PC1B-rJOc9vyTUwRFP3Ez5Q1cYSN-7BzYAycY60qefUbvN_1JPYNOJBCqRdkIO3iepOei4sarFDD3nGXW3WGBQ"
           }
         ]
       }
@@ -4908,7 +5177,7 @@
         "derivedFromPattern": "rfq",
         "derivedFromChannel": {
           "subnet": "channel-349",
-          "lastMessageHash": "a1e96e12597b787d9bacd201bbae03519189f702f537ac856ee7bfdd2bdfcb89"
+          "lastMessageHash": "3a6e1be28d1d0f4825e469b3947d0e8d6054ebbe6d5774661e7b12ec41614f8d"
         },
         "generatedAt": 1900000001000,
         "signatures": []
@@ -7612,11 +7881,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 1
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "KUrlIba4oEAiqHJEwu5LbpVV8NC6Hp6eyoyTBQEuXGnTuYKAErCH7-3c4PPGoxv2xBNWz0NwXRaPVFJyTY-oDg"
+            "value": "zH4HcllXNLzUe3JWFWl4jwCjINsCAX2ttW8qsxXl9H2PdAovO5lmqHs1oXQ0kYJao7XDD78MEJfVmFGOQKTFAA"
           }
         }
       ],
@@ -7735,11 +8007,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 1
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "KUrlIba4oEAiqHJEwu5LbpVV8NC6Hp6eyoyTBQEuXGnTuYKAErCH7-3c4PPGoxv2xBNWz0NwXRaPVFJyTY-oDg"
+            "value": "zH4HcllXNLzUe3JWFWl4jwCjINsCAX2ttW8qsxXl9H2PdAovO5lmqHs1oXQ0kYJao7XDD78MEJfVmFGOQKTFAA"
           }
         }
       ],
@@ -7837,11 +8112,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 1
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "KUrlIba4oEAiqHJEwu5LbpVV8NC6Hp6eyoyTBQEuXGnTuYKAErCH7-3c4PPGoxv2xBNWz0NwXRaPVFJyTY-oDg"
+            "value": "zH4HcllXNLzUe3JWFWl4jwCjINsCAX2ttW8qsxXl9H2PdAovO5lmqHs1oXQ0kYJao7XDD78MEJfVmFGOQKTFAA"
           }
         }
       ],
@@ -7882,7 +8160,7 @@
                 "currency": "USDC"
               }
             },
-            "acceptMessageHash": "8d9fc8f93e7b8205b5dd0b64f6d96cd07fa5fd519d7731f45ddefdb5ec300dd1"
+            "acceptMessageHash": "45e775fcccaf8a8aac00cebb1d345eefdba89bb09c0ba04183175fe899e787a0"
           }
         },
         "seller": {
@@ -7957,11 +8235,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 1
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "KUrlIba4oEAiqHJEwu5LbpVV8NC6Hp6eyoyTBQEuXGnTuYKAErCH7-3c4PPGoxv2xBNWz0NwXRaPVFJyTY-oDg"
+            "value": "zH4HcllXNLzUe3JWFWl4jwCjINsCAX2ttW8qsxXl9H2PdAovO5lmqHs1oXQ0kYJao7XDD78MEJfVmFGOQKTFAA"
           }
         }
       ],
@@ -8078,11 +8359,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 1
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "KUrlIba4oEAiqHJEwu5LbpVV8NC6Hp6eyoyTBQEuXGnTuYKAErCH7-3c4PPGoxv2xBNWz0NwXRaPVFJyTY-oDg"
+            "value": "zH4HcllXNLzUe3JWFWl4jwCjINsCAX2ttW8qsxXl9H2PdAovO5lmqHs1oXQ0kYJao7XDD78MEJfVmFGOQKTFAA"
           }
         }
       ],
@@ -8191,11 +8475,14 @@
             "rfqBodyVersion": "1",
             "acceptedSequence": 1
           },
+          "refs": {
+            "repliesTo": 1
+          },
           "signature": {
             "signatureVersion": "1",
             "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
             "algorithm": "ed25519",
-            "value": "KUrlIba4oEAiqHJEwu5LbpVV8NC6Hp6eyoyTBQEuXGnTuYKAErCH7-3c4PPGoxv2xBNWz0NwXRaPVFJyTY-oDg"
+            "value": "zH4HcllXNLzUe3JWFWl4jwCjINsCAX2ttW8qsxXl9H2PdAovO5lmqHs1oXQ0kYJao7XDD78MEJfVmFGOQKTFAA"
           }
         }
       ],

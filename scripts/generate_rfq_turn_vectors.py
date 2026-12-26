@@ -216,16 +216,17 @@ def negotiation_vectors() -> list[dict]:
         negotiation(
             "metered-exact-totals-then-accept",
             "100 units give 25; 10 units give 2.5, so minTotal 5 applies",
-            [metered_offer, turn(2, "seller", "counter", metered("5", "10")),
-             turn(3, "buyer", "accept", accept(2))],
+            [metered_offer, turn(2, "seller", "counter", metered("5", "10"), replies_to=1),
+             turn(3, "buyer", "accept", accept(2), replies_to=2)],
             agreed_turns, kind="metered", **done),
         negotiation(
             "metered-reject-keeps-reason", "a metered reject carries a reason without a quantity",
-            [metered_offer, turn(2, "seller", "reject", reason("quantity"))], [TERMS, ENDS],
+            [metered_offer, turn(2, "seller", "reject", reason("quantity"), replies_to=1)],
+            [TERMS, ENDS],
             counted=1, ended=("reject", "quantity"), kind="metered"),
         negotiation(
             "valid-reject-ends", "a reject with a listed reason ends the negotiation",
-            [offer, turn(2, "seller", "reject", reason("price"))], [TERMS, ENDS],
+            [offer, turn(2, "seller", "reject", reason("price"), replies_to=1)], [TERMS, ENDS],
             counted=1, ended=("reject", "price")),
         negotiation(
             "valid-abort-ends", "an abort with a listed reason ends the negotiation",
@@ -290,24 +291,35 @@ def negotiation_vectors() -> list[dict]:
             "stale-accept-after-counter-by-same-side",
             "the buyer replaced its own offer; the seller cannot accept the old one",
             [offer, turn(2, "buyer", "counter", price("9.5")),
-             turn(3, "seller", "accept", accept(1))],
+             turn(3, "seller", "accept", accept(1), replies_to=1)],
             [TERMS, TERMS, none("RFQ-9", "not-the-most-recent-turn")], counted=3),
         negotiation(
             "stale-accept-after-own-counter",
             "the seller replaced the buyer's offer with its own counter and cannot go back to it",
-            [offer, counter, turn(3, "seller", "accept", accept(1))],
+            [offer, counter, turn(3, "seller", "accept", accept(1), replies_to=1)],
             [TERMS, TERMS, none("RFQ-9", "not-the-most-recent-turn")], counted=3),
         negotiation(
             "accept-of-own-turn", "nobody accepts their own offer",
-            [offer, turn(2, "buyer", "accept", accept(1))],
+            [offer, turn(2, "buyer", "accept", accept(1), replies_to=1)],
             [TERMS, none("RFQ-9", "own-turn")], counted=2),
         negotiation(
             "accept-around-invalid-later-turn",
             "the invalid counter gave no terms, and it replaced the valid offer",
             [offer, turn(2, "buyer", "counter", price("1")),
-             turn(3, "seller", "accept", accept(2)), turn(4, "seller", "accept", accept(1))],
+             turn(3, "seller", "accept", accept(2), replies_to=2),
+             turn(4, "seller", "accept", accept(1), replies_to=1)],
             [TERMS, none("RFQ-7", "outside-band"), none("RFQ-9", "turn-gave-no-terms"),
              none("RFQ-9", "not-the-most-recent-turn")], counted=4),
+        negotiation(
+            "counter-without-replies-to",
+            "a counter answering the other member's turn must set refs.repliesTo",
+            [offer, turn(2, "seller", "counter", price("10.99"))],
+            [TERMS, none("RFQ-2", "replies-to-missing")], counted=2),
+        negotiation(
+            "counter-with-other-replies-to",
+            "refs.repliesTo on a counter must equal the answered turn's sequence",
+            [offer, counter, turn(3, "buyer", "counter", price("9.5"), replies_to=1)],
+            [TERMS, TERMS, none("RFQ-2", "replies-to-mismatch")], counted=3),
         negotiation(
             "accept-with-other-replies-to", "refs.repliesTo must equal acceptedSequence",
             [offer, counter, turn(3, "buyer", "accept", accept(2), replies_to=1)],
@@ -316,15 +328,17 @@ def negotiation_vectors() -> list[dict]:
             "accept-with-invalid-body",
             "a copied body, and a sequence written as a string or as true, accept nothing",
             [offer,
-             turn(2, "seller", "accept", {"acceptedTerms": price("8.99")}),
-             turn(3, "seller", "accept", accept("1")), turn(4, "seller", "accept", accept(True))],
+             turn(2, "seller", "accept", {"acceptedTerms": price("8.99")}, replies_to=1),
+             turn(3, "seller", "accept", accept("1"), replies_to=1),
+             turn(4, "seller", "accept", accept(True), replies_to=1)],
             [TERMS, none("RFQ-6", "missing-member"), *[none("RFQ-6", "wrong-type")] * 2],
             counted=4),
         negotiation(
             "later-offer-replaces-the-counter",
             "the most recent offer or counter decides, whichever of the two it is",
             [offer, counter, turn(3, "buyer", "offer", price("9.5")),
-             turn(4, "buyer", "accept", accept(2)), turn(5, "seller", "accept", accept(3))],
+             turn(4, "buyer", "accept", accept(2), replies_to=2),
+             turn(5, "seller", "accept", accept(3), replies_to=3)],
             [TERMS, TERMS, TERMS, none("RFQ-9", "not-the-most-recent-turn"), ACCEPTS],
             accepted=2, accepted_by=4, counted=4),
         negotiation(
@@ -334,8 +348,10 @@ def negotiation_vectors() -> list[dict]:
         negotiation(
             "other-member-opens",
             "the buyer opens this negotiation; the seller's first offer gives no terms",
-            [turn(1, "seller", "offer", price("9.5")), turn(2, "buyer", "accept", accept(1)),
-             turn(3, "buyer", "offer", price("9.5")), turn(4, "seller", "accept", accept(3))],
+            [turn(1, "seller", "offer", price("9.5")),
+             turn(2, "buyer", "accept", accept(1), replies_to=1),
+             turn(3, "buyer", "offer", price("9.5")),
+             turn(4, "seller", "accept", accept(3), replies_to=3)],
             [none("RFQ-5", "before-the-opening-offer"), none("RFQ-9", "turn-gave-no-terms"),
              TERMS, ACCEPTS], accepted=2, accepted_by=3, counted=3),
         negotiation(
@@ -344,13 +360,15 @@ def negotiation_vectors() -> list[dict]:
             [none("RFQ-5", "before-the-opening-offer")], counted=1),
         negotiation(
             "seller-opens-when-named", "rfqInitiator names the seller",
-            [turn(1, "seller", "offer", price("9.5")), turn(2, "buyer", "accept", accept(1))],
+            [turn(1, "seller", "offer", price("9.5")),
+             turn(2, "buyer", "accept", accept(1), replies_to=1)],
             [TERMS, ACCEPTS], kind="seller-opens", accepted=0, accepted_by=1, counted=1),
         negotiation(
             "invalid-opening-offer-still-opens",
             "the seller's opening offer has no valid body, but the buyer's counter now gives terms",
             [turn(1, "seller", "offer", price("9.5", deliveryDays=3)),
-             turn(2, "buyer", "counter", price("8.99")), turn(3, "seller", "accept", accept(2))],
+             turn(2, "buyer", "counter", price("8.99"), replies_to=1),
+             turn(3, "seller", "accept", accept(2), replies_to=2)],
             [none("RFQ-6", "unknown-member"), TERMS, ACCEPTS], kind="seller-opens", **done),
 
         negotiation(
@@ -358,29 +376,29 @@ def negotiation_vectors() -> list[dict]:
             agreed, agreed_turns, kind="two-turns", **done),
         negotiation(
             "one-turn-too-many", "maxTurns is 2; a valid third turn ends the negotiation",
-            [offer, counter, turn(3, "buyer", "counter", price("9.5"))],
+            [offer, counter, turn(3, "buyer", "counter", price("9.5"), replies_to=2)],
             [TERMS, TERMS, TOO_MANY], kind="two-turns", counted=3, ended=("maxTurns",)),
         negotiation(
             "accept-that-does-not-count-uses-the-last-turn",
             "maxTurns is 2; the buyer's accept of its own offer was the second turn",
-            [offer, turn(2, "buyer", "accept", accept(1)),
-             turn(3, "seller", "counter", price("10.99"))],
+            [offer, turn(2, "buyer", "accept", accept(1), replies_to=1),
+             turn(3, "seller", "counter", price("10.99"), replies_to=1)],
             [TERMS, none("RFQ-9", "own-turn"), TOO_MANY],
             kind="two-turns", counted=3, ended=("maxTurns",)),
         negotiation(
             "unused-message-type-is-a-turn",
             "maxTurns is 2; the sealed bid is the second turn and does not replace the offer",
             [offer, turn(2, "buyer", "sealed-envelope-commit", {"bidHash": "00" * 32}),
-             turn(3, "seller", "accept", accept(1))],
+             turn(3, "seller", "accept", accept(1), replies_to=1)],
             [TERMS, none("RFQ-8", "type-not-used-here"), ACCEPTS],
             kind="two-turns", accepted=0, accepted_by=2, counted=2),
 
         negotiation(
             "nothing-changes-fixed-terms",
             "after the accept that counts, a second accept, a counter, and a reject change nothing",
-            [*agreed, turn(4, "buyer", "accept", accept(2)),
-             turn(5, "seller", "counter", price("9.5")),
-             turn(6, "seller", "reject", reason("price"))],
+            [*agreed, turn(4, "buyer", "accept", accept(2), replies_to=2),
+             turn(5, "seller", "counter", price("9.5"), replies_to=3),
+             turn(6, "seller", "reject", reason("price"), replies_to=3)],
             [*agreed_turns, *[none("RFQ-10", "terms-fixed")] * 3], **done),
         negotiation(
             "abort-after-accept-ends",
@@ -395,35 +413,35 @@ def negotiation_vectors() -> list[dict]:
         negotiation(
             "abort-after-closure-with-skipped-sequence-is-late",
             "the closure was recorded after sequence 3, which no message here has; 4 is higher",
-            [offer, turn(2, "seller", "accept", accept(1)),
-             turn(4, "buyer", "abort", reason("withdrawn"))],
+            [offer, turn(2, "seller", "accept", accept(1), replies_to=1),
+             turn(4, "buyer", "abort", reason("withdrawn"), replies_to=2)],
             [TERMS, ACCEPTS, none("RFQ-11", "already-closed")],
             accepted=0, accepted_by=1, counted=1, closed_after=3),
         negotiation(
             "invalid-abort-still-ends", "an unlisted reason is recorded as unspecified",
-            [offer, turn(2, "seller", "abort", reason("my limit was 9.20"))],
+            [offer, turn(2, "seller", "abort", reason("my limit was 9.20"), replies_to=1)],
             [TERMS, {**ENDS, "detail": "unlisted-reason"}],
             counted=1, ended=("abort", "unspecified")),
         negotiation(
             "abort-that-is-no-object-still-ends", "the body is a string",
-            [offer, turn(2, "seller", "abort", "stop")],
+            [offer, turn(2, "seller", "abort", "stop", replies_to=1)],
             [TERMS, {**ENDS, "detail": "wrong-type"}],
             counted=1, ended=("abort", "unspecified")),
         negotiation(
             "invalid-reject-still-ends", "an unknown member does not keep the parties talking",
-            [offer, turn(2, "seller", "reject", {**reason("price"), "text": "too low"})],
+            [offer, turn(2, "seller", "reject", {**reason("price"), "text": "too low"}, replies_to=1)],
             [TERMS, {**ENDS, "detail": "unknown-member"}],
             counted=1, ended=("reject", "unspecified")),
         negotiation(
             "counter-after-reject-has-no-effect", "the reject ended the negotiation",
-            [offer, turn(2, "seller", "reject", reason("quantity")),
-             turn(3, "buyer", "counter", price("9.5"))],
+            [offer, turn(2, "seller", "reject", reason("quantity"), replies_to=1),
+             turn(3, "buyer", "counter", price("9.5"), replies_to=2)],
             [TERMS, ENDS, none("RFQ-11", "already-closed")],
             counted=1, ended=("reject", "quantity")),
         negotiation(
             "accept-that-crossed-a-reject-has-no-effect", "the reject has the lower sequence",
             [offer, counter, turn(3, "seller", "reject", reason("price")),
-             turn(4, "buyer", "accept", accept(2))],
+             turn(4, "buyer", "accept", accept(2), replies_to=2)],
             [TERMS, TERMS, ENDS, none("RFQ-11", "already-closed")],
             counted=2, ended=("reject", "price")),
     ]
@@ -644,7 +662,7 @@ def agreement_vectors(negotiations: list[dict]) -> list[dict]:
 def delivery_vectors() -> list[dict]:
     offer = turn(1, "buyer", "offer", price("9"))
     revision = turn(2, "buyer", "counter", price("10"))
-    accepts = turn(3, "seller", "accept", accept(1))
+    accepts = turn(3, "seller", "accept", accept(1), replies_to=1)
     abort = turn(2, "buyer", "abort", reason("withdrawn"))
 
     def view(*steps):

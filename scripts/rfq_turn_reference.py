@@ -250,6 +250,20 @@ def price_failure(pricing: dict, terms: dict) -> str | None:
     return None if amount == total else "metered-total-mismatch"
 
 
+def counter_reply_failure(message: dict, proposals: list[dict]) -> str | None:
+    """RFQ-2: a ``counter`` answering the other member's turn names its sequence."""
+
+    if not proposals:
+        return None
+    last = proposals[-1]
+    if last["sender"] == parse_claim_reference(message["sender"]).identity:
+        return None
+    replies_to = message.get("refs", {}).get("repliesTo")
+    if replies_to is None:
+        return "replies-to-missing"
+    return None if replies_to == last["sequence"] else "replies-to-mismatch"
+
+
 def accepted_turn(message: dict, proposals: list[dict]) -> tuple[dict | None, str | None]:
     """RFQ-9: the turn this valid ``accept`` settles, or why it settles none.
 
@@ -265,7 +279,10 @@ def accepted_turn(message: dict, proposals: list[dict]) -> tuple[dict | None, st
         return None, "own-turn"
     if proposal["terms"] is None:
         return None, "turn-gave-no-terms"
-    if message.get("refs", {}).get("repliesTo", accepted) != accepted:
+    replies_to = message.get("refs", {}).get("repliesTo")
+    if replies_to is None:
+        return None, "replies-to-missing"
+    if replies_to != accepted:
         return None, "replies-to-mismatch"
     return proposal, None
 
@@ -337,6 +354,10 @@ def evaluate_negotiation(
             failure = failure or price_failure(pricing, body)
             if failure is None and not opened:
                 rule, failure = "RFQ-5", "before-the-opening-offer"
+            if failure is None and kind == "counter":
+                reply_error = counter_reply_failure(message, proposals)
+                if reply_error is not None:
+                    rule, failure = "RFQ-2", reply_error
             proposals.append({
                 "sequence": message["sequence"],
                 "sender": parse_claim_reference(message["sender"]).identity,

@@ -311,7 +311,7 @@ type NegotiateRfqOutput = PhaseHandlerResult & {
 **Conformance.**
 
 - (RFQ-1) maxTurns MUST be ≥ 2.
-- (RFQ-2) Each turn MUST conform to the channel message envelope.
+- (RFQ-2) Each turn MUST conform to the channel message envelope. An answer to a turn — a `counter`, an `accept`, or a `reject` or `abort` where it answers a turn — MUST set `refs.repliesTo` to that turn's `sequence`. An opening message answers nothing. Without a matching `refs.repliesTo`, a `counter` gives no terms and counts as a turn (RFQ-8), and an `accept` does not count (RFQ-9). A `reject` or `abort` still ends the negotiation (RFQ-11).
 - (RFQ-3) Final terms MUST conform to the listing’s pricing band — counters proposing terms outside the band MUST be rejected client-side; signed agreements with out-of-band terms MUST be rejected by the declared agreement commitment phase.
 - (RFQ-4) Implementations MUST enforce the turn timeout; missed-timeout abandonment MUST be treated as channel failure.
 
@@ -353,7 +353,7 @@ These bodies negotiate price and quantity only. The other terms that the Agreeme
   - `acceptedSequence` is the sequence of the most recent authenticated `offer` or `counter` in the channel, even if that turn gave no terms;
   - the other member sent that turn;
   - that turn gave terms;
-  - `refs.repliesTo`, if present, equals `acceptedSequence`.
+  - `refs.repliesTo` equals `acceptedSequence` (RFQ-2).
 
   An `accept` that does not count settles nothing. It is a turn under RFQ-8.
 - (RFQ-10) **Fixed terms.** The first `accept` that counts in the RFQ-5 order fixes the terms. This protection applies only while that order holds. A later `offer`, `counter`, `accept`, or `reject` MUST NOT change them or end the negotiation. The `accept` is not a signed Agreement and commits nobody. Either member MAY still send `abort` until it records closure under RFQ-15.
@@ -363,7 +363,7 @@ These bodies negotiate price and quantity only. The other terms that the Agreeme
 
 - (RFQ-12) **Outside the numbered messages.** The Agreement and its signatures are not channel messages. They use no sequence number, no message type, and no turn. The connection that carries them MUST authenticate the same members and keep the contents from everyone else, at least as well as CH-1 to CH-3 require of the channel. No signature is needed around the Agreement, because the §8.5.1 signatures authenticate it.
 
-  The side that constructs the Agreement MUST sign first and send the complete Agreement with its signature. The other side MUST verify that signature before it signs. It answers with the complete Agreement carrying both signatures. `timeoutSec` applies to the wait for the first signed Agreement after the `accept` that counts, and to the wait for the answer. A miss of either has the same consequence as a missed turn (RFQ-4). Framing and transport stay with the deployment, as §8.3.2 leaves them for the channel.
+  The orchestrator (driving the buyer-side flow) constructs the Agreement. It MUST sign first and send the complete Agreement with its signature. The other side MUST check it under RFQ-13 and verify that signature before it signs the same bytes. It answers with the complete Agreement carrying both signatures. `timeoutSec` applies to the wait for the first signed Agreement after the `accept` that counts, and to the wait for the answer. A miss of either has the same consequence as a missed turn (RFQ-4). Framing and transport stay with the deployment, as §8.3.2 leaves them for the channel.
 - (RFQ-13) **Check before signing.** Before it signs, each side MUST check on its own copy of the Agreement that:
   - the checks that §8.5.2 puts before check 1 pass, checks 1 to 4 and 7 to 10 pass, and checks 5 and 6 pass provisionally against the current clock;
   - `terms.price` and `terms.meteredQuantity` equal those of the accepted turn by full canonical value, or are absent where that turn has none;

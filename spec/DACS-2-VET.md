@@ -255,7 +255,9 @@ The **closing block** at a given time is the first finalized block after the inc
 
 A verifier MUST treat the checkpoint as unknown unless it has authenticated the finality and timestamp of every block after the inclusion block, without a gap, up to and including the closing block. Under DGWR-8 these blocks start after `checkedThrough`, because the stored result covers the earlier ones. A view without them is incomplete or lags. The newest finalized block that a verifier has received does not show that its view is complete.
 
-> **Note (non-normative).** At the current time no closing block exists yet. A verifier fixes the time first and then waits for that block. Finalized blocks do not change, and the first later block in ledger order stays the first. So one time gives one checkpoint in every complete view, however much later it is read. The rule relies on no order of block timestamps.
+> **Note (non-normative).** A verifier fixes the time first and waits for a closing block if needed. Finalized blocks do not change, and the first later block in ledger order stays the first. So one time gives one checkpoint in every complete view, whatever the order of block timestamps.
+
+> **Note (non-normative).** A finalized block dated ahead of the reader's time holds the checkpoint behind it until that time reaches the block's timestamp. Even a confirmed removal can go unseen at verification and at every use in that interval. The removal counts once its result is committed before the closing block. The Demos binding states no enforced bound on how far ahead a timestamp can be. A live recipe needs such a bound or accepts this delay.
 
 A transaction **names a user number** when it carries a non-negative safe integer or a decimal string without leading zeros. Both are compared as the decimal string. A missing value, `null` or an empty string names none. Every other value is a user number in another form.
 

@@ -27,7 +27,9 @@ The format used per release:
   block later than the chosen time, the closing block, was authenticated with
   every block before it. A view without one is incomplete or lags and gives
   `indeterminate`. A composite record states that time as `generatedAt`, so a
-  reconstruction reads up to the same checkpoint.
+  reconstruction reads up to the same checkpoint. A block dated ahead can
+  keep a confirmed removal beyond that checkpoint until the reader's time
+  catches up. The binding states no enforced bound on how far ahead it can be.
 - **Every use of a pass** (DACS-2 §7.3.11 DGWR-8, with VP-C3 and §7.7.1) — a
   pass counts only for a bundle presented under the linked Demos account, and
   only after a new read of the blocks after `checkedThrough`. The consumer

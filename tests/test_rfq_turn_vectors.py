@@ -40,6 +40,12 @@ class RfqTurnVectorTests(unittest.TestCase):
         )
 
     def run_vector(self, vector):
+        if vector["surface"] == "exchange":
+            agreement = self.vectors[vector["agreement"]]
+            final = self.negotiate(self.vectors[agreement["negotiation"]])["final"]
+            return reference.evaluate_exchange(
+                self.document["sessions"][vector["session"]], final, agreement["proposed"],
+                agreement["returned"], agreement["agreed"], vector["events"])
         if vector["surface"] == "delivery":
             return reference.evaluate_delivery(
                 self.document["sessions"][vector["session"]], vector["messages"], vector["views"])

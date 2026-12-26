@@ -12,7 +12,7 @@
       "dacs5": "0.7"
     }
   },
-  "decisionModel": "one outcome per turn and the state at the end; then whether an Agreement may be signed and is complete; `detail` is a fixture diagnostic, not a protocol value",
+  "decisionModel": "one outcome per turn and the state at the end; then whether an Agreement may be signed and is complete; delivery and closure per member; `detail` is a fixture diagnostic, not a protocol value",
   "sessions": {
     "negotiable": {
       "jobId": "01KTY8ZJ00CW7KSECW3FS6PQ0A",
@@ -273,8 +273,8 @@
       ]
     }
   },
-  "count": 91,
-  "hash": "7473d40b3533410c365f31a558180e6ea123e0458121f9cddd83800cc29cc619",
+  "count": 99,
+  "hash": "905cb107f6c12e03aed7da04f59768b9040c74aea84d6cf4f86221a44b524251",
   "vectors": [
     {
       "name": "negotiable-both-band-ends-then-accept",
@@ -8260,6 +8260,364 @@
             }
           }
         }
+      }
+    },
+    {
+      "name": "answer-before-save",
+      "surface": "exchange",
+      "expected": "reject",
+      "note": "the second signer withholds the answer until durable save",
+      "session": "negotiable",
+      "agreement": "agreement-received-with-first-signature",
+      "events": [
+        [
+          "second",
+          "verify"
+        ],
+        [
+          "second",
+          "send"
+        ],
+        [
+          "second",
+          "save"
+        ],
+        [
+          "second",
+          "send"
+        ]
+      ],
+      "want": {
+        "afterEvent": [
+          "verified",
+          "withheld",
+          "closed",
+          "sent"
+        ],
+        "first": "waiting",
+        "second": "closed"
+      }
+    },
+    {
+      "name": "repeat-before-timeout",
+      "surface": "exchange",
+      "expected": "accept",
+      "note": "a repeated proposal and answer leave both checks intact",
+      "session": "negotiable",
+      "agreement": "agreement-received-with-first-signature",
+      "events": [
+        [
+          "second",
+          "verify"
+        ],
+        [
+          "second",
+          "save"
+        ],
+        [
+          "second",
+          "send"
+        ],
+        [
+          "second",
+          "verify"
+        ],
+        [
+          "second",
+          "send"
+        ],
+        [
+          "first",
+          "verify"
+        ],
+        [
+          "first",
+          "verify"
+        ],
+        [
+          "first",
+          "save"
+        ]
+      ],
+      "want": {
+        "afterEvent": [
+          "verified",
+          "closed",
+          "sent",
+          "closed",
+          "sent",
+          "verified",
+          "verified",
+          "closed"
+        ],
+        "first": "closed",
+        "second": "closed"
+      }
+    },
+    {
+      "name": "repeat-after-timeout",
+      "surface": "exchange",
+      "expected": "reject",
+      "note": "a lost answer and a late retry leave only the second closed",
+      "session": "negotiable",
+      "agreement": "agreement-received-with-first-signature",
+      "events": [
+        [
+          "second",
+          "verify"
+        ],
+        [
+          "second",
+          "save"
+        ],
+        [
+          "second",
+          "send"
+        ],
+        [
+          "first",
+          "timeout"
+        ],
+        [
+          "second",
+          "verify"
+        ],
+        [
+          "second",
+          "send"
+        ],
+        [
+          "first",
+          "verify"
+        ],
+        [
+          "first",
+          "save"
+        ]
+      ],
+      "want": {
+        "afterEvent": [
+          "verified",
+          "closed",
+          "sent",
+          "timed-out",
+          "closed",
+          "sent",
+          "timed-out",
+          "timed-out"
+        ],
+        "first": "timed-out",
+        "second": "closed"
+      }
+    },
+    {
+      "name": "timeout-before-save",
+      "surface": "exchange",
+      "expected": "reject",
+      "note": "verification alone cannot close before timeout",
+      "session": "negotiable",
+      "agreement": "agreement-received-with-first-signature",
+      "events": [
+        [
+          "second",
+          "verify"
+        ],
+        [
+          "second",
+          "save"
+        ],
+        [
+          "second",
+          "send"
+        ],
+        [
+          "first",
+          "verify"
+        ],
+        [
+          "first",
+          "timeout"
+        ],
+        [
+          "first",
+          "save"
+        ]
+      ],
+      "want": {
+        "afterEvent": [
+          "verified",
+          "closed",
+          "sent",
+          "verified",
+          "timed-out",
+          "timed-out"
+        ],
+        "first": "timed-out",
+        "second": "closed"
+      }
+    },
+    {
+      "name": "first-abort-before-closure",
+      "surface": "exchange",
+      "expected": "reject",
+      "note": "the abort reaches the first signer before storage",
+      "session": "negotiable",
+      "agreement": "agreement-received-with-first-signature",
+      "events": [
+        [
+          "second",
+          "verify"
+        ],
+        [
+          "second",
+          "save"
+        ],
+        [
+          "second",
+          "send"
+        ],
+        [
+          "first",
+          "verify"
+        ],
+        [
+          "first",
+          "abort"
+        ],
+        [
+          "first",
+          "save"
+        ]
+      ],
+      "want": {
+        "afterEvent": [
+          "verified",
+          "closed",
+          "sent",
+          "verified",
+          "aborted",
+          "aborted"
+        ],
+        "first": "aborted",
+        "second": "closed"
+      }
+    },
+    {
+      "name": "second-abort-before-closure",
+      "surface": "exchange",
+      "expected": "reject",
+      "note": "the second signer cannot close or send after abort",
+      "session": "negotiable",
+      "agreement": "agreement-received-with-first-signature",
+      "events": [
+        [
+          "second",
+          "verify"
+        ],
+        [
+          "second",
+          "abort"
+        ],
+        [
+          "second",
+          "save"
+        ],
+        [
+          "second",
+          "send"
+        ]
+      ],
+      "want": {
+        "afterEvent": [
+          "verified",
+          "aborted",
+          "aborted",
+          "withheld"
+        ],
+        "first": "waiting",
+        "second": "aborted"
+      }
+    },
+    {
+      "name": "abort-after-both-closures",
+      "surface": "exchange",
+      "expected": "reject",
+      "note": "a late abort changes neither local closure",
+      "session": "negotiable",
+      "agreement": "agreement-received-with-first-signature",
+      "events": [
+        [
+          "second",
+          "verify"
+        ],
+        [
+          "second",
+          "save"
+        ],
+        [
+          "second",
+          "send"
+        ],
+        [
+          "first",
+          "verify"
+        ],
+        [
+          "first",
+          "save"
+        ],
+        [
+          "first",
+          "abort"
+        ],
+        [
+          "second",
+          "abort"
+        ]
+      ],
+      "want": {
+        "afterEvent": [
+          "verified",
+          "closed",
+          "sent",
+          "verified",
+          "closed",
+          "closed",
+          "closed"
+        ],
+        "first": "closed",
+        "second": "closed"
+      }
+    },
+    {
+      "name": "answer-with-other-bytes",
+      "surface": "exchange",
+      "expected": "reject",
+      "note": "the first signer cannot close on different bytes",
+      "session": "negotiable",
+      "agreement": "agreement-returned-with-other-bytes",
+      "events": [
+        [
+          "first",
+          "verify"
+        ],
+        [
+          "first",
+          "save"
+        ],
+        [
+          "first",
+          "timeout"
+        ]
+      ],
+      "want": {
+        "afterEvent": [
+          "waiting",
+          "waiting",
+          "timed-out"
+        ],
+        "first": "timed-out",
+        "second": "waiting"
       }
     }
   ]

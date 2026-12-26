@@ -13,7 +13,8 @@ operation. The complete CH-7..CH-10 verdict model is executed by
 message. ``AgreementDocument`` and ``PayeeBoundAgreementDocument`` are
 supported; the identity-bound Agreements are not. Of the §8.5.2 checks that
 RFQ-13 names, this module evaluates 1, 2, 7, and the artifact match of 9. The
-others do not depend on the turns, and neither does ``timeoutSec``.
+others do not depend on the turns. ``evaluate_delivery`` takes the substrate's
+settlement events and ``evaluate_exchange`` takes local timeouts as inputs.
 
 JCS writes the JSON numbers ``2.0`` and ``2`` as the same bytes (RFC 8785
 §3.2.2.3), so both are the integer 2 here. ``true`` and ``"2"`` are not.
@@ -558,3 +559,37 @@ def evaluate_agreement(
     if detail or roles != {"buyer", "seller"}:
         return {**result, "detail": detail or "signature-missing"}
     return {**result, "complete": True}
+
+
+def evaluate_exchange(
+    session: dict, final: dict, proposed: dict, returned: dict, agreed: dict, events: list,
+) -> dict:
+    """Replay local RFQ-15 events after the buyer has sent its signed proposal.
+
+    Each verify event supplies the same bytes to that signer. Save denotes
+    successful durable storage. Abort and timeout denote trusted local events.
+    """
+    states = {"first": "waiting", "second": "waiting"}
+    outcomes = []
+    for side, event in events:
+        state = states[side]
+        if event == "send":
+            outcomes.append("sent" if side == "second" and state == "closed" else "withheld")
+            continue
+        if state in {"waiting", "verified"}:
+            if event == "verify" and state == "waiting":
+                # The second signer also checks the constructing party's signature.
+                decision = evaluate_agreement(
+                    session, final, proposed, returned, agreed=agreed,
+                    received_from="buyer" if side == "second" else None,
+                )
+                if decision["complete"]:
+                    states[side] = "verified"
+            elif event == "save" and state == "verified":
+                states[side] = "closed"
+            elif event == "abort":
+                states[side] = "aborted"
+            elif event == "timeout":
+                states[side] = "timed-out"
+        outcomes.append(states[side])
+    return {"afterEvent": outcomes, **states}

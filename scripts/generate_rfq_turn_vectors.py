@@ -697,16 +697,67 @@ def delivery_vectors() -> list[dict]:
     ]
 
 
+def exchange_vectors() -> list[dict]:
+    verify = ["second", "verify"]
+    save = ["second", "save"]
+    send = ["second", "send"]
+    answer = ["first", "verify"]
+    record = ["first", "save"]
+    timeout = ["first", "timeout"]
+    abort_first = ["first", "abort"]
+    abort_second = ["second", "abort"]
+    sent = [verify, save, send]
+    sent_results = ["verified", "closed", "sent"]
+
+    def exchange(name, note, events, results, first, second="closed", *,
+                 agreement="agreement-received-with-first-signature", expected="reject"):
+        return {
+            "name": name, "surface": "exchange", "expected": expected, "note": note,
+            "session": "negotiable", "agreement": agreement, "events": events,
+            "want": {"afterEvent": results, "first": first, "second": second},
+        }
+
+    return [
+        exchange("answer-before-save", "the second signer withholds the answer until durable save",
+                 [verify, send, save, send], ["verified", "withheld", "closed", "sent"], "waiting"),
+        exchange("repeat-before-timeout", "a repeated proposal and answer leave both checks intact",
+                 [*sent, verify, send, answer, answer, record],
+                 [*sent_results, "closed", "sent", "verified", "verified", "closed"],
+                 "closed", expected="accept"),
+        exchange("repeat-after-timeout", "a lost answer and a late retry leave only the second closed",
+                 [*sent, timeout, verify, send, answer, record],
+                 [*sent_results, "timed-out", "closed", "sent", "timed-out", "timed-out"],
+                 "timed-out"),
+        exchange("timeout-before-save", "verification alone cannot close before timeout",
+                 [*sent, answer, timeout, record],
+                 [*sent_results, "verified", "timed-out", "timed-out"], "timed-out"),
+        exchange("first-abort-before-closure", "the abort reaches the first signer before storage",
+                 [*sent, answer, abort_first, record],
+                 [*sent_results, "verified", "aborted", "aborted"], "aborted"),
+        exchange("second-abort-before-closure", "the second signer cannot close or send after abort",
+                 [verify, abort_second, save, send],
+                 ["verified", "aborted", "aborted", "withheld"], "waiting", "aborted"),
+        exchange("abort-after-both-closures", "a late abort changes neither local closure",
+                 [*sent, answer, record, abort_first, abort_second],
+                 [*sent_results, "verified", "closed", "closed", "closed"], "closed"),
+        exchange("answer-with-other-bytes", "the first signer cannot close on different bytes",
+                 [answer, record, timeout], ["waiting", "waiting", "timed-out"], "timed-out",
+                 "waiting", agreement="agreement-returned-with-other-bytes"),
+    ]
+
+
 def render() -> str:
     negotiations = negotiation_vectors()
     vectors = negotiations + agreement_vectors(negotiations) + delivery_vectors()
+    vectors += exchange_vectors()
     document = {
         "set": "rfq-turn-bodies-v0.6",
         "spec": "DACS-3 §8.4.2 RFQ-5..RFQ-15",
         "profile": PROFILE,
         "decisionModel": (
             "one outcome per turn and the state at the end; then whether an Agreement may be "
-            "signed and is complete; `detail` is a fixture diagnostic, not a protocol value"
+            "signed and is complete; delivery and closure per member; "
+            "`detail` is a fixture diagnostic, not a protocol value"
         ),
         "sessions": SESSIONS,
         "count": len(vectors),

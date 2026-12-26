@@ -120,13 +120,15 @@ def removal(platform: str = "github", *, label: str = "removal", kind: str = "li
     return transaction(kind, label, sender, result, platform=platform, **names)
 
 
-def schedule(source: dict, rule: str | None = None, from_block: int = 0) -> dict:
+def schedule(source: dict, rule: str | None = None, from_block: int = 0,
+             through: int = CLOSING) -> dict:
     """The network's rule for this kind of link on this platform."""
     if rule is None:
         rule = ("notarized-response" if source["kind"] == "notarized-link"
                 else "bot-attestation" if source["platform"] == "telegram" else "platform-post")
     return {
         "authenticated": True,
+        "authenticatedThroughBlock": through,
         "blocksWithoutCompleteRecord": [],
         "entries": [{
             "fromBlock": from_block, "kind": source["kind"],
@@ -159,7 +161,7 @@ def view(contents: dict[int, list[dict]] | None = None, *, source: dict | None =
             }
             for number in range(min(transactions), last + 1) if number not in missing
         ],
-        "ruleSchedule": schedule(source),
+        "ruleSchedule": schedule(source, through=last),
     }
 
 
@@ -517,6 +519,11 @@ def acceptance_cases() -> list[dict]:
         verify("no-published-rule-schedule", "indeterminate", "DGWR-3",
                "The network publishes no authenticated rule schedule.",
                demos=changed(base, ruleSchedule=None)),
+        verify("rule-schedule-ends-before-inclusion", "indeterminate", "DGWR-3",
+               "The schedule ends at 1199. The rule at 1200 is unknown before the verifier "
+               "considers the removal at 1202.",
+               demos=changed(view({CHECKPOINT: [removal(userId=NUMBER)]}),
+                             ruleSchedule=schedule(link(), through=INCLUSION_BLOCK - 1))),
         verify("listed-rule-starts-after-inclusion", "indeterminate", "DGWR-3",
                "A rule that activates after the inclusion block does not apply to that block.",
                demos=changed(base, ruleSchedule=schedule(
@@ -545,7 +552,7 @@ def later_state_cases() -> list[dict]:
     first_in_block = view({INCLUSION_BLOCK: [removal(userId=NUMBER)]})
     first_in_block["blocks"][0]["transactions"].reverse()
     relink = link(label="relink")
-    late_rules = {**schedule(link()), "authenticatedThroughBlock": INCLUSION_BLOCK}
+    late_rules = schedule(link(), through=INCLUSION_BLOCK)
     no_record = {**schedule(link()), "blocksWithoutCompleteRecord": [INCLUSION_BLOCK + 1]}
     return [
         after("notarized-removal-of-a-post-link", "indeterminate",
@@ -682,6 +689,9 @@ def later_state_cases() -> list[dict]:
         after("later-rules-not-authenticated", "indeterminate",
               "The schedule is authenticated only up to block 1200, so 1201 does not count as read.",
               ruleSchedule=late_rules),
+        after("removal-beyond-the-rule-schedule", "indeterminate",
+              "The schedule ends at 1201. The confirmed removal in unread block 1202 is unclear.",
+              removal(userId=NUMBER), ruleSchedule=schedule(link(), through=CHECKPOINT - 1)),
         after("later-rules-do-not-meet-the-condition", "indeterminate",
               "The rules in force at block 1201 do not satisfy DGWR-4's completeness requirement, "
               "so it does not count as read.",
@@ -1022,8 +1032,8 @@ def use_cases() -> list[dict]:
         use("live-recipe-with-a-schedule-that-ends-early", "indeterminate", "DGWR-8",
             "The recipe may be used. The rule schedule is complete only up to block 1203, so block "
             "1204 does not count as read.",
-            demosView=changed(view(last=USE_CLOSING), ruleSchedule={
-                **schedule(link()), "authenticatedThroughBlock": LATER - 1})),
+            demosView=changed(view(last=USE_CLOSING),
+                              ruleSchedule=schedule(link(), through=LATER - 1))),
         use("checkpoint-unknown-at-the-time-of-use", "indeterminate", "DGWR-8",
             "The newest block the consumer has is block 1207. Its timestamp is the time of use and not "
             "later, so nothing shows that the view is complete.",
@@ -1136,6 +1146,7 @@ def build() -> str:
             "demosView is what the Demos binding authenticated, not a statement of the presenter. "
             "The results of block N are committed in block N + 1. It does not say which block is the "
             "newest one of the network, because no rule relies on that.",
+            "authenticatedThroughBlock is the last block the authenticated rule schedule covers.",
             "blocksWithoutCompleteRecord lists the blocks whose rules do not satisfy DGWR-4's "
             "completeness requirement.",
             "The recipe is live here so that the method can run. The published recipe stays disabled "

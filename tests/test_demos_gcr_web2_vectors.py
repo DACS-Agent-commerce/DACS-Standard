@@ -147,13 +147,17 @@ class View:
         return self.wrong == "ignores-finality" or (
             block["finalized"] is True and block["resultsAuthenticated"] is True)
 
+    def covers(self, number):
+        """The authenticated schedule includes its last block."""
+        return (self.schedule.get("authenticated") is True
+                and number <= self.schedule.get("authenticatedThroughBlock", -1))
+
     def is_read(self, number):
         """DGWR-4: transactions, results and suitable rules are authenticated."""
         block = self.blocks.get(number)
         return (
             block is not None and self.evidence(block)
-            and self.schedule.get("authenticated") is True
-            and number <= self.schedule.get("authenticatedThroughBlock", number)
+            and self.covers(number)
             and number not in self.schedule["blocksWithoutCompleteRecord"]
         )
 
@@ -178,7 +182,7 @@ class View:
 
     def rule(self, link, number):
         """DGWR-3: the last matching entry that starts at or before the block."""
-        if self.schedule.get("authenticated") is not True:
+        if not self.covers(number):
             return None
         matching = [entry for entry in self.schedule["entries"]
                     if (entry["kind"], entry["platform"]) == (link["kind"], link["platform"])
@@ -186,9 +190,9 @@ class View:
         return max(matching, key=lambda entry: entry["fromBlock"])["rule"] if matching else None
 
     def confirmed(self, link):
-        """Confirmed transactions of the link's account and platform, with their position."""
+        """Only read blocks can establish a removal or replacement (DGWR-4)."""
         return [((number, index), transaction)
-                for number in sorted(self.blocks) if self.evidence(self.blocks[number])
+                for number in sorted(self.blocks) if self.is_read(number)
                 for index, transaction in enumerate(self.blocks[number]["transactions"])
                 if transaction["result"] == "confirmed"
                 and account_of(transaction) == link["linkedAccount"]
@@ -597,7 +601,8 @@ def evaluate_use(vector, wrong=None):
 # must expose it.
 UNREAD = {
     "unread-block", "block-results-not-authenticated", "later-rules-not-authenticated",
-    "later-rules-do-not-meet-the-condition", "view-ends-before-a-closing-block",
+    "later-rules-do-not-meet-the-condition", "removal-beyond-the-rule-schedule",
+    "view-ends-before-a-closing-block",
     "closing-block-not-finalized", "gap-before-the-closing-block",
 }
 OTHER_USERNAME = {

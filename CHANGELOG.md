@@ -22,7 +22,9 @@ The format used per release:
   linked account, the sender and the account of a bot attestation are the same.
   The verifier then reads every later block up to the checkpoint for a removal
   or a replacement. `verifiedAt` is the inclusion time. Without an authenticated
-  rule schedule, every link gives `indeterminate`.
+  rule schedule covering inclusion, DGWR-3 gives `indeterminate`. A removal or
+  replacement in an unread block is unclear. Under DGWR-4 a confirmed removal
+  or replacement in a read block still gives `fail`.
 - **When the checkpoint is known** (DACS-2 §7.3.11) — only once a finalized
   block later than the chosen time, the closing block, was authenticated with
   every block before it. A view without one is incomplete or lags and gives

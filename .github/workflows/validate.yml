@@ -115,6 +115,9 @@ jobs:
       - name: Verify canonical channel-message vectors are deterministic
         run: python3 scripts/generate_channel_message_vectors.py --check
 
+      - name: Verify RFQ turn-body vectors are deterministic
+        run: python3 scripts/generate_rfq_turn_vectors.py --check
+
       - name: Verify Listing string-length vectors are deterministic
         run: python3 scripts/generate_listing_string_length_vectors.py --check
       - name: Verify IdentityBundle hash binding vectors are deterministic

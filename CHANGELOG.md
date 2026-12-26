@@ -137,6 +137,56 @@ The format used per release:
   signed top-level `sessionNonce`; SIWD uses its signed message `Nonce`; and the
   receiving phase orchestrator issues the verifier-identity challenge.
 
+### Breaking pre-v1 correction — `negotiate-rfq` turn bodies and Agreement exchange (DACS-3 v0.6)
+
+- **Closed turn bodies** (DACS-3 §8.3.3, §8.4.2 RFQ-5..RFQ-8) — §8.3.3 left the
+  form of `body` to §8.4, and §8.4.2 gave none for `offer`, `counter`, `accept`,
+  `reject`, and `abort`. Each now has one closed form with `rfqBodyVersion: "1"`.
+  An offer or counter gives terms only after the envelope check, the body check,
+  and the price check against the pinned Listing. One that fails still uses its
+  sequence number. No turn gives terms before the member that `rfqInitiator`
+  names has sent an `offer`; that `offer` opens the negotiation even if it gave no
+  terms itself. Only offers and counters carry `meteredQuantity` for a metered
+  Listing. Their total omits `price.unit` (RFQ-6, RFQ-7).
+- **Order** (§8.4.2 RFQ-5, RFQ-10) — both members apply the same settled
+  sequence of messages, including their own sends. A contradiction is channel
+  failure under §8.3.4. It invalidates fixed terms and precludes signing.
+- **Turn count** (§8.4.2 step 3, RFQ-8) — until the terms are fixed, every
+  authenticated message counts toward `maxTurns` and `turnCount`, except `reject`,
+  `abort`, and the `accept` that counts. The last allowed turn can still be
+  accepted; one more ends the negotiation.
+- **Acceptance and end** (§8.4.2 steps 3 and 4, RFQ-9..RFQ-11) — an `accept`
+  counts only for the most recent offer or counter, sent by the other member,
+  that gave valid terms. An authenticated `reject` ends negotiation before terms
+  are fixed. An authenticated `abort` ends it before local closure. Both take
+  effect even with an invalid body.
+- **Agreement exchange** (§8.4.2 RFQ-12..RFQ-15) — the Agreement and its
+  signatures travel outside the numbered channel messages, not as a "final
+  message". The side that constructs it signs first. `timeoutSec` applies to the
+  wait for this first signed Agreement and to the wait for the answer. Each side
+  checks its own copy before signing, including every member that neither the
+  accepted turn nor the Listing fixes. It signs one Agreement per `jobId`; if the
+  sides do not agree on the same bytes after that, a new attempt needs a new
+  `jobId`. In an `rfq` Agreement, `derivedFromChannel.lastMessageHash` is the CH-8
+  hash of the `accept` that counted. The link's `subnet` is the session's
+  `channelId`. Each signer records closure on verifying and durably saving both
+  signatures and the Agreement. The second does so before answering, the first
+  before timeout. Repeats and late answers change nothing. CA-1 still applies.
+- **Pre-anchor checks** (§8.5.2) — list check 10 where applicable, as in §8.6.
+- **Compatibility** (§8.7, §8.9, §8.11; CORE §11.1.2) — the signed envelope, its
+  domain, and the message type set are unchanged, and every reader of the v0.6
+  CH-7/CH-8 channel-message wire still verifies these messages. A
+  `negotiate-rfq` implementation that writes another body has to change it: a
+  turn without this body no longer gives terms. That changes the meaning of
+  `body` and `maxTurns`, as listed in CORE §11.1.2. It corrects the unreleased
+  DACS-3 v0.6 candidate within its declared boundary and unchanged tuple (CORE
+  v0.3 / DACS-1 v0.8 / DACS-2 v0.6 / DACS-3 v0.6 / DACS-4 v0.8 / DACS-5 v0.7).
+  DACS-5 SPA-2 still resolves a message by its envelope alone.
+- **Conformance** — `rfq-turn-bodies-v0.6.json`: 99 vectors with real signatures,
+  a reference evaluation (`scripts/rfq_turn_reference.py`), and four
+  wrong-implementation checks. The bodies in `docs/flow-trace.md` §5 use the new
+  form.
+
 ### Changed — Listing rule-reference locations
 
 - **Rule-reference location syntax** (DACS-1 §6.3.4; DACS-3 §8.4.3; DACS-4

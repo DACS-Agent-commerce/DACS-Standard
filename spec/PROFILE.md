@@ -130,6 +130,13 @@ This tuple does not claim ordinary cross-minor compatibility with a pre-v0.6
 channel-message profile, and mixed corrective/pre-corrective live operation
 remains unsupported for channel messages exactly as for `jobId`.
 
+Within the same boundary, DACS-3 v0.6 makes a **breaking pre-v1 correction** to
+the meaning of the existing `body` member and `maxTurns` parameter in
+`negotiate-rfq` (DACS-3 §8.4.2 RFQ-5..RFQ-15). The turn bodies are closed, a turn
+without the defined body gives no terms, and RFQ-8 says which messages count as
+turns. Only DACS-3 v0.6 is affected; the signed envelope, its domain, the message
+type set, and the tuple above are unchanged.
+
 This tuple also carries the **breaking pre-v1 current-delivery admission
 correction**, affecting CORE v0.3, DACS-4 v0.8, and DACS-5 v0.7 under CORE
 §11.1.2. The changed behaviour is current admission of historical

@@ -39,8 +39,9 @@ The format used per release:
   removals apply, and reads the earlier evidence that settles another username.
 - **Requirement on a platform or a user number** (DACS-2 §7.3.11 DGWR-2) — a
   passing result repeats `platform` and `userId` as top-level members of `data`,
-  so `ClaimRequirement.parameters` can name them. A result in which a copy is
-  missing or differs is not a pass and counts as `error`.
+  alongside `demosGcrWeb2`. A missing or extra member or a differing copy gives
+  `error`. Verified requirements compare the resolved result. A presence-only
+  requirement compares `platform` with the signed claim metadata (DACS-1 §6.3.3).
 - **Recipe family `(cci-web2, demos-gcr-web2)`** (DACS-2 §7.4.2) — with
   `defaultMaxAgeSec` 31536000 as the outer limit, which applies when a consumer
   sets none. `ClaimRequirement.maxAge` sets a shorter one. Both cover the age of

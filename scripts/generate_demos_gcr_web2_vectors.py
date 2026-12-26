@@ -915,6 +915,8 @@ def use_cases() -> list[dict]:
     owner_key = f"key:{account(OWNER)}"
     did = f"did:demos:agent:{account(OTHER)}"
     removed = later(removal(userId=NUMBER))
+    missing_platform = result_data(metadata())
+    del missing_platform["platform"]
     telegram = link("telegram")
     attested = metadata(telegram)
 
@@ -1095,10 +1097,23 @@ def use_cases() -> list[dict]:
         use("requirement-for-the-user-number", "pass", "CRQ-2",
             "The requirement asks for the user number of the link, as a decimal string.",
             requirement=requirement(asks={"userId": NUMBER})),
+        use("requirement-for-a-numeric-user-id", "fail", "CRQ-2",
+            "The JSON number 1234567 does not match the decimal string in the result.",
+            requirement=requirement(asks={"userId": int(NUMBER)}), tier="verified"),
         telegram_use("stored-pass-with-a-copy-of-another-platform", "error", "DGWR-2",
                      "The verifier signed a result whose top-level platform is github while the link "
                      "is one of telegram. The copy would satisfy the requirement.",
                      {**result_data(attested), "platform": "github"}),
+        use("stored-pass-with-another-user-id", "error", "DGWR-2",
+            "The signed userId copy differs from the linked user number.",
+            result=verify_result(data={**result_data(metadata()), "userId": OTHER_NUMBER})),
+        use("stored-pass-without-a-platform-copy", "error", "DGWR-2",
+            "The signed result names the platform only inside demosGcrWeb2.",
+            result=verify_result(data=missing_platform)),
+        use("stored-pass-with-a-top-level-username", "error", "DGWR-2",
+            "A fourth member of data is invalid even when it would match the requirement.",
+            result=verify_result(data={**result_data(metadata()), "username": NAME}),
+            requirement=requirement(asks={"username": NAME})),
     ]
 
 

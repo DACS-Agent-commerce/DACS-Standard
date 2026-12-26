@@ -383,9 +383,11 @@ def run_method(claim, demos_view, fetched_at, wrong=None, rows=None):
 
 
 def copies_agree(data):
-    """DGWR-2: the top-level members that a requirement can name equal the values below them."""
-    return all(name in data and compact(data[name]) == compact(data["demosGcrWeb2"][name])
-               for name in COPIES)
+    """DGWR-2: exactly three members, with both copies equal to their sources."""
+    if set(data) != {*COPIES, "demosGcrWeb2"}:
+        return False
+    linked = data["demosGcrWeb2"]
+    return all(name in linked and compact(data[name]) == compact(linked[name]) for name in COPIES)
 
 
 # --- an offered result: DGWR-2, DGWR-4, DGWR-5 and DGWR-7 ---
@@ -420,14 +422,13 @@ def evaluate_result(vector, wrong=None):
     if limits(offered, vector["recipe"]) is None:
         return "reject", "DGWR-5"
     decision, _, own = run_method(vector["claim"], vector["demosView"], vector["fetchedAt"])
-    if decision != "pass" or offered["decision"] != "pass":
+    if decision != "pass" or offered["decision"] != "pass" or not copies_agree(offered["data"]):
         return "reject", "DGWR-2"
     offered_data = dict(offered["data"]["demosGcrWeb2"])
     own_data = dict(own["data"]["demosGcrWeb2"])
     if offered_data.pop("checkedThrough", None) != own_data.pop("checkedThrough"):
         return "reject", "DGWR-4"
-    if (offered_data != own_data or set(offered["data"]) != {*COPIES, "demosGcrWeb2"}
-            or not copies_agree(offered["data"])):
+    if offered_data != own_data:
         return "reject", "DGWR-2"
     if any(offered[name] != own[name] for name in ("verifiedAt", "fetchedAt")):
         return "reject", "DGWR-5"
@@ -729,8 +730,13 @@ WITNESSES = {
         "record-with-a-complete-view", "reconstruction-at-the-same-generated-at",
     },
     "lets-the-link-control": {"link-as-presented-by"},
-    "ignores-the-other-parameters": {"requirement-for-github-with-a-telegram-link"},
-    "trusts-the-copies": {"stored-pass-with-a-copy-of-another-platform"},
+    "ignores-the-other-parameters": {
+        "requirement-for-github-with-a-telegram-link", "requirement-for-a-numeric-user-id",
+    },
+    "trusts-the-copies": {
+        "stored-pass-with-a-copy-of-another-platform", "stored-pass-with-another-user-id",
+        "stored-pass-without-a-platform-copy", "stored-pass-with-a-top-level-username",
+    },
 }
 
 

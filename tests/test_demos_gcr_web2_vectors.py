@@ -522,6 +522,8 @@ def use_of_pass(vector, linked, wrong):
         return "fail", "WCR-3"
     if wrong == "uses-a-stored-pass-without-reading":
         return "pass", None
+    if vector["demosView"]["available"] is not True:
+        return "indeterminate", "DGWR-8"
     view = View(vector["demosView"], wrong if wrong == "takes-the-newest-block-it-has" else None)
     checked = data["checkedThrough"]["blockNumber"]
     # The kind of the source transaction decides which removals apply to this link.
@@ -711,7 +713,7 @@ WITNESSES = {
         "post-source-with-a-notarized-removal-after-the-check",
         "source-transaction-unresolved-at-the-time-of-use",
         "unread-block-between-the-second-link-and-the-check", "record-with-a-lagging-view",
-        "live-recipe-with-a-schedule-that-ends-early",
+        "live-recipe-with-a-schedule-that-ends-early", "demos-view-unavailable-at-use",
     },
     "runs-a-recipe-that-is-not-live": {
         "recipe-not-live", "recipe-not-live-with-an-explicit-version",

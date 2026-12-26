@@ -2375,9 +2375,11 @@ What the set takes as given:
   only the event it names. The pinned KERI version has rules of its own.
 - Which events the source lists as the history or registry (`events`), and which it
   returns apart from them (`otherEvents`).
-- That no sealed registry event is missing from the reading. A seal of the test
-  protocol is a plain identifier and doesn't name a registry. How a real one shows
-  that is an open point of §7.3.11, so no vector covers a missing last event.
+- That the reading returns the last sealed event of each registry. A gap before a
+  later sealed event gives `fail` (AVL-7), as in `registry-event-missing`. A seal
+  in the test protocol is a plain identifier and doesn't name a registry. How a
+  real seal identifies its registry is open (§7.3.11), so no vector covers a
+  missing last event.
 - Its schemas use only the JSON Schema keywords that `matches_schema` in
   `scripts/acdc_vlei_reference.py` evaluates.
 

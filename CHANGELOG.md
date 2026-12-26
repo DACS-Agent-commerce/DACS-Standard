@@ -39,9 +39,9 @@ The format used per release:
   signatures or a missing seal of the delegator don't show that. Registry events
   count in whatever order they're returned. One without a seal is ignored, so a
   withdrawal whose seal isn't in the issuer's history as read isn't noticed (AVL-7).
-  Nor is a sealed event that the reading doesn't return. How a seal shows which
-  registry it belongs to is an open point; once it's settled, a missing event of this
-  registry is meant to give `indeterminate`.
+  A gap before a later sealed event gives `fail`. A missing last sealed event
+  goes unnoticed. How a seal identifies its registry is open. Once that's
+  settled, a missing last event of this registry is meant to give `indeterminate`.
 - **No grace period** — a withdrawn issuer credential is `fail` at once (AVL-9). The
   GLEIF framework also names a latest date for treating Legal Entity credentials as
   invalid, 90 days after the revocation. It doesn't oblige a validator to accept them

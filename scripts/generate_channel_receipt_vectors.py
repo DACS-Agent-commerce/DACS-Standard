@@ -47,6 +47,7 @@ OUTPUT = (
 RECEIPT_DOMAIN = b"dacs-channel-receipt:v1:"
 CHANNEL = "channel-349-pair"
 OTHER_CHANNEL = "channel-349-other"
+ROTATING_REF = "did:example:receipt-member"
 TERMS = {"currency": "DEM", "price": "10"}
 COUNTER_TERMS = {"currency": "DEM", "price": "12"}
 
@@ -109,6 +110,44 @@ def case(name: str, expected: str, sent: dict, *, note: str,
     else:
         value["receipt"] = copy.deepcopy(receipt)
     return value
+
+
+def deadline_cases(offer, receipt, counter, bid):
+    rfq = {"pattern": "negotiate-rfq", "timeoutSec": 10}
+    sealed = {"pattern": "negotiate-sealed-envelope-complete", "agreedDurationSec": 10}
+    clock = {"constructed": 0, "submissions": [2]}
+    for source, terms, sent, item in (
+        ("rfq", rfq, offer, receipt),
+        ("agreed", sealed, bid, sign_receipt(unsigned_receipt(bid))),
+    ):
+        for elapsed, verdict in ((9, "pass"), (10, "pass"), (11, "fail")):
+            yield case(
+                f"receipt-{source}-{elapsed}s", verdict, sent, receipt=item,
+                failed=("deadline",) if verdict == "fail" else (),
+                timing={**terms, **clock}, verified=2 + elapsed,
+                note=f"verification finishes {elapsed} s after submission with a 10 s duration",
+            )
+    yield case("reply-at-deadline", "pass", offer, reply=counter,
+               timing={**rfq, **clock}, verified=12,
+               note="the first read finishes exactly at the deadline")
+    yield case("reply-after-resend", "fail", offer, reply=counter, failed=("deadline",),
+               timing={**rfq, **clock, "submissions": [2, 8]}, verified=13,
+               note="resending at 8 s leaves the deadline at 12 s")
+    yield case("receipt-after-timeout", "fail", offer, receipt=receipt, failed=("deadline",),
+               timing={**rfq, **clock, "timeoutCheck": 13}, verified=14,
+               note="the sender has already observed timeout before verifying the receipt")
+    for name, downtime, verified, verdict in (
+        ("at-deadline", 3, 1, "pass"),
+        ("late", 3, 2, "fail"),
+        ("unknown", None, 0, "fail"),
+    ):
+        restart = {"stopped": 8, "downtimeBoundSec": downtime, "resumed": 0}
+        yield case(
+            f"receipt-restart-{name}", verdict, offer, receipt=receipt,
+            failed=("deadline",) if verdict == "fail" else (),
+            timing={**rfq, **clock, "restart": restart}, verified=verified,
+            note="the new monotonic clock starts at zero after 6 s of use and a gap",
+        )
 
 
 def build_vectors() -> list[dict]:
@@ -283,6 +322,25 @@ def build_vectors() -> list[dict]:
         case("receipt-padded-signature-value", "error", offer, failed=("shape",),
              receipt=padded,
              note="SIG-6 requires unpadded Base64URL"),
+        *deadline_cases(offer, receipt, counter, bid),
+        case("receipt-opening-key", "pass", offer, other=ROTATING_REF,
+             keyChange="rotated-without-revocation",
+             receipt=sign_receipt(unsigned_receipt(offer, receiver=ROTATING_REF),
+                                  signer=ROTATING_REF),
+             note="after rotation the opening key still verifies receipts in this channel"),
+        case("receipt-replacement-key", "fail", offer, other=ROTATING_REF,
+             keyChange="rotated-without-revocation", failed=("signature",),
+             receipt=sign_receipt(unsigned_receipt(offer, receiver=ROTATING_REF),
+                                  signer=ROTATING_REF, key=OUTSIDER),
+             note="the same DID now resolves to the replacement key, which needs a new channel"),
+        case("reply-read-again", "fail", offer, reply=counter, failed=("firstRead",),
+             timing={"pattern": "negotiate-rfq", "timeoutSec": 10,
+                     "constructed": 0, "submissions": [2]},
+             firstRead={"membershipBinding": "unavailable", "verified": 5,
+                        "expected": "indeterminate"},
+             verified=8, expectedEnvelope="pass",
+             followUp={"receipt": receipt, "verified": 12, "expected": "pass"},
+             note="restored membership permits envelope acceptance but only the separate receipt acknowledges"),
     ]
 
 

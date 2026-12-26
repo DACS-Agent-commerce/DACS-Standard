@@ -48,7 +48,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`cci-tlsn-stored-proof-check-v0.1.json`](cci-tlsn-stored-proof-check-v0.1.json) | DACS §7.3.3 (stored-proof check, cci-tlsn only); PSP-3 | 23 | `fail` / `pass` |
 | [`cci-xm-rail-chain-applicability-v0.5.json`](cci-xm-rail-chain-applicability-v0.5.json) | DACS-1 §6.3.1 EVM cci-xm settlement-chain profile; DACS-4 §9.4.3 RD-5 and §9.5.1 PB-2 | 31 | `error` / `indeterminate` / `pass` |
 | [`channel-message-replay-v0.1.json`](channel-message-replay-v0.1.json) | DACS-3 §8.3.3 + CH-6 (channel-message replay / channelId reuse) | 15 | `error` / `fail` / `indeterminate` / `pass` |
-| [`channel-receipt-v0.6.json`](channel-receipt-v0.6.json) | DACS-3 §8.3.4 + CORE §B.7 (acknowledgement in a two-member channel) | 39 | `error` / `fail` / `indeterminate` / `pass` |
+| [`channel-receipt-v0.6.json`](channel-receipt-v0.6.json) | DACS-3 §8.3.4 + CORE §B.7 (acknowledgement in a two-member channel) | 54 | `error` / `fail` / `indeterminate` / `pass` |
 | [`claim-requirement-qualification-v0.3.json`](claim-requirement-qualification-v0.3.json) | DACS-2 §7.7.1 CRQ-1..CRQ-4 | 36 | `error` / `fail` / `indeterminate` / `pass` |
 | [`commitment-anchor-authority-v0.3.json`](commitment-anchor-authority-v0.3.json) | DACS-3 §8.6 CA-6/CA-7 | 4 | `fail` / `pass` |
 | [`commitment-record-compatibility-v0.1.json`](commitment-record-compatibility-v0.1.json) | DACS-3 §8.6 CA-6/CA-8/CA-9 and §8.11; CORE §11.1.2 | 10 | `fail` / `pass` |
@@ -1625,9 +1625,9 @@ Run (reference): `npx tsx conformance/security-vectors/vp-replay/run.mts` → 13
 
 ### `channel-receipt-v0.6.json` — §8.3.4 acknowledgement in a two-member channel
 
-39 cases that ask whether one reply or one `ChannelReceipt` acknowledges
-`sentMessage`, which `waitingMember` sent. Only `pass` acknowledges it. All
-signatures are real and use the keys of the canonical channel-message set.
+54 cases ask whether a reply or `ChannelReceipt` acknowledges `sentMessage`,
+which `waitingMember` sent. Only `pass` acknowledges it. The signatures use
+the keys of the canonical channel-message set.
 
 | field | meaning |
 |-------|---------|
@@ -1639,11 +1639,19 @@ signatures are real and use the keys of the canonical channel-message set.
 | `membershipBinding` | where present, `unavailable`: the harness gives no authenticated membership binding |
 | `alreadyRead` | where present: messages the waiting member accepted before the item under test |
 | `reply` or `receipt` | the item under test |
+| `timing` | trusted session and sender inputs in seconds. Use RFQ `timeoutSec` or the pair's authenticated `agreedDurationSec`. Start at `submissions[0]`, ignoring `constructed` and later submissions. |
+| `verified` | sender's monotonic reading at completion of verification. Equality with the deadline counts. Untimed cases assume timely verification. |
+| `timing.timeoutCheck` | earlier reading at which the sender checks for timeout |
+| `timing.restart` | old clock at `stopped`, upper bound `downtimeBoundSec` on the gap, new clock at `resumed`. A null bound means the deadline has passed. |
+| `keyChange` | between offer and receipt, `did:example:receipt-member` changes from the Bob fixture key to the outsider fixture key without revocation. Only the opening key verifies receipts. |
+| `firstRead`, `expectedEnvelope`, `followUp` | read the same reply first without membership, then with it restored. The top-level verdict concerns acknowledgement on the second read. Check envelope acceptance separately and then the independent receipt on the same timer. |
 
 A negative case fails only at the checks it names. Where a comparison or the
 closed shape is the defect, the claimed signer's signature is genuine. The test
 also runs a wrong implementation, "every later item of the other member
 acknowledges everything before it", and pins the four cases it gets wrong.
+Other checks expose starting at construction, resetting on resend, counting
+late receipts and refreshing the receipt key.
 
 Check with `python3 scripts/generate_channel_receipt_vectors.py --check`; execute
 with `python3 -m unittest tests.test_channel_receipt_vectors`.

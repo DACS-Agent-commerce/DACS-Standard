@@ -186,7 +186,7 @@ The format used per release:
 - **New artifact type and signature domain** (DACS-3 §8.3.4, §8.11; CORE §B.7) —
   `ChannelReceipt` and `dacs-channel-receipt:v1:`. This is additive under CORE
   §11.1.2: `CanonicalChannelMessage`, its types, and its domain are unchanged.
-- **Vectors** — `channel-receipt-v0.6.json` with 39 cases, its generator, and
+- **Vectors** — `channel-receipt-v0.6.json` with 54 cases, its generator, and
   `tests/test_channel_receipt_vectors.py`.
 
 ### Fixed — undefined acknowledgement in a two-member channel (DACS-3 v0.6)

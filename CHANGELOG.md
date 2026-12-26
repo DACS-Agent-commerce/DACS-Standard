@@ -195,11 +195,12 @@ The format used per release:
   required an acknowledgement and no rule defined one. In a channel with two
   members, the other member now acknowledges a message by a later valid message
   whose `refs.repliesTo` names it, or by a signed `ChannelReceipt`. Only the
-  first read can acknowledge. An indeterminate read uses up that chance. An operator notice
-  alone cannot acknowledge. Proof of exact content requires a receipt under
-  the opening binding. A different receipt key requires a new channel.
+  first read can acknowledge. An indeterminate read uses up that chance.
+  An operator notice alone cannot acknowledge. Proof of exact content
+  requires a receipt under the opening binding. A different receipt key
+  requires a new channel.
   A verified conflicting hash triggers failure without proving operator fault.
-- **Deadline** (DACS-3 §8.3.4 CH-11..CH-16, `8.4.2–8.4.4, §8.11) — use
+- **Deadline** (DACS-3 §8.3.4 CH-11..CH-13, §8.4.2–§8.4.4, §8.11) — use
   `timeoutSec` for RFQ and authenticated agreement before opening for sealed
   channels. Verification must finish by the deadline measured from first
   submission, including across resends and restarts. Acknowledgement leaves

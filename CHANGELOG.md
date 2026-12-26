@@ -125,7 +125,11 @@ The format used per release:
   The verifier challenges only participants that it expects, one open challenge
   at a time, and CPA-4 fixes the order of its checks. A participant answers only
   for the exact CF-2 claim that it presents, and never for a refused `jobId` or,
-  on first contact, one that it already knows (CPA-3).
+  on first contact, one that it already knows (CPA-3). It answers an
+  orchestrator only when its own trusted context names that orchestrator for the
+  session; `verifier` is then the orchestrator's own claim. An expected
+  participant may be added later, through the verifier's own trusted context and
+  before its challenge is issued (CPA-2).
 - **Refusals** — an authenticated declaration with another pin refuses the whole
   session for that verifier and for every party that relies on its records: no
   challenge, open challenge or record for that `jobId` admits anyone, and no
@@ -144,7 +148,7 @@ The format used per release:
   optional mechanism, a new artifact type, and the new domain
   `dacs-profile-declaration:v1:`. No released field, signed shape, domain, or
   document version changes. Candidate vector set
-  `profile-declaration-admission-v0.3` (115 vectors). The §B.7 registry golden
+  `profile-declaration-admission-v0.3` (119 vectors). The §B.7 registry golden
   grows from 46 to 47 separators, and the walkthrough pins follow.
 
 ### Changed — `cci-tlsn` stored-proof check (DACS-2 §7.3.3; PSP-3)
@@ -244,6 +248,24 @@ The format used per release:
   that the referenced rule is available. The reference Listing shape check
   (`scripts/listing_artifact.py`) now refuses other spellings. No signed
   artifact shape or signature domain changes.
+
+### Breaking pre-v1 correction — negotiation output (DACS-3 v0.6)
+
+- **The negotiation phase anchors no agreement** (DACS-3 §8.4.1, §8.4.2, §8.6
+  CA-4, §8.9, §8.11; CORE §11.1.2) — `negotiate-fixed-price` and `negotiate-rfq`
+  no longer have to anchor the agreement artifact. That step contradicted CH-2,
+  §8.2, §8.7 and CA-4. Both phases return `agreementHash` on success (`ok: true`). The existing
+  output field `agreementRef` changes from required to optional: it may name one
+  separate anchor of the artifact that the orchestrator has verified as Anchored
+  (CORE §B.2), and its `contentHash` equals `agreementHash`.
+- **Compatibility** — the affected document is DACS-3 v0.6, within the exact
+  coordinated profile tuple in [PROFILE](spec/PROFILE.md). A reader that required
+  `agreementRef` has to accept its absence. A producer that anchors the artifact
+  separately and returns a matching reference stays conformant within the same
+  corrective profile. `AttestationRef`, the agreement types, CA-1, DACS-5
+  §10.4.3 and the sealed-envelope phases are unchanged.
+- **Vectors** — `negotiation-output-v0.6` covers both phases and checks that CA-1
+  requires both commitment success and a verified finalized receipt for payment.
 
 ### Changed — current-delivery admission corrective boundary
 

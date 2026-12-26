@@ -698,6 +698,10 @@ PINNED_UNIT_REGRESSIONS = {
         "file": "tests/test_phase_bound_delivery_vectors.py",
         "test": "PhaseBoundDeliveryVectorTests.test_credential_field_vectors_reject_delivery_signature_bypass",
     },
+    "pr472-payment-on-finality-alone-witness": {
+        "file": "tests/test_negotiation_output_vectors.py",
+        "test": "NegotiationOutputVectorTests.test_wrong_readers_disagree_with_the_set",
+    },
 }
 
 EXACT_UNITTEST_COMPLETION_MARKER = "DACS-EXACT-UNITTEST-COMPLETE"

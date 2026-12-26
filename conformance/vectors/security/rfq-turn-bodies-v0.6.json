@@ -273,8 +273,8 @@
       ]
     }
   },
-  "count": 101,
-  "hash": "dd2c8e50209fa34307bbfa1dbae73782018b95c5e046d99975bd59638a758fda",
+  "count": 103,
+  "hash": "32086a172796c38d1839e0951c9b37e59e750be278c10f694673cd7c035a7ded",
   "vectors": [
     {
       "name": "negotiable-both-band-ends-then-accept",
@@ -2302,6 +2302,255 @@
         "final": {
           "state": "open",
           "turnCount": 3
+        }
+      }
+    },
+    {
+      "name": "crossed-counter-stale-replies-to",
+      "surface": "negotiation",
+      "expected": "reject",
+      "note": "the buyer revised to 10 at 2; the seller's counter answers 1 instead, so it gives no terms and cannot be accepted",
+      "session": "negotiable",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "9",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "hXRvP-v4JWtelAKChcK6TJMnEJlNp7kkQMOyQ0z7fIV7FB6tqOjmnF49LZ8aUWyhiBpQXCDKCzD3msjy3ra2Ag"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 2,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000002,
+          "type": "counter",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "10",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "w54fDIlHtwwObCH22ikeOVGKIAOoDiN6E4Ta_aLCl_kVpTO4Ld9iSywMJWld7lUKqFvvcNN3twXjYtKS9B7oAA"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 3,
+          "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "sentAt": 1900000000003,
+          "type": "counter",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "10.99",
+              "currency": "USDC"
+            }
+          },
+          "refs": {
+            "repliesTo": 1
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+            "algorithm": "ed25519",
+            "value": "Qn7wfuTbYut6ZTxnyez6bTjaxceMvou9nSHrSZmk0jCbllOttaihTb7vzwzLY5lmhTPQcKhK6g4aNy-yQsLNAA"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 4,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000004,
+          "type": "accept",
+          "body": {
+            "rfqBodyVersion": "1",
+            "acceptedSequence": 3
+          },
+          "refs": {
+            "repliesTo": 3
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "iw1M8_jTuUCNIuBzS8xM39cQgKN6xsn5m3YQP1JjX4TtE7sYoq_8Kv1bjeh31FXNxEJn1Ap69idHtPXYUbK9DQ"
+          }
+        }
+      ],
+      "want": {
+        "turns": [
+          {
+            "effect": "gives-terms",
+            "rule": "RFQ-5"
+          },
+          {
+            "effect": "gives-terms",
+            "rule": "RFQ-5"
+          },
+          {
+            "effect": "none",
+            "rule": "RFQ-2",
+            "detail": "replies-to-mismatch"
+          },
+          {
+            "effect": "none",
+            "rule": "RFQ-9",
+            "detail": "turn-gave-no-terms"
+          }
+        ],
+        "final": {
+          "state": "open",
+          "turnCount": 4
+        }
+      }
+    },
+    {
+      "name": "crossed-counter-latest-replies-to",
+      "surface": "negotiation",
+      "expected": "accept",
+      "note": "the buyer revised to 10 at 2; the seller's counter names 2, gives terms, and the buyer's accept fixes them",
+      "session": "negotiable",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "9",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "hXRvP-v4JWtelAKChcK6TJMnEJlNp7kkQMOyQ0z7fIV7FB6tqOjmnF49LZ8aUWyhiBpQXCDKCzD3msjy3ra2Ag"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 2,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000002,
+          "type": "counter",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "10",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "w54fDIlHtwwObCH22ikeOVGKIAOoDiN6E4Ta_aLCl_kVpTO4Ld9iSywMJWld7lUKqFvvcNN3twXjYtKS9B7oAA"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 3,
+          "sender": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "sentAt": 1900000000003,
+          "type": "counter",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "10.99",
+              "currency": "USDC"
+            }
+          },
+          "refs": {
+            "repliesTo": 2
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+            "algorithm": "ed25519",
+            "value": "9T0ss0a5JDTroWDWYLVn9cozYwIdaKsoGHXZeVrB_nnFum4mOyrctIFCwyrcMt-B4PnJWWftK66uzaidc9S-BQ"
+          }
+        },
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 4,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000004,
+          "type": "accept",
+          "body": {
+            "rfqBodyVersion": "1",
+            "acceptedSequence": 3
+          },
+          "refs": {
+            "repliesTo": 3
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "iw1M8_jTuUCNIuBzS8xM39cQgKN6xsn5m3YQP1JjX4TtE7sYoq_8Kv1bjeh31FXNxEJn1Ap69idHtPXYUbK9DQ"
+          }
+        }
+      ],
+      "want": {
+        "turns": [
+          {
+            "effect": "gives-terms",
+            "rule": "RFQ-5"
+          },
+          {
+            "effect": "gives-terms",
+            "rule": "RFQ-5"
+          },
+          {
+            "effect": "gives-terms",
+            "rule": "RFQ-5"
+          },
+          {
+            "effect": "accepts",
+            "rule": "RFQ-9"
+          }
+        ],
+        "final": {
+          "state": "terms-fixed",
+          "turnCount": 3,
+          "acceptedTerms": {
+            "price": {
+              "amount": "10.99",
+              "currency": "USDC"
+            }
+          },
+          "acceptMessageHash": "d0af1d787d2c13177ee6d6b985c93a525e083c56f3de24fd0f7e2fd8a6658fab"
         }
       }
     },

@@ -321,6 +321,23 @@ def negotiation_vectors() -> list[dict]:
             [offer, counter, turn(3, "buyer", "counter", price("9.5"), replies_to=1)],
             [TERMS, TERMS, none("RFQ-2", "replies-to-mismatch")], counted=3),
         negotiation(
+            "crossed-counter-stale-replies-to",
+            "the buyer revised to 10 at 2; the seller's counter answers 1 instead, so it gives no terms and cannot be accepted",
+            [turn(1, "buyer", "offer", price("9")),
+             turn(2, "buyer", "counter", price("10")),
+             turn(3, "seller", "counter", price("10.99"), replies_to=1),
+             turn(4, "buyer", "accept", accept(3), replies_to=3)],
+            [TERMS, TERMS, none("RFQ-2", "replies-to-mismatch"),
+             none("RFQ-9", "turn-gave-no-terms")], counted=4),
+        negotiation(
+            "crossed-counter-latest-replies-to",
+            "the buyer revised to 10 at 2; the seller's counter names 2, gives terms, and the buyer's accept fixes them",
+            [turn(1, "buyer", "offer", price("9")),
+             turn(2, "buyer", "counter", price("10")),
+             turn(3, "seller", "counter", price("10.99"), replies_to=2),
+             turn(4, "buyer", "accept", accept(3), replies_to=3)],
+            [TERMS, TERMS, TERMS, ACCEPTS], accepted=2, accepted_by=3, counted=3),
+        negotiation(
             "accept-with-other-replies-to", "refs.repliesTo must equal acceptedSequence",
             [offer, counter, turn(3, "buyer", "accept", accept(2), replies_to=1)],
             [TERMS, TERMS, none("RFQ-9", "replies-to-mismatch")], counted=3),

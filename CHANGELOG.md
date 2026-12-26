@@ -161,9 +161,12 @@ The format used per release:
   are fixed. An authenticated `abort` ends it before local closure. Both take
   effect even with an invalid body.
 - **Answers and `refs.repliesTo`** (§8.4.2 RFQ-2, RFQ-9) — an answer to a turn
-  sets `refs.repliesTo` to that turn's `sequence`; without a matching value a
-  `counter` gives no terms and an `accept` does not count, while a `reject` or
-  `abort` still ends the negotiation.
+  sets `refs.repliesTo` to that turn's `sequence`. For a `counter`, that turn
+  is the most recent authenticated `offer` or `counter` in the RFQ-5 order, even
+  if it gave no terms, when the other member sent it; when it is the sender's
+  own, the `counter` revises that turn and answers none. Without a matching
+  value a `counter` gives no terms and an `accept` does not count, while a
+  `reject` or `abort` still ends the negotiation.
 - **Agreement exchange** (§8.4.2 RFQ-12..RFQ-15) — the Agreement and its
   signatures travel outside the numbered channel messages, not as a "final
   message". The orchestrator (driving the buyer-side flow) constructs it and
@@ -187,7 +190,7 @@ The format used per release:
   DACS-3 v0.6 candidate within its declared boundary and unchanged tuple (CORE
   v0.3 / DACS-1 v0.8 / DACS-2 v0.6 / DACS-3 v0.6 / DACS-4 v0.8 / DACS-5 v0.7).
   DACS-5 SPA-2 still resolves a message by its envelope alone.
-- **Conformance** — `rfq-turn-bodies-v0.6.json`: 101 vectors with real signatures,
+- **Conformance** — `rfq-turn-bodies-v0.6.json`: 103 vectors with real signatures,
   a reference evaluation (`scripts/rfq_turn_reference.py`), and four
   wrong-implementation checks. The bodies in `docs/flow-trace.md` §5 use the new
   form.

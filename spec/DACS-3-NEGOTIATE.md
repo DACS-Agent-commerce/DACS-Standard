@@ -311,7 +311,7 @@ type NegotiateRfqOutput = PhaseHandlerResult & {
 **Conformance.**
 
 - (RFQ-1) maxTurns MUST be ≥ 2.
-- (RFQ-2) Each turn MUST conform to the channel message envelope. An answer to a turn — a `counter`, an `accept`, or a `reject` or `abort` where it answers a turn — MUST set `refs.repliesTo` to that turn's `sequence`. An opening message answers nothing. Without a matching `refs.repliesTo`, a `counter` gives no terms and counts as a turn (RFQ-8), and an `accept` does not count (RFQ-9). A `reject` or `abort` still ends the negotiation (RFQ-11).
+- (RFQ-2) Each turn MUST conform to the channel message envelope. An answer to a turn — a `counter`, an `accept`, or a `reject` or `abort` where it answers a turn — MUST set `refs.repliesTo` to that turn's `sequence`. An opening message answers nothing. For a `counter`, the answered turn is the most recent authenticated `offer` or `counter` in the RFQ-5 order, even if that turn gave no terms, when the other member sent it; when the most recent one is the sender's own, the `counter` revises that turn and answers none. Without a matching `refs.repliesTo`, a `counter` gives no terms and counts as a turn (RFQ-8), and an `accept` does not count (RFQ-9). A `reject` or `abort` still ends the negotiation (RFQ-11).
 - (RFQ-3) Final terms MUST conform to the listing’s pricing band — counters proposing terms outside the band MUST be rejected client-side; signed agreements with out-of-band terms MUST be rejected by the declared agreement commitment phase.
 - (RFQ-4) Implementations MUST enforce the turn timeout; missed-timeout abandonment MUST be treated as channel failure.
 

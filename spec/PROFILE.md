@@ -177,7 +177,7 @@ registry availability checks, substrate preflight, or any normative transaction 
 Which stages, methods, and rails a release ships is decided here, not by deleting specification text. A future profile MAY:
 
 - omit a module (e.g. ship without `DACS-3-NEGOTIATE` on a substrate lacking SR-4 — only `negotiate-fixed-price` is then available, which needs no private channel);
-- pin a reduced module variant (e.g. a `DACS-2-VET` profile exposing a subset of the eight verification methods, or a `DACS-4-SETTLE` profile exposing a subset of rails);
+- pin a reduced module variant (e.g. a `DACS-2-VET` profile exposing a subset of the verification methods, or a `DACS-4-SETTLE` profile exposing a subset of rails);
 - add a module (e.g. `DACS-X-DISPUTE`, or a `pay-evm-erc8183` escrow rail) once it reaches the shipped-path + reference-implementation bar (see [ROADMAP](../ROADMAP.md)).
 
 This makes scope trimming and feature addition version events on the profile, not edits that churn the normative documents.

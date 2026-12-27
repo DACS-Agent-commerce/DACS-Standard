@@ -13,13 +13,20 @@ The format used per release:
 
 ## [Unreleased]
 
-### Changed — pinned Unicode repertoire and compatibility (CORE §B.2; CF-1; DACS-4 §9.5.7 X402-2)
+### Breaking pre-v1 correction — CF-1 string repertoire pinned to Unicode 15.0.0 (CORE v0.3 / DACS-4 v0.8)
 
+- This is a **breaking pre-v1 correction** under CORE §11.1.2. The changed
+  behaviour is CF-1 (CORE §B.2): string values containing a code point
+  unassigned in Unicode 15.0.0 were accepted and are now refused, even when NFC
+  leaves them unchanged. Affected documents are CORE v0.3 and, through X402-2
+  (§9.5.7), DACS-4 v0.8. Older documents containing such values are eligible
+  only for the archival path of §11.1.2 condition 4; mixed live operation is
+  unsupported. No document version, artifact shape, or signature domain changes.
 - Pin values-only NFC to Unicode 15.0.0 and reject string values without a
   numeric Age in that version before NFC with `UNASSIGNED-CODE-POINT`
   (structural `error`, not a bad signature). Later normalizers must enforce
-  the pinned repertoire first. This tightens acceptance of previously
-  unspecified values; it does not rewrite historical signed bytes or declare
+  the pinned repertoire first. This refuses values that CF-1
+  accepted before; it does not rewrite historical signed bytes or declare
   them currently conformant. Member names remain exact; CF-5 still rejects
   lone surrogates, while noncharacters and private-use scalars remain admitted
   by their numeric Age. Commit the exact DerivedAge data and its digest and

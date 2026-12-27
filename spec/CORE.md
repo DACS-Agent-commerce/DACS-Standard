@@ -11,6 +11,12 @@ longer establishes current delivery admission; its frozen PDE-7 audit path
 remains explicitly selected and non-authorizing. The complete candidate tuple
 and release-pin requirements are in [PROFILE](PROFILE.md).
 
+**Breaking pre-v1 correction: CF-1 string repertoire.** CORE v0.3 and, through
+X402-2, DACS-4 v0.8 declare under §11.1.2 that CF-1 refuses string values
+containing a code point unassigned in Unicode 15.0.0. The earlier CF-1 text
+accepted them. Older documents containing such values are readable only through
+the archival path of §11.1.2 condition 4.
+
 ## About this document
 
 This document specifies DACS — the Demos Agent Commerce Standards — across five per-stage standards: DACS-1 (Identify), DACS-2 (Vet), DACS-3 (Negotiate), DACS-4 (Settle), and DACS-5 (Verify). Shared material (terminology, substrate capabilities, the Demos production mapping, references) is presented once in the front and back matter rather than repeated per chapter. Each per-stage chapter contains the material specific to that stage. The companion DACS Dev Tasks working document is published separately and is **not** part of the standards.
@@ -1335,6 +1341,19 @@ unsupported. This declaration neither activates an unreleased profile nor
 extends EBFAB payment exact-set rules to released AB/FAB types. The
 [reference-validator migration guide](../docs/pr333-reference-validator-migration.md)
 records the repository helper names without making them SDK API requirements.
+
+**CF-1 string-repertoire correction (normative).** CORE v0.3 and DACS-4 v0.8
+declare a **breaking pre-v1 correction** to the existing CF-1 behaviour (§B.2).
+CF-1 previously normalised every well-formed string value with an unspecified
+Unicode version. It now refuses, with `UNASSIGNED-CODE-POINT`, a string value
+containing a code point unassigned in Unicode 15.0.0, including a value that NFC
+leaves unchanged. DACS-4 is affected through X402-2: a settlement response
+containing such a value has no `paymentReceiptHash`. The correction reaches
+every signed or content-hashed document that CF-1 covers; no artifact shape,
+signature domain, or document version in the coordinated tuple above changes.
+An older document containing such a value MUST be handled only through the
+archival path of condition 4. The exact release pin and admission conditions
+above apply; mixed corrective/pre-corrective live operation is unsupported.
 
 **DACS-5 bundle-family admission (normative).** Bundle-or-pointer admission MUST
 enter through protocol-owned context established independently of the untrusted

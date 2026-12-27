@@ -17,6 +17,11 @@ non-authorizing archival/audit path. This is not ordinary additive-minor
 compatibility; the complete tuple, exact coordinated release pin, and refusal
 of mixed live operation follow CORE §11.1.2 and [PROFILE](PROFILE.md).
 
+**Breaking pre-v1 correction: CF-1 string repertoire.** DACS-4 v0.8 is affected,
+through X402-2, by the CORE v0.3 correction declared in CORE §11.1.2: a
+settlement response containing a string value that CF-1 now refuses has no
+`paymentReceiptHash` and cannot support success evidence.
+
 **Unallocated compatibility proposal (#392).** The finality-bound evidence type, rail profile, and FV-1..FV-10 verifier below are candidate additive contracts. They do not allocate a DACS-4 minor or reinterpret any existing `SettlementEvidence` bytes.
 
 ### 9.1 Abstract

@@ -35,6 +35,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 
 | Set | Spec surface | Vectors | Verdicts used |
 | --- | --- | --- | --- |
+| [`acdc-vlei-v0.6.json`](acdc-vlei-v0.6.json) | DACS-2 §7.3.12 AVL-1..AVL-16 vLEI credential chain and holder binding | 196 | `accept` / `error` / `fail` / `indeterminate` / `pass` / `reject` |
 | [`agreement-listing-v0.1.json`](agreement-listing-v0.1.json) | DACS §8.5.2 | 30 | `accept` / `indeterminate` / `reject` |
 | [`alternative-payment-projection-v0.1.json`](alternative-payment-projection-v0.1.json) | DACS-1 §6.3.4 LRR; DACS-3 §8.5.2; DACS-4 §9.9.1 APR-1..APR-8; DACS-5 §10.4.3 | 45 | `fail` / `indeterminate` / `pass` |
 | [`ap2-handler-safety-v0.6.json`](ap2-handler-safety-v0.6.json) | DACS-4 v0.8 current composed profile (JID-1 boundary declared at v0.7): §9.5.6 AP2-3/AP2-6/AP2-7 plus CORE §11.1.2 and JID-1 | 66 | `error` / `fail` / `pass` |
@@ -48,11 +49,13 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`cci-tlsn-stored-proof-check-v0.1.json`](cci-tlsn-stored-proof-check-v0.1.json) | DACS §7.3.3 (stored-proof check, cci-tlsn only); PSP-3 | 23 | `fail` / `pass` |
 | [`cci-xm-rail-chain-applicability-v0.5.json`](cci-xm-rail-chain-applicability-v0.5.json) | DACS-1 §6.3.1 EVM cci-xm settlement-chain profile; DACS-4 §9.4.3 RD-5 and §9.5.1 PB-2 | 31 | `error` / `indeterminate` / `pass` |
 | [`channel-message-replay-v0.1.json`](channel-message-replay-v0.1.json) | DACS-3 §8.3.3 + CH-6 (channel-message replay / channelId reuse) | 15 | `error` / `fail` / `indeterminate` / `pass` |
+| [`channel-receipt-v0.6.json`](channel-receipt-v0.6.json) | DACS-3 §8.3.4 + CORE §B.7 (acknowledgement in a two-member channel) | 54 | `error` / `fail` / `indeterminate` / `pass` |
 | [`claim-requirement-qualification-v0.3.json`](claim-requirement-qualification-v0.3.json) | DACS-2 §7.7.1 CRQ-1..CRQ-4 | 36 | `error` / `fail` / `indeterminate` / `pass` |
 | [`commitment-anchor-authority-v0.3.json`](commitment-anchor-authority-v0.3.json) | DACS-3 §8.6 CA-6/CA-7 | 4 | `fail` / `pass` |
 | [`commitment-record-compatibility-v0.1.json`](commitment-record-compatibility-v0.1.json) | DACS-3 §8.6 CA-6/CA-8/CA-9 and §8.11; CORE §11.1.2 | 10 | `fail` / `pass` |
 | [`current-use-authenticated-window-v1.json`](current-use-authenticated-window-v1.json) | DACS-5 unallocated CUAW-1..CUAW-6 composing CUR-1..CUR-8 and AWT-1..AWT-8 | 15 | `indeterminate` / `pass` |
 | [`current-use-reputation-v1.json`](current-use-reputation-v1.json) | DACS-5 unallocated current-use candidate §10.4 LAB-1..LAB-7 and §10.5.1 CUR-1..CUR-8 | 13 | `fail` / `indeterminate` / `pass` |
+| [`demos-gcr-web2-v0.6.json`](demos-gcr-web2-v0.6.json) | DACS-2 §7.3.11 DGWR-1..DGWR-8; DACS-1 §6.3.1 WCR-1..WCR-4 | 196 | `accept` / `error` / `fail` / `indeterminate` / `pass` / `reject` |
 | [`domain-claim-gcr-v0.4.json`](domain-claim-gcr-v0.4.json) | DACS-1 §6.3.1 DCR-1..DCR-8; DACS-2 §7.3.10 DGCR-1..DGCR-6 | 63 | `error` / `fail` / `indeterminate` / `pass` |
 | [`fab-bundle-extended-pointer-v0.3.json`](fab-bundle-extended-pointer-v0.3.json) | DACS-5 §10.4.2 extended-pointer FaultAttestationBundle path + §10.4.1 triple-identity (E7) | 4 | `fail` / `pass` |
 | [`fault-bundle-perspective-pair-v0.3.json`](fault-bundle-perspective-pair-v0.3.json) | DACS-5 §10.4.3 FaultAttestationBundle-pair rule + §10.4.1 permissible set | 3 | `fail` / `pass` |
@@ -69,6 +72,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`listing-string-length-v0.1.json`](listing-string-length-v0.1.json) | DACS-1 §6.3.4 Listing `max N chars` bounds: Unicode scalar values of the CF-1 (NFC) form | 13 | `fail` / `pass` |
 | [`metered-pricing-v0.3.json`](metered-pricing-v0.3.json) | DACS-3 §8.5.2 MTR-1..MTR-5; DACS-4 §9.4 PricingSpec | 22 | `accept` / `reject` |
 | [`mixed-version-reconciliation-v0.3.json`](mixed-version-reconciliation-v0.3.json) | DACS-5 §10.4.3 mixed-version rule + §10.5.1 authoritative selection | 8 | `fail` / `pass` |
+| [`negotiation-output-v0.6.json`](negotiation-output-v0.6.json) | DACS-3 §8.4.1 / §8.4.2 outputs; §8.6 CA-1 / CA-4 | 21 | `accept` / `reject` |
 | [`outsider-binding-flooding-v0.3.json`](outsider-binding-flooding-v0.3.json) | DACS-5 §10.4.2 BB-6 authorized-candidate multiplicity + BB-7 side-level exhaustion (round-6 blocker #3) | 11 | `indeterminate` / `pass` |
 | [`payee-destination-binding-v0.1.json`](payee-destination-binding-v0.1.json) | DACS-3 §8.5/§8.6 PayeeBoundAgreementDocument compatibility; DACS-4 §9.5.1 PB-1..PB-3 | 28 | `error` / `fail` / `indeterminate` / `pass` |
 | [`payload-attestation-binding-v0.1.json`](payload-attestation-binding-v0.1.json) | DACS-4 §9.6.3 DPA-1..DPA-9; §9.7; CORE §B.7; Demos §A.3 | 28 | `fail` / `indeterminate` / `pass` |
@@ -76,10 +80,11 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`phase-kind-divergence-v0.3.json`](phase-kind-divergence-v0.3.json) | DACS-5 §10.4.3 / §10.5.1 guard (ii) shared-index phase-kind divergence | 1 | `reject` |
 | [`presence-only-claim-requirement-v0.7.json`](presence-only-claim-requirement-v0.7.json) | DACS-1 §6.3.3 PCR-1..PCR-6; DACS-2 §7.7.1 | 60 | `error` / `fail` / `indeterminate` / `pass` |
 | [`private-deliverables-v0.1.json`](private-deliverables-v0.1.json) | DACS-4 §9.3 / §9.6.1 / §9.6.2 (DV-1..DV-6) | 16 | `ACL-dropped` / `clean-negative` / `fail` / `indeterminate` / `pass` / `readable` |
+| [`profile-declaration-admission-v0.3.json`](profile-declaration-admission-v0.3.json) | CORE §11.1.2 CPA-1..CPA-10; §B.8 SN-1..SN-4; §B.7 | 119 | `accept` / `reject` |
 | [`rail-availability-selection-v0.1.json`](rail-availability-selection-v0.1.json) | DACS-4 §9.4.4 (RAV-R1/R2/R3/R5); DACS-1 §6.3.4 (LRR-6) | 28 | `error` / `fail` / `indeterminate` / `pass` |
 | [`raw-json-profile-v0.1.json`](raw-json-profile-v0.1.json) | CORE §B.2 CF-5 raw JSON admission | 59 | `accept` / `reject` |
 | [`receipt-rederivation-v0.3.json`](receipt-rederivation-v0.3.json) | DACS-5 §10.5 ReplayableReputationDerivation replay (authenticated per-copy validation) + §10.5.3 (1)-(3); round-6 blockers #1/#2 | 16 | `fail` / `pass` |
-| [`recipe-parser-applicability-v0.5.json`](recipe-parser-applicability-v0.5.json) | DACS-2 §7.4.1/§7.6 PRA-1..PRA-5 parser applicability | 22 | `error` / `pass` |
+| [`recipe-parser-applicability-v0.5.json`](recipe-parser-applicability-v0.5.json) | DACS-2 §7.4.1/§7.6 PRA-1..PRA-5 parser applicability | 23 | `error` / `pass` |
 | [`registry-bootstrap-v0.1.json`](registry-bootstrap-v0.1.json) | CORE §5 RegistryBootstrapDescriptor; DACS-1 §6.3.4 LRR-2; DACS-2 §7.4.3; DACS-4 §9.4.3 | 79 | `fail` / `indeterminate` / `pass` |
 | [`reputation-authenticated-window-v0.6.json`](reputation-authenticated-window-v0.6.json) | DACS-5 v0.6 §10.5 AWT-1..AWT-8 authenticated outcome window | 185 | `error` / `fail` / `indeterminate` / `pass` |
 | [`reputation-participation-admission-v0.7.json`](reputation-participation-admission-v0.7.json) | DACS-5 v0.7 §10.3.2/§10.5 SPA-1..SPA-8 exact participation and rating admission | 170 | `fail` / `indeterminate` / `pass` |
@@ -87,6 +92,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`reputation-settlement-semantics-v0.4.json`](reputation-settlement-semantics-v0.4.json) | DACS-5 v0.4 §10.5.1 RSV-1..RSV-4; settlement-verified types; consumes existing DACS-4 rules | 24 | `accept` / `indeterminate` / `reject` |
 | [`revocation-binding-v0.3.json`](revocation-binding-v0.3.json) | DACS-1 v0.3 §6.3.4 RB-1..RB-6 historical revocation-marker discovery and fail-closed resolution | 14 | `fail` / `indeterminate` / `pass` |
 | [`revocation-state-completeness-v0.8.json`](revocation-state-completeness-v0.8.json) | DACS-1 v0.8 §6.3.4 RSC-1..RSC-10 authoritative revocation completeness | 118 | `fail` / `indeterminate` / `pass` |
+| [`rfq-turn-bodies-v0.6.json`](rfq-turn-bodies-v0.6.json) | DACS-3 §8.4.2 RFQ-5..RFQ-15 | 103 | `accept` / `reject` |
 | [`sb2-collision-authority-v0.8.json`](sb2-collision-authority-v0.8.json) | DACS-4 §9.5.8 SB-2 authenticated collision authority | 32 | `error` / `fail` / `indeterminate` / `pass` |
 | [`sb2-settlement-uniqueness-v0.1.json`](sb2-settlement-uniqueness-v0.1.json) | Historical DACS v0.1 §9.5.8 (SB-2); SB-1 key only | 20 | `error` / `fail` / `indeterminate` / `pass` |
 | [`sb3-binding-required-v0.8.json`](sb3-binding-required-v0.8.json) | DACS-4 §9.5.8 SB-3 required-binding four-value gate | 22 | `error` / `fail` / `indeterminate` / `pass` |
@@ -1375,6 +1381,33 @@ The decision inputs retain `deployer`, `owner`, and `nativeAddress` so implement
 those values do not enter authority or agreement-binding decisions. They remain useful
 operational metadata for substrate retrieval and audit.
 
+### `negotiation-output-v0.6.json` — §8.4.1 / §8.4.2 outputs, §8.6 CA-1/CA-4
+
+The 21 vectors cover `negotiate-fixed-price` and `negotiate-rfq`. The output reader checks
+only the CA-4 fields. It does not check the required RFQ `turnCount` (§8.4.2).
+Both phases are accepted with `agreementHash` alone and with a matching `agreementRef`.
+Either phase may omit the reference even if a separate anchor exists. Each refused
+output breaks exactly one rule: a missing, prefixed, upper-case or different `agreementHash`;
+an `agreementRef` without `anchor`, with another `contentHash`, to no anchor, to an anchor that
+is only `accepted`, or to one that holds other content; and an agreement on a failed phase.
+
+Four vectors also check CA-1. The reader takes the commitment handler's `ok` result as
+`payment.commitmentOk` alongside `payment.commitmentReceipt`. Three cases hold
+`commitmentOk: true` fixed. A missing or merely included receipt blocks payment even with
+`agreementRef`. A verified finalized receipt allows payment without that reference.
+The fourth case keeps the same successful negotiation and finalized receipt.
+Payment fails solely because `commitmentOk` is `false`.
+
+`separateAnchors` is the orchestrator's own anchor state and not part of the output. `profile`
+names the candidate version tuple (CORE §11.1.2 condition 5) with a test release pin. The two
+agreements are signed with the public lifecycle-walkthrough test keys; their conformance to a
+Listing (§8.5.2) is outside this set. `tests/test_negotiation_output_vectors.py` recomputes the
+hashes, verifies the signatures and evaluates every vector.
+
+```sh
+python3 scripts/generate_negotiation_output_vectors.py --check
+```
+
 ### `payee-destination-binding-v0.1.json` — §8.5/§8.6 artifact compatibility + §9.5.1 PB-1..PB-3
 
 28 candidate vectors for the §8.5/§8.6 agreement-artifact gate and the §9.5.1
@@ -1594,6 +1627,45 @@ python3 scripts/generate_domain_gcr_vectors.py --check
 python3 -m unittest tests.test_domain_claim_gcr_vectors -v
 ```
 
+### `demos-gcr-web2-v0.6.json` — DACS-2 §7.3.11 DGWR-1..DGWR-8 / DACS-1 §6.3.1 WCR-1..WCR-4
+
+196 cases for platform accounts linked to a Demos account. `verify` cases run
+the method and state its decision. The schedule covers its last block,
+`authenticatedThroughBlock`. A schedule ending before inclusion stops the
+check at DGWR-3. A removal beyond that end is unclear under DGWR-4.
+A new Telegram link passes with an old bot attestation (DGWR-5). `admit-result` cases
+check the verifier's signature on an offered result, and whether a conforming
+run could have written it. `use` cases let a stored pass count for a signed bundle: the presentation
+with the issued nonce, the presenter condition, the source transaction, the new
+read of later blocks, the limits, the requirement's other parameters and the
+exact presenter. An unavailable view at use gives `indeterminate` even if it
+contains the source transaction. A stored pass signed by another key gives `error` under CRQ-1
+before it can count, and a `disabled` recipe gives `error` under CRQ-2 or RAV-3.
+A missing or unequal copy of `platform` or `userId`, or a fourth top-level
+member of `data`, gives `error` under DGWR-2. A numeric requirement does
+not match a `userId` string (CRQ-2). The recipe is `live` in the other
+cases so that the method can run; the published one stays `disabled` until an
+authenticated rule schedule exists. A vector that omits a member uses the
+member of `base` for its operation. `demosView` is what
+the Demos binding authenticated, not a statement of the presenter. The `use`
+cases take as given that the verifier's nonce ledger admitted this presentation
+and that the nonce is unused (CORE SN-1..SN-4). The repository tests of
+`dacs1-vet-golden-inputs-v0.1` and `presence-only-claim-requirement-v0.7` check
+single use against the reference ledger.
+
+Every bundle, session-binding and `VerifyResult` signature is real and is
+checked by the test. The test also compares the removal table with the text,
+and runs wrong implementations and names the vectors that must expose each one.
+It shortens every view block by block and checks that a lagging view gives the
+same outcome or `indeterminate`, never another one.
+
+Regenerate and execute from the repository root:
+
+```sh
+python3 scripts/generate_demos_gcr_web2_vectors.py --check
+python3 -m unittest tests.test_demos_gcr_web2_vectors -v
+```
+
 ### `agreement-listing-v0.1.json` — §8.5.2 (agreement ↔ listing validation)
 
 30 vectors for the §8.5.2 check that a signed `AgreementDocument`'s terms are
@@ -1633,6 +1705,39 @@ mismatch). Models the VC Data-Integrity `challenge` discipline, not a generic jt
 
 Plus a top-level `keys` map (public keys) so verification is self-contained.
 Run (reference): `npx tsx conformance/security-vectors/vp-replay/run.mts` → 13/13.
+
+### `channel-receipt-v0.6.json` — §8.3.4 acknowledgement in a two-member channel
+
+54 cases ask whether a reply or `ChannelReceipt` acknowledges `sentMessage`,
+which `waitingMember` sent. Only `pass` acknowledges it. The signatures use
+the keys of the canonical channel-message set.
+
+| field | meaning |
+|-------|---------|
+| `expected` | §7.5.1 verdict (4-value) |
+| `failedChecks` | the checks that decided the result; empty for `pass` |
+| `answersMessage` | where present: whether the item answers the offer (RFQ step 3) |
+| `contradictoryView` | where present: the refused receipt is validly signed and shows other content under the same `sequence` (§8.3.4, third condition) |
+| `members`, `waitingMember`, `sentMessage` | the channel as the waiting member knows it; keys come from the harness |
+| `membershipBinding` | where present, `unavailable`: the harness gives no authenticated membership binding |
+| `alreadyRead` | where present: messages the waiting member accepted before the item under test |
+| `reply` or `receipt` | the item under test |
+| `timing` | trusted session and sender inputs in seconds. Use RFQ `timeoutSec` or the pair's authenticated `agreedDurationSec`. Start at `submissions[0]`, ignoring `constructed` and later submissions. |
+| `verified` | sender's monotonic reading at completion of verification. Equality with the deadline counts. Untimed cases assume timely verification. |
+| `timing.timeoutCheck` | earlier reading at which the sender checks for timeout |
+| `timing.restart` | old clock at `stopped`, upper bound `downtimeBoundSec` on the gap, new clock at `resumed`. A null bound means the deadline has passed. |
+| `keyChange` | between offer and receipt, `did:example:receipt-member` changes from the Bob fixture key to the outsider fixture key without revocation. Only the opening key verifies receipts. |
+| `firstRead`, `expectedEnvelope`, `followUp` | read the same reply first without membership, then with it restored. The top-level verdict concerns acknowledgement on the second read. Check envelope acceptance separately and then the independent receipt on the same timer. |
+
+A negative case fails only at the checks it names. Where a comparison or the
+closed shape is the defect, the claimed signer's signature is genuine. The test
+also runs a wrong implementation, "every later item of the other member
+acknowledges everything before it", and pins the four cases it gets wrong.
+Other checks expose starting at construction, resetting on resend, counting
+late receipts and refreshing the receipt key.
+
+Check with `python3 scripts/generate_channel_receipt_vectors.py --check`; execute
+with `python3 -m unittest tests.test_channel_receipt_vectors`.
 
 ### `channel-message-replay-v0.1.json` — frozen historical Demos read arm
 
@@ -1741,6 +1846,61 @@ Generate/check with
 `python3 scripts/generate_channel_message_vectors.py --check`; execute every
 current, mixed, and frozen historical verdict with
 `python3 -m unittest tests.test_channel_message_vectors`.
+
+### `rfq-turn-bodies-v0.6.json` — §8.4.2 RFQ-5..RFQ-15
+
+103 deterministic cases cover bilateral `negotiate-rfq`. Messages carry real CH-7/CH-8
+signatures and Agreements real §8.5.1 signatures, with the fixture keys of the
+canonical channel-message set.
+
+`profile` names the corrective module tuple under a synthetic release pin.
+`sessions` holds the pinned Listing pricing (`negotiable` or `metered`) and
+commitment phase, `maxTurns`, `rfqInitiator`, the two members, and the session's
+`jobId` and `listingRef`. A vector has one of four forms, named by `surface`:
+
+- `negotiation` (56) — a settled list of `messages`. `want.turns` gives one outcome
+  per message: `gives-terms`, `accepts`, `ends`, or `none`, with the deciding
+  rule. `want.final` gives the state at the end, the accepted terms, the CH-8
+  hash of the accept that counted, and the RFQ-8 `turnCount`.
+  `agreementClosedAfter` is the trusted agreement closure of §8.3.3, which this
+  member's channel recorded after that sequence number. Every message with a
+  higher number is late, even if no message has the number itself.
+- `agreement` (33) — a `proposed` Agreement checked against the result of the named
+  `negotiation`, and the `returned` one with its signatures. `want` says whether
+  the proposed one may be signed and whether the returned one completes it.
+  `agreed` holds the members that this side agreed to and that this set cannot
+  derive from the turn or the session. `receivedFrom` is the role of the side that
+  constructed and sent the Agreement. `signedBefore` is the hash of the Agreement
+  that this side already signed for the `jobId`.
+- `delivery` (6) — each member's `views` entry lists arrivals by sequence,
+  including its own sends. At each step the substrate confirms the order
+  through `settledThrough`. `afterArrival` records local states. `final` includes
+  the result of comparing the two settled prefixes. A shorter prefix alone
+  does not contradict a longer one.
+- `exchange` (8) — local events for the first signer (buyer) and second signer
+  (seller) refer to a named Agreement case. `verify` checks the same signed
+  bytes on each delivery. `save` means durable storage. `send` attempts to
+  return the answer. `abort` is an authenticated abort in settled order.
+  `timeout` is a trusted timeout. `afterEvent` records each local state or
+  send result, followed by both signers' final states.
+
+`expected` is `reject` for a refused message, Agreement or action, or channel failure. `detail` is
+a diagnostic of this fixture, not a protocol value. The `AgreementDocument`s belong
+to a zero-pay pipeline, so they carry no rail; one `PayeeBoundAgreementDocument`
+has a rail and a payout binding. The identity-bound types are not covered. Of the
+§8.5.2 checks that RFQ-13 names, only 1, 2, 7, and the artifact match of 9 are
+evaluated here. The fixtures supply ordering and timeout events. They do not
+measure transport delay or run a clock.
+
+Every message except one passes the §8.3.3 envelope check, so a refused body or
+price fails only at its own rule. The test compares that result with the
+channel-message reference. It also runs four wrong readers. They apply arrivals
+immediately, let an accept refer to the other side's last message, take a valid
+envelope for valid terms, or sign members this side never agreed to. Missing members
+and wrong types in an Agreement refuse without an exception.
+
+Generate/check with `python3 scripts/generate_rfq_turn_vectors.py --check`;
+evaluate with `python3 -m unittest tests.test_rfq_turn_vectors`.
 
 ### `claim-requirement-qualification-v0.3.json` — §7.7.1 CRQ-1..CRQ-4
 
@@ -2353,6 +2513,119 @@ Execute with:
 
 ```sh
 python3 -m unittest tests.test_cci_tlsn_stored_proof_check_vectors -v
+```
+
+### `acdc-vlei-v0.6.json` — DACS-2 §7.3.12 AVL-1..AVL-16
+
+196 vectors for the `acdc-vlei` method, with keys, identifiers, credentials and
+LEIs made for this set. **The set checks the DACS rules over a test-only protocol.**
+An identifier is `TEST-` plus a Base64URL SHA-256 over JSON. A key event is plain
+JSON with Ed25519 signatures. The encodings of ACDC, KERI and CESR aren't covered.
+A pass doesn't show that an implementation can read a real vLEI credential.
+
+- **`check`:** the credential chain (AVL-1..AVL-13). `want.findings` lists each
+  rule that didn't hold and its outcome. If both identifiers verify but a compact
+  `s` differs from the returned schema's `$id`, only AVL-4 fails.
+- **`control`:** whether a result, a state reading and a `VLEIHolderBinding` give
+  control in one presentation (AVL-15, AVL-16). `reject` means no control;
+  `want.resultDecision` stays as it was, and `want.part` names what failed first.
+- **`replay`:** the same decision, repeated later from what the verifier kept.
+- **`select`:** whether a result counts for a requirement: the method (AVL-14), its
+  age and the state reading (AVL-16).
+
+What the set takes as given:
+
+- CRQ-1 authentication of the result, and its recipe version.
+- How a nonce was issued and admitted. `ledger` states it for each presentation of
+  the session. The check only reads it.
+- How state was obtained. `readBy`, `readable` and `readAt` state it.
+- The framework's minimum numbers of signers and witnesses. AVL-5 doesn't check them,
+  and the histories in this set use two witnesses.
+- When a recovery may replace another event. In the test protocol a rotation that
+  names the event may replace it, unless that event is a rotation too. It replaces
+  only the event it names. The pinned KERI version has rules of its own.
+- Which events the source lists as the history or registry (`events`), and which it
+  returns apart from them (`otherEvents`).
+- That the reading returns the last sealed event of each registry. A gap before a
+  later sealed event gives `fail` (AVL-7), as in `registry-event-missing`. A seal
+  in the test protocol is a plain identifier and doesn't name a registry. How a
+  real seal identifies its registry is open (§7.3.12), so no vector covers a
+  missing last event.
+- Its schemas use only the JSON Schema keywords that `matches_schema` in
+  `scripts/acdc_vlei_reference.py` evaluates.
+
+`{"$object": <hash>}` refers to `objects`, stored once under the SHA-256 of its
+RFC 8785 form; `resolve` in the same script checks each hash.
+
+Execute with:
+
+```sh
+python3 -m unittest tests.test_acdc_vlei_vectors -v
+```
+
+### `profile-declaration-admission-v0.3.json` — CORE §11.1.2 CPA-1..CPA-10
+
+Sequences of steps for the signed `ProfileDeclaration`, one way to establish the
+rule 3 profile admission of one participant. Each step runs at the party named
+in `at`, which keeps its own challenge ledger, configured pin and admission
+records. `expected` is the verdict of the last step. The rule text has one
+refusal outcome, so every refusal is `reject`; `want.rule` and `want.check` name
+the first check that refuses, for diagnosis.
+
+- **Accepted:** both directions, a `key:` and a `cci-xm:` participant, the exact
+  expiry instant, a new challenge after a failed attempt, a new `jobId` after a
+  refused session, a second answer in the session that first contact started, a
+  challenge that an orchestrator issues under its own claim, a participant that
+  the verifier's own context adds later, and the orchestrator's own record that
+  rule 3 already allowed.
+- **Refused:** a challenge for a participant that the verifier does not expect,
+  a second one, or one that has already expired; an answer for a refused `jobId`,
+  for a known one on first contact, to itself, to an orchestrator that only the
+  challenge connects with the expected party, or for a claim with another
+  parameter; a nonce from another session, participant or purpose, or used
+  before; a late, relayed or reflected declaration; an open, repeated or
+  differently spelled record; a wrong signer, domain or key; a claim without a
+  supported control key or a usable linkage; and any other pin.
+- **Refused session:** after an authenticated other pin, no challenge, open
+  challenge or record for that `jobId` admits any participant. This also holds
+  when a participant that was added later states the other pin. A forged or late
+  declaration with another pin does not have this effect, and neither does a
+  misspelled version such as `0.03` or `0.3.0`.
+- **Record scope:** the record covers one session, one participant, one
+  direction and one configured pin. It admits nobody while the configured pin
+  differs, and admits again once the pin is changed back. The declaration alone
+  is not context.
+
+Keys, pins and clock readings are synthetic. The pin is a test value: it names no
+release, and `spec/PROFILE.md` does not make it admissible for live operation. The
+reference evaluator `scripts/profile_declaration_reference.py` implements Ed25519
+only and takes the SR-1 linkage as input. For each refused case the test runs an
+implementation that is wrong in that one point and accepts the case. Two groups
+differ: in five cases two checks refuse, and the wrong implementation lacks both;
+in fifteen cases a later check still refuses, and the test names it. A padded or
+one-byte signature value and an algorithm that this verifier does not support
+are refused before the SR-1 linkage is read. Those three vectors use a linkage
+that cannot be read, so a verifier that reads it first refuses for another
+reason.
+
+#### Vector schema
+| field | meaning |
+|-------|---------|
+| `name`, `expected`, `note` | case id, verdict of the last step, and the reason |
+| `steps[].at` / `op` | the party, and `issue`, `answer`, `receive`, `act`, `present` (the nonce step of a bundle presentation), `orchestrator-record`, `orchestrator-refusal`, `configure` (the party changes its own pin) or `next-path` |
+| `steps[].jobId` | the session; `null` in an `answer` step means first contact, where the challenge brings the `jobId` |
+| `steps[].expected` | the participants that the verifier's own context expects in the session at that step |
+| `steps[].verifier` | in an `answer` step, the verifier that the participant's own context names for the session |
+| `steps[].received` | the exact received JSON text of the declaration |
+| `steps[].now` / `expiresAt` | the verifier's clock at that step, and the recorded expiry, in Unix milliseconds |
+| `steps[].others` | the claims that the other participants present when the party wants to act |
+| `steps[].want` | the outcome of that step |
+
+Execute with:
+
+```sh
+python3 scripts/generate_profile_declaration_vectors.py --check
+python3 -m unittest discover -s tests -p test_profile_declaration_admission_vectors.py -v
 ```
 
 ## Status

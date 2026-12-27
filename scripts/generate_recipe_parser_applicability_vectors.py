@@ -57,6 +57,16 @@ METHODS = {
     },
     "self-signed": {"kind": "self-signed"},
     "demos-gcr-domain": {"kind": "demos-gcr-domain"},
+    "acdc-vlei": {
+        "kind": "acdc-vlei",
+        "protocol": "test-protocol",
+        "rootIssuer": "test-root-issuer",
+        "rootDelegator": "test-root-delegator",
+        "legalEntitySchema": "test-legal-entity-schema",
+        "issuerSchema": "test-issuer-schema",
+        "maxStateAgeSec": 3600,
+        "limits": {"maxBytes": 4096, "maxJsonDepth": 8, "maxEvents": 16},
+    },
 }
 
 
@@ -136,6 +146,7 @@ def build_vectors() -> list[dict]:
         "domain-tls-control",
         "self-signed",
         "demos-gcr-domain",
+        "acdc-vlei",
     )
 
     for method in parser_methods:

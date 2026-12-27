@@ -68,7 +68,7 @@ The complete coordinated tuple is:
 | [CORE](CORE.md) | 0.3 | Draft corrective candidate; JID-1 and shared Vet admission behaviour affected |
 | [DACS-1-IDENTIFY](DACS-1-IDENTIFY.md) | 0.8 | Draft corrective candidate; JID-1, session presentation, and current composed module behaviour affected; exact presenter control aligned |
 | [DACS-2-VET](DACS-2-VET.md) | 0.6 | Draft corrective candidate; Vet aggregation and authority behaviour affected; current presenter-proof requalification and verifier-identity control aligned |
-| [DACS-3-NEGOTIATE](DACS-3-NEGOTIATE.md) | 0.6 | Draft; current composed module |
+| [DACS-3-NEGOTIATE](DACS-3-NEGOTIATE.md) | 0.6 | Draft corrective candidate; current composed module; channel-message wire and negotiation output affected |
 | [DACS-4-SETTLE](DACS-4-SETTLE.md) | 0.8 | Draft corrective candidate; current composed module |
 | [DACS-5-VERIFY](DACS-5-VERIFY.md) | 0.7 | Draft corrective candidate |
 
@@ -103,7 +103,10 @@ outside caller-controlled artifacts and phase input, bound to the exact session
 and authenticated participant identity. Caller-supplied profile objects and
 opaque labels are not authority. Missing, duplicate, unauthenticated,
 identity-mismatched, or session-mismatched evidence fails closed before any
-protocol action.
+protocol action. CORE §11.1.2 CPA-1..CPA-10 define one way to establish that
+context: a signed `ProfileDeclaration` for one session, from which the verifier
+writes its own admission record. CPA-10 states what a declaration does not
+prove. A declaration does not activate an unreleased candidate.
 
 This draft does not yet name the coordinated release tag or immutable merge
 commit required for live admission. Repository hashes such as the walkthrough
@@ -126,6 +129,19 @@ by the explicitly selected `legacy-import` operation, refused on
 This tuple does not claim ordinary cross-minor compatibility with a pre-v0.6
 channel-message profile, and mixed corrective/pre-corrective live operation
 remains unsupported for channel messages exactly as for `jobId`.
+
+Within the same boundary, DACS-3 v0.6 makes a **breaking pre-v1 correction** to
+the meaning of the existing `body` member and `maxTurns` parameter in
+`negotiate-rfq` (DACS-3 §8.4.2 RFQ-5..RFQ-15). The turn bodies are closed, a turn
+without the defined body gives no terms, and RFQ-8 says which messages count as
+turns. Only DACS-3 v0.6 is affected; the signed envelope, its domain, the message
+type set, and the tuple above are unchanged.
+
+This tuple also carries the **breaking pre-v1 negotiation-output correction**,
+affecting DACS-3 v0.6 under CORE §11.1.2. The changed field is `agreementRef` in
+the `negotiate-fixed-price` and `negotiate-rfq` outputs: it was required and is now
+optional under DACS-3 §8.6 CA-4. A reader that required it has to accept its
+absence. No signed artifact, `AttestationRef` or signature domain changes.
 
 This tuple also carries the **breaking pre-v1 current-delivery admission
 correction**, affecting CORE v0.3, DACS-4 v0.8, and DACS-5 v0.7 under CORE
@@ -174,7 +190,7 @@ registry availability checks, substrate preflight, or any normative transaction 
 Which stages, methods, and rails a release ships is decided here, not by deleting specification text. A future profile MAY:
 
 - omit a module (e.g. ship without `DACS-3-NEGOTIATE` on a substrate lacking SR-4 — only `negotiate-fixed-price` is then available, which needs no private channel);
-- pin a reduced module variant (e.g. a `DACS-2-VET` profile exposing a subset of the eight verification methods, or a `DACS-4-SETTLE` profile exposing a subset of rails);
+- pin a reduced module variant (e.g. a `DACS-2-VET` profile exposing a subset of the verification methods, or a `DACS-4-SETTLE` profile exposing a subset of rails);
 - add a module (e.g. `DACS-X-DISPUTE`, or a `pay-evm-erc8183` escrow rail) once it reaches the shipped-path + reference-implementation bar (see [ROADMAP](../ROADMAP.md)).
 
 This makes scope trimming and feature addition version events on the profile, not edits that churn the normative documents.

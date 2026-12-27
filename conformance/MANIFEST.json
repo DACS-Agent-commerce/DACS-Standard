@@ -199,7 +199,7 @@
       "status": "golden",
       "reason": "steward-corrected from §B.7 + executable exact-membership predicate",
       "want": {
-        "count": 46,
+        "count": 49,
         "separators": [
           "dacs-agreement:v1:",
           "dacs-amendment:v1:",
@@ -209,6 +209,7 @@
           "dacs-bundle-presentation:v1:",
           "dacs-bundle:v1:",
           "dacs-canonical-channel-message:v1:",
+          "dacs-channel-receipt:v1:",
           "dacs-commitment:v1:",
           "dacs-composite:v1:",
           "dacs-delivery-evidence:v1:",
@@ -235,6 +236,7 @@
           "dacs-payee-bound-agreement:v1:",
           "dacs-payload-attestation:v1:",
           "dacs-prior-payment-disposition:v1:",
+          "dacs-profile-declaration:v1:",
           "dacs-rail:v1:",
           "dacs-rating:v1:",
           "dacs-recipe:v1:",
@@ -246,7 +248,8 @@
           "dacs-sealed-selection-receipt:v1:",
           "dacs-session-binding:v1:",
           "dacs-transcript:v1:",
-          "dacs-verifyresult:v1:"
+          "dacs-verifyresult:v1:",
+          "dacs-vlei-holder-binding:v1:"
         ],
         "historicalImport": {
           "operation": "legacy-import",

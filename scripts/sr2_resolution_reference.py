@@ -44,6 +44,8 @@ RECIPE_FAMILIES = {
     "domain-tls-control",
     "self-signed",
     "demos-gcr-domain",
+    "demos-gcr-web2",
+    "acdc-vlei",
 }
 REGISTRY_TUPLE_FIELDS = (
     "registryKind",

@@ -43,6 +43,144 @@ The format used per release:
   CONTRIBUTING require Python 3.12 or newer; `.gitattributes` keeps the
   digest-pinned DerivedAge file free of checkout line-ending conversion.
 
+### Added — `acdc-vlei` method for vLEI credentials (DACS-2 v0.6 §7.3.12, §7.4.1–§7.4.3, §7.7.1; DACS-1 v0.8 §6.3.2, §6.3.3; CORE v0.3 §B.7)
+
+- **AVL-1..AVL-16** — a method-native check of a Legal Entity vLEI credential and
+  the credential of its Qualified vLEI Issuer. The pin `rootIssuer` is GLEIF's
+  External Delegated identifier, and `rootDelegator` is the Root identifier above
+  it. The rules cover pins and limits, identifiers, schemas, key histories with
+  witnesses and delegation, issuance, the chain, withdrawal of both credentials,
+  the age of state, and the LEI.
+- **Second recipe family for `lei`** — separate from the register look-up (RA-6). An
+  `acdc-vlei` result counts only for a requirement that names the method. A
+  requirement that names no method keeps the register look-up (AVL-14).
+- **Schema** — a credential may carry its schema in full in `s`. For the
+  pin comparison and the validation, the verifier puts the schema's verified `$id`
+  in its place in a working copy (AVL-4). The reference checks a compact `s`
+  against the returned schema's verified `$id` (AVL-4).
+- **Holder binding** — `VLEIHolderBinding` under the new domain
+  `dacs-vlei-holder-binding:v1:` signs the bundle hash and the nonce of that bundle
+  presentation with the holder's current keys. Control also needs a passing and
+  fresh result and a current state reading (AVL-16). Without them a pass is
+  existence only.
+- **Events outside the listed history** — a key event that the verifier's own reading
+  returns outside the listed history is ignored only when the verifier knows that it
+  doesn't count; otherwise the result is `indeterminate` (AVL-6). Missing witness
+  signatures or a missing seal of the delegator don't show that. Registry events
+  count in whatever order they're returned. One without a seal is ignored, so a
+  withdrawal whose seal isn't in the issuer's history as read isn't noticed (AVL-7).
+  A gap before a later sealed event gives `fail`. A missing last sealed event
+  goes unnoticed. How a seal identifies its registry is open. Once that's
+  settled, a missing last event of this registry is meant to give `indeterminate`.
+- **No grace period** — a withdrawn issuer credential is `fail` at once (AVL-9). The
+  GLEIF framework also names a latest date for treating Legal Entity credentials as
+  invalid, 90 days after the revocation. It doesn't oblige a validator to accept them
+  until then.
+- **Signer and witness minimums** — AVL-5 checks the thresholds that key events state.
+  The framework's minimum numbers for a Qualified vLEI Issuer are left to GLEIF's own
+  qualification and delegation.
+- **Not usable yet** — the `protocol`, `rootIssuer` and `maxStateAgeSec` pins are
+  open, an unset pin is `error` (AVL-1), and the recipe is `disabled`.
+- Additive registry entry in the unreleased DACS-2 v0.6 candidate: an older reader
+  already returns `error` for a method it doesn't know (PRA-5). Candidate vector set
+  `acdc-vlei-v0.6` (196 vectors); `recipe-parser-applicability-v0.5` gains one.
+
+### Added — `demos-gcr-web2` method for platform accounts linked to a Demos account (DACS-2 §7.3.11, §7.4, §7.6.1, §7.7.1; DACS-1 §6.3.1..§6.3.3)
+
+- **Method `demos-gcr-web2`** (DACS-2 §7.3.11 DGWR-1..DGWR-7) — verifies that
+  Demos recorded a link between a `twitter`, `github`, `discord` or `telegram`
+  account and a Demos account. The verifier authenticates the link
+  transaction, its result, its block and the acceptance rule in force. The
+  linked account, the sender and the account of a bot attestation are the same.
+  The verifier then reads every later block up to the checkpoint for a removal
+  or a replacement. `verifiedAt` is the inclusion time. Without an authenticated
+  rule schedule covering inclusion, DGWR-3 gives `indeterminate`. A removal or
+  replacement in an unread block is unclear. Under DGWR-4 a confirmed removal
+  or replacement in a read block still gives `fail`.
+- **When the checkpoint is known** (DACS-2 §7.3.11) — only once a finalized
+  block later than the chosen time, the closing block, was authenticated with
+  every block before it. A view without one is incomplete or lags and gives
+  `indeterminate`. A composite record states that time as `generatedAt`, so a
+  reconstruction reads up to the same checkpoint. A block dated ahead can
+  keep a confirmed removal beyond that checkpoint until the reader's time
+  catches up. The binding states no enforced bound on how far ahead it can be.
+- **Every use of a pass** (DACS-2 §7.3.11 DGWR-8, with VP-C3 and §7.7.1) — a
+  pass counts only for a bundle presented under the linked Demos account, and
+  only after a new read of the blocks after `checkedThrough`. The consumer
+  resolves the source transaction itself, because its kind decides which
+  removals apply, and reads the earlier evidence that settles another username.
+- **Requirement on a platform or a user number** (DACS-2 §7.3.11 DGWR-2) — a
+  passing result repeats `platform` and `userId` as top-level members of `data`,
+  alongside `demosGcrWeb2`. A missing or extra member or a differing copy gives
+  `error`. Verified requirements compare the resolved result. A presence-only
+  requirement compares `platform` with the signed claim metadata (DACS-1 §6.3.3).
+- **Recipe family `(cci-web2, demos-gcr-web2)`** (DACS-2 §7.4.2) — with
+  `defaultMaxAgeSec` 31536000 as the outer limit, which applies when a consumer
+  sets none. `ClaimRequirement.maxAge` sets a shorter one. Both cover the age of
+  the link transaction, not of the bot attestation or notarized response in it.
+  The `domain` and `lei` recipes are unchanged.
+- **Not usable yet** (DACS-2 §7.3.11) — the first recipe version is `disabled`
+  until an authenticated rule schedule exists: from the deployed genesis, and
+  from an authenticated record for each later change. A `disabled` recipe gives
+  `error`, and no result of the method counts. Under a usable recipe, a link
+  whose rule the schedule does not authenticate gives `indeterminate`.
+- **Claim form, metadata and presenter condition** (DACS-1 §6.3.1
+  WCR-1..WCR-4) — §6.3.2 step (5), the `identityTier` derivation and
+  `find_claim` (§6.3.3) point to the condition. The claim gives supporting
+  evidence only: it is never control, `presentedBy` or a reputation key, and
+  step (6) is unchanged.
+- **Compatibility** (CORE §11.1.2) — additive: a new registry entry with new
+  optional metadata. No existing rule is relaxed and no wire shape or signature
+  domain changes. A verified requirement on `cci-web2` had no registered method
+  and gave `error`; a reader without this one still does (PRA-5). The change
+  joins the unreleased DACS-1 v0.8 and DACS-2 v0.6 candidates, so no version
+  line moves.
+- Candidate vector set `demos-gcr-web2-v0.6`.
+
+### Added — signed profile declaration for corrective-profile admission (CORE v0.3 §11.1.2, §B.1, §B.7, §B.8)
+
+- **Profile declaration (CPA-1..CPA-10)** — §11.1.2 rule 3 asked for
+  authenticated evidence of every participant's exact profile and named no
+  interoperable way to get it. A verifier MAY now use a `ProfileDeclaration`:
+  the participant signs, for one session and one verifier-issued challenge, the
+  specification commit and the complete version tuple it is configured for. The
+  verifier compares both with its own configured pin and writes its own
+  admission record. Only that record is trusted context. Each side admits the
+  other, and existing mechanisms such as an orchestrator's record stay valid.
+  CPA-5 fixes the spelling of a `moduleVersions` value, so `0.03` and `0.3.0`
+  are refused as misspelled and not compared as other versions.
+- **Before admission** — only the challenge and the declaration may exist, and
+  neither authorizes an action (CPA-1; pointer in §B.1). The nonce follows
+  SN-1..SN-4 and is consumed on the first attempt, also a failed one (§B.8).
+  The verifier challenges only participants that it expects, one open challenge
+  at a time, and CPA-4 fixes the order of its checks. A participant answers only
+  for the exact CF-2 claim that it presents, and never for a refused `jobId` or,
+  on first contact, one that it already knows (CPA-3). It answers an
+  orchestrator only when its own trusted context names that orchestrator for the
+  session; `verifier` is then the orchestrator's own claim. An expected
+  participant may be added later, through the verifier's own trusted context and
+  before its challenge is issued (CPA-2).
+- **Refusals** — an authenticated declaration with another pin refuses the whole
+  session for that verifier and for every party that relies on its records: no
+  challenge, open challenge or record for that `jobId` admits anyone, and no
+  other profile or archival path is selected. A new `jobId` stays possible. A
+  failure before the pin comparison allows a new challenge. Only a `key:` claim,
+  or a `cci-xm:` claim with a finalized, unrevoked SR-1 key linkage, can use a
+  declaration. The linkage is read only after the spelling, the algorithm and
+  the decoded length of the signature value have passed.
+- **Record** — it admits only while the configured pin of the party that relies
+  on it equals the recorded pin. A pin that changes and changes back makes the
+  record usable again. `PROFILE.md` alone states which pin is admissible for
+  live operation.
+- **What it proves** — what the participant states, not how its implementation
+  behaves. It is not conformance evidence.
+- **Compatibility** — additive within the unreleased CORE v0.3 candidate: an
+  optional mechanism, a new artifact type, and the new domain
+  `dacs-profile-declaration:v1:`. No released field, signed shape, domain, or
+  document version changes. Candidate vector set
+  `profile-declaration-admission-v0.3` (119 vectors). The §B.7 registry golden
+  grows from 46 to 47 separators, and the walkthrough pins follow.
+
 ### Changed — `cci-tlsn` stored-proof check (DACS-2 §7.3.3; PSP-3)
 
 - **Stored-proof check** — the §7.3.3 `tlsnotary` procedure is unchanged. A new
@@ -127,6 +265,64 @@ The format used per release:
   signed top-level `sessionNonce`; SIWD uses its signed message `Nonce`; and the
   receiving phase orchestrator issues the verifier-identity challenge.
 
+### Breaking pre-v1 correction — `negotiate-rfq` turn bodies and Agreement exchange (DACS-3 v0.6)
+
+- **Closed turn bodies** (DACS-3 §8.3.3, §8.4.2 RFQ-5..RFQ-8) — §8.3.3 left the
+  form of `body` to §8.4, and §8.4.2 gave none for `offer`, `counter`, `accept`,
+  `reject`, and `abort`. Each now has one closed form with `rfqBodyVersion: "1"`.
+  An offer or counter gives terms only after the envelope check, the body check,
+  and the price check against the pinned Listing. One that fails still uses its
+  sequence number. No turn gives terms before the member that `rfqInitiator`
+  names has sent an `offer`; that `offer` opens the negotiation even if it gave no
+  terms itself. Only offers and counters carry `meteredQuantity` for a metered
+  Listing. Their total omits `price.unit` (RFQ-6, RFQ-7).
+- **Order** (§8.4.2 RFQ-5, RFQ-10) — both members apply the same settled
+  sequence of messages, including their own sends. A contradiction is channel
+  failure under §8.3.4. It invalidates fixed terms and precludes signing.
+- **Turn count** (§8.4.2 step 3, RFQ-8) — until the terms are fixed, every
+  authenticated message counts toward `maxTurns` and `turnCount`, except `reject`,
+  `abort`, and the `accept` that counts. The last allowed turn can still be
+  accepted; one more ends the negotiation.
+- **Acceptance and end** (§8.4.2 steps 3 and 4, RFQ-9..RFQ-11) — an `accept`
+  counts only for the most recent offer or counter, sent by the other member,
+  that gave valid terms. An authenticated `reject` ends negotiation before terms
+  are fixed. An authenticated `abort` ends it before local closure. Both take
+  effect even with an invalid body.
+- **Answers and `refs.repliesTo`** (§8.4.2 RFQ-2, RFQ-9) — an answer to a turn
+  sets `refs.repliesTo` to that turn's `sequence`. For a `counter`, that turn
+  is the most recent authenticated `offer` or `counter` in the RFQ-5 order, even
+  if it gave no terms, when the other member sent it; when it is the sender's
+  own, the `counter` revises that turn and answers none. Without a matching
+  value a `counter` gives no terms and an `accept` does not count, while a
+  `reject` or `abort` still ends the negotiation.
+- **Agreement exchange** (§8.4.2 RFQ-12..RFQ-15) — the Agreement and its
+  signatures travel outside the numbered channel messages, not as a "final
+  message". The orchestrator (driving the buyer-side flow) constructs it and
+  signs first. `timeoutSec` applies to the
+  wait for this first signed Agreement and to the wait for the answer. Each side
+  checks its own copy before signing, including every member that neither the
+  accepted turn nor the Listing fixes. It signs one Agreement per `jobId`; if the
+  sides do not agree on the same bytes after that, a new attempt needs a new
+  `jobId`. In an `rfq` Agreement, `derivedFromChannel.lastMessageHash` is the CH-8
+  hash of the `accept` that counted. The link's `subnet` is the session's
+  `channelId`. Each signer records closure on verifying and durably saving both
+  signatures and the Agreement. The second does so before answering, the first
+  before timeout. Repeats and late answers change nothing. CA-1 still applies.
+- **Pre-anchor checks** (§8.5.2) — list check 10 where applicable, as in §8.6.
+- **Compatibility** (§8.7, §8.9, §8.11; CORE §11.1.2) — the signed envelope, its
+  domain, and the message type set are unchanged, and every reader of the v0.6
+  CH-7/CH-8 channel-message wire still verifies these messages. A
+  `negotiate-rfq` implementation that writes another body has to change it: a
+  turn without this body no longer gives terms. That changes the meaning of
+  `body` and `maxTurns`, as listed in CORE §11.1.2. It corrects the unreleased
+  DACS-3 v0.6 candidate within its declared boundary and unchanged tuple (CORE
+  v0.3 / DACS-1 v0.8 / DACS-2 v0.6 / DACS-3 v0.6 / DACS-4 v0.8 / DACS-5 v0.7).
+  DACS-5 SPA-2 still resolves a message by its envelope alone.
+- **Conformance** — `rfq-turn-bodies-v0.6.json`: 103 vectors with real signatures,
+  a reference evaluation (`scripts/rfq_turn_reference.py`), and four
+  wrong-implementation checks. The bodies in `docs/flow-trace.md` §5 use the new
+  form.
+
 ### Changed — Listing rule-reference locations
 
 - **Rule-reference location syntax** (DACS-1 §6.3.4; DACS-3 §8.4.3; DACS-4
@@ -140,6 +336,24 @@ The format used per release:
   that the referenced rule is available. The reference Listing shape check
   (`scripts/listing_artifact.py`) now refuses other spellings. No signed
   artifact shape or signature domain changes.
+
+### Breaking pre-v1 correction — negotiation output (DACS-3 v0.6)
+
+- **The negotiation phase anchors no agreement** (DACS-3 §8.4.1, §8.4.2, §8.6
+  CA-4, §8.9, §8.11; CORE §11.1.2) — `negotiate-fixed-price` and `negotiate-rfq`
+  no longer have to anchor the agreement artifact. That step contradicted CH-2,
+  §8.2, §8.7 and CA-4. Both phases return `agreementHash` on success (`ok: true`). The existing
+  output field `agreementRef` changes from required to optional: it may name one
+  separate anchor of the artifact that the orchestrator has verified as Anchored
+  (CORE §B.2), and its `contentHash` equals `agreementHash`.
+- **Compatibility** — the affected document is DACS-3 v0.6, within the exact
+  coordinated profile tuple in [PROFILE](spec/PROFILE.md). A reader that required
+  `agreementRef` has to accept its absence. A producer that anchors the artifact
+  separately and returns a matching reference stays conformant within the same
+  corrective profile. `AttestationRef`, the agreement types, CA-1, DACS-5
+  §10.4.3 and the sealed-envelope phases are unchanged.
+- **Vectors** — `negotiation-output-v0.6` covers both phases and checks that CA-1
+  requires both commitment success and a verified finalized receipt for payment.
 
 ### Changed — current-delivery admission corrective boundary
 
@@ -170,6 +384,31 @@ The format used per release:
   verifier-owned agreement type and signed selected commitment phase must
   agree under the five-way dispatch. Precommit omission remains valid, and
   released AB/FAB do not acquire EBFAB payment exact-set rules.
+
+### Added — channel receipt (DACS-3 v0.6)
+
+- **New artifact type and signature domain** (DACS-3 §8.3.4, §8.11; CORE §B.7) —
+  `ChannelReceipt` and `dacs-channel-receipt:v1:`. This is additive under CORE
+  §11.1.2: `CanonicalChannelMessage`, its types, and its domain are unchanged.
+- **Vectors** — `channel-receipt-v0.6.json` with 54 cases, its generator, and
+  `tests/test_channel_receipt_vectors.py`.
+
+### Fixed — undefined acknowledgement in a two-member channel (DACS-3 v0.6)
+
+- **What acknowledges a message** (DACS-3 §8.3.4 CH-14..CH-16, §8.12) — §8.3.4
+  required an acknowledgement and no rule defined one. In a channel with two
+  members, the other member now acknowledges a message by a later valid message
+  whose `refs.repliesTo` names it, or by a signed `ChannelReceipt`. Only the
+  first read can acknowledge. An indeterminate read uses up that chance.
+  An operator notice alone cannot acknowledge. Proof of exact content
+  requires a receipt under the opening binding. A different receipt key
+  requires a new channel.
+  A verified conflicting hash triggers failure without proving operator fault.
+- **Deadline** (DACS-3 §8.3.4 CH-11..CH-13, §8.4.2–§8.4.4, §8.11) — use
+  `timeoutSec` for RFQ and authenticated agreement before opening for sealed
+  channels. Verification must finish by the deadline measured from first
+  submission, including across resends and restarts. Acknowledgement leaves
+  the response timeout unchanged. Channels with more members are unchanged.
 
 ### Changed — legacy agreement activation boundary
 

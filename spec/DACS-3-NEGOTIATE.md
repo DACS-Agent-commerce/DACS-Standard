@@ -4,7 +4,7 @@
 
 ## Chapter 8 — DACS-3: Negotiate
 
-**Stage:** Negotiate (3rd of 5). **Status:** Draft — **DACS-3 v0.6** (on the common DACS v0.1 baseline; v0.6 adds CA-10 so pay-bearing commitments obey the governed DACS-4 legacy-agreement activation checkpoint before selecting an agreement type, and adds SAC-1..SAC-12, the structurally distinct complete sealed-envelope phases, context-bound signed bidder record, reproducible `SealedSelectionReceipt`, and `SealedSelectionAgreementDocument`; only an authenticated current finalized complete record-set view can select, and the current profile supports only the fully specified lowest/highest-price rules; v0.6 also replaces the pre-v0.6 channel-message wire under the CORE §11.1.2 pre-v1 corrective boundary: the current message is the discriminated `CanonicalChannelMessage` with the exclusive `canonicalChannelMessageVersion: "1"` discriminator, the version-1 signature envelope, and the byte-exact CH-8 signed-byte framing `"dacs-canonical-channel-message:v1:" || ASCII(lowercase-hex sha256(JCS(unsigned_message)))`, while the historical Demos wire is demoted to an archival-only, explicitly selected `legacy-import` arm that a current reader MUST refuse on `current-read`; this candidate is bound to the exact coordinated profile tuple in `PROFILE.md` (CORE v0.3, DACS-1 v0.8, DACS-2 v0.6, DACS-3 v0.6, DACS-4 v0.8, DACS-5 v0.7) and does not claim ordinary cross-minor compatibility with a pre-v0.6 channel-message profile; v0.5 binds a `pay-alternative` Listing to exactly one complete `terms.rail` selection, validates payee-bound payout coverage against the DACS-4 APR effective pipeline, and signs any cross-job replacement through `priorPaymentDispositionRef`; v0.4 removes the commitment-timestamp circularity, makes the commitment signature explicit, and requires a finalized commitment before irreversible Settle effects; v0.3 adds the optional `feeSchedule` cost-disclosure on agreement artifacts §8.5.3, the optional `AgreementParty.encryptionKey` binding for `encrypt-to-buyer` private delivery, DACS-4 §9.6.1, sealed-envelope procurement role binding / SE-8 and same-bidder commit authority / SE-9, the minor-safe `PayeeBoundAgreementDocument` plus `commit-payee-bound-agreement` phase for DACS-4 §9.5.1 PB-1, and metered-pricing quantity carriage `terms.meteredQuantity` with the MTR-1..5 recompute + unrecognized-pricing-kind fail-closed rules §8.5.2). **Depends on:** SR-2 (required for public commitments), SR-4 (required for genuinely private negotiation patterns), and a registered authenticated candidate-set binding for complete sealed-envelope selection; references DACS-1 listings and DACS-2 verified bundles. **Used by:** DACS-4 (pricing + rail input to settlement), DACS-5 (agreement reference in session bundle).
+**Stage:** Negotiate (3rd of 5). **Status:** Draft — **DACS-3 v0.6** (on the common DACS v0.1 baseline; v0.6 adds CA-10 so pay-bearing commitments obey the governed DACS-4 legacy-agreement activation checkpoint before selecting an agreement type, and adds SAC-1..SAC-12, the structurally distinct complete sealed-envelope phases, context-bound signed bidder record, reproducible `SealedSelectionReceipt`, and `SealedSelectionAgreementDocument`; only an authenticated current finalized complete record-set view can select, and the current profile supports only the fully specified lowest/highest-price rules; v0.6 also replaces the pre-v0.6 channel-message wire under the CORE §11.1.2 pre-v1 corrective boundary: the current message is the discriminated `CanonicalChannelMessage` with the exclusive `canonicalChannelMessageVersion: "1"` discriminator, the version-1 signature envelope, and the byte-exact CH-8 signed-byte framing `"dacs-canonical-channel-message:v1:" || ASCII(lowercase-hex sha256(JCS(unsigned_message)))`, while the historical Demos wire is demoted to an archival-only, explicitly selected `legacy-import` arm that a current reader MUST refuse on `current-read`; under the same boundary, v0.6 makes a breaking pre-v1 correction to the meaning of `body` and `maxTurns` in `negotiate-rfq`: it closes the turn bodies, says what counts as a turn, and ties acceptance and the Agreement exchange to them (RFQ-5..RFQ-15, §8.4.2); this candidate is bound to the exact coordinated profile tuple in `PROFILE.md` (CORE v0.3, DACS-1 v0.8, DACS-2 v0.6, DACS-3 v0.6, DACS-4 v0.8, DACS-5 v0.7) and does not claim ordinary cross-minor compatibility with a pre-v0.6 channel-message profile; as a further **breaking pre-v1 correction** under the same boundary, v0.6 makes the `agreementRef` of the `negotiate-fixed-price` and `negotiate-rfq` outputs optional under CA-4; v0.5 binds a `pay-alternative` Listing to exactly one complete `terms.rail` selection, validates payee-bound payout coverage against the DACS-4 APR effective pipeline, and signs any cross-job replacement through `priorPaymentDispositionRef`; v0.4 removes the commitment-timestamp circularity, makes the commitment signature explicit, and requires a finalized commitment before irreversible Settle effects; v0.3 adds the optional `feeSchedule` cost-disclosure on agreement artifacts §8.5.3, the optional `AgreementParty.encryptionKey` binding for `encrypt-to-buyer` private delivery, DACS-4 §9.6.1, sealed-envelope procurement role binding / SE-8 and same-bidder commit authority / SE-9, the minor-safe `PayeeBoundAgreementDocument` plus `commit-payee-bound-agreement` phase for DACS-4 §9.5.1 PB-1, and metered-pricing quantity carriage `terms.meteredQuantity` with the MTR-1..5 recompute + unrecognized-pricing-kind fail-closed rules §8.5.2). **Depends on:** SR-2 (required for public commitments), SR-4 (required for genuinely private negotiation patterns), and a registered authenticated candidate-set binding for complete sealed-envelope selection; references DACS-1 listings and DACS-2 verified bundles. **Used by:** DACS-4 (pricing + rail input to settlement), DACS-5 (agreement reference in session bundle).
 
 ### 8.1 Abstract
 
@@ -52,7 +52,7 @@ On Demos, L2PS (Layer-2 Privacy Subnets) is the SR-4 implementation. Channel ses
 
 For v0.1, subnet membership MUST be bindable to the participants’ CCI primary claims, so that channel-message signatures verify against the same key that holds value on-chain and the agreement commitment anchor’s parties match the channel members. Until CCI-keyed membership ships, implementations MAY use a binding-proof step: each participant signs an "L2PS subnet X membership = CCI Y" attestation with their CCI primary key, anchored as a Storage Program before negotiation begins.
 
-Other substrates MAY implement SR-4 via TEE-based confidential channels, zk-based privacy circuits, or permissioned-overlay networks bound to public-chain identity, provided they satisfy CH-1 through CH-10. DACS-3 does not standardise the SR-4 transport, routing, or confidentiality envelope — those remain substrate choices — but it does standardise the signed DACS message carried inside that transport.
+Other substrates MAY implement SR-4 via TEE-based confidential channels, zk-based privacy circuits, or permissioned-overlay networks bound to public-chain identity, provided they satisfy CH-1 through CH-16. DACS-3 does not standardise the SR-4 transport, routing, or confidentiality envelope — those remain substrate choices — but it does standardise the signed DACS message carried inside that transport.
 
 #### 8.3.3 Message envelope (substrate-independent)
 
@@ -70,7 +70,7 @@ type CanonicalChannelMessage = {
   type: "offer" | "counter" | "accept" | "reject"
        | "sealed-envelope-commit" | "sealed-envelope-reveal"
        | "abort"
-  body: unknown                        // type-specific; see §8.4 for normative pattern bodies
+  body: unknown                        // type-specific; see §8.4 for normative pattern bodies (negotiate-rfq: §8.4.2 RFQ-6)
   refs?: { repliesTo?: number }        // repliesTo, when present, is a positive integer
   signature: ChannelMessageSignature
 }
@@ -213,6 +213,90 @@ A member MUST treat the channel as failed when any of the following holds:
 
 On detected failure, the member MAY send an abort message (best-effort), abandon the channel, and record the failure in the session record (DACS-5) with classification counterparty or substrate as appropriate. An abort terminates the channel and the Negotiate phase. The abort message’s signed envelope MAY be anchored via SR-2 as an audit artifact. The phase returns PhaseHandlerResult with ok: false and an error class.
 
+**Acknowledgement in a channel with two members.** In a channel with two
+members, the quorum for a message is the other member; for a larger channel,
+the quorum is not defined further here. Either a reply under item 1 or a
+`ChannelReceipt` under item 2 suffices for delivery.
+
+- (CH-11) **Duration.** Each pattern using a two-member channel MUST specify
+  a positive acknowledgement duration or require both members to agree on one
+  before opening. They MUST authenticate that agreement in the same way as the
+  rest of the session. They MUST NOT open the channel without a duration.
+  This duration is the liveness bound for the first failure condition above.
+- (CH-12) **Deadline.** The sender MUST measure that duration on a monotonic
+  clock from first submission of the message to the channel. Resubmission
+  never resets the timer. The sender MUST count an otherwise valid
+  acknowledgement if and only if verification finishes at or before the deadline.
+  A late acknowledgement never reverses a timeout. Acknowledgement stops only
+  this timer. Any response timeout, including RFQ-4, runs independently.
+- (CH-13) **Restart.** After a restart the sender MUST account for at least
+  the elapsed time since first submission, including downtime, even if the
+  monotonic clock starts anew. If the sender cannot establish that the deadline
+  is still open, it MUST treat it as passed.
+
+```
+type ChannelReceipt = {
+  channelReceiptVersion: "1"           // exclusive receipt discriminator
+  channelId: string                    // channelId of the received message
+  sequence: number                     // positive CF-5 safe integer; that message's sequence
+  messageHash: string                  // 64 lowercase hex; that message's CH-8 message_hash
+  receiver: ClaimReference             // acknowledging member's primary claim
+  signature: ChannelMessageSignature   // the §8.3.3 envelope
+}
+
+receipt_hash := lowercase_hex(sha256(UTF8(JCS(receipt_without_signature))))
+signed_bytes := UTF8("dacs-channel-receipt:v1:") || ASCII(receipt_hash)
+```
+
+1. (CH-14) **Reply.** A reply is a later message in the channel whose `sender` is the
+   other member and whose `refs.repliesTo` equals the `sequence` of the
+   acknowledged message. It acknowledges that message only if its first
+   `current-read` (§8.3.3) accepts it by the CH-12 deadline, even when the
+   pattern gives it no other effect. Any other first result, including
+   `indeterminate`, exhausts that reply's chance to acknowledge. A later read
+   may accept the envelope but MUST NOT acknowledge the message. A separate
+   receipt can still acknowledge it by the same deadline.
+2. **Receipt.** A member MAY send a receipt for any message it received, an
+   `abort` included; a receipt does not reopen a closed channel. It is a separate
+   closed object, not a channel message: it uses no sequence number and needs no
+   receipt itself. Except for an `abort`, a member SHOULD send a receipt in time
+   for verification by the CH-12 deadline unless it expects the sender to
+   verify an acknowledging reply by that deadline.
+3. (CH-15) **Receipt checks.** The member who waits MUST NOT count a receipt as an
+   acknowledgement unless all of the following hold:
+   - the receipt has exactly the members above, each well-formed, with
+     `channelReceiptVersion: "1"` and both claims in CF-2 canonical byte form;
+   - `channelId`, `sequence`, and `messageHash` equal those of the message this
+     member sent, taken from its own record;
+   - `receiver` and `signature.signer` each identify the other member under CF-3;
+   - the signature verifies over `signed_bytes` with the algorithm and key
+     from that member's authenticated CH-7 binding at channel opening.
+
+   Using a different receipt key requires a new channel. DACS-1 revocation
+   rules and CH-7 verification of channel messages remain unchanged.
+4. **Results.** The order of §8.3.3 applies. A malformed receipt is `error`. A
+   proven contradiction, an algorithm mismatch included, is `fail` even without
+   key bytes; so is an invalid signature. Otherwise an unavailable membership
+   binding or key is `indeterminate`. Each of these leaves the message
+   unacknowledged, as a missing receipt does, and none proves who is at fault.
+5. **Scope.** An acknowledgement covers only the message it names. A later
+   sequence number does not prove receipt of an earlier message, because
+   sequence numbers may skip (§8.3.3).
+6. (CH-16) **Meaning.** A reply states that the member received a message with
+   that `sequence`. A member needing proof of the exact unsigned CH-8 content, for
+   example a sealed bid commitment, MUST require a receipt matching `messageHash`.
+   A validly signed receipt from the other member with the same
+   `channelId` and `sequence` but another `messageHash` is no acknowledgement. It
+   triggers the third failure condition above but does not establish operator
+   fault. A receipt is not an acceptance, a response under the per-pattern
+   timeout or RFQ-4, an agreement signature, or evidence of time.
+7. **Channel operator.** A delivery notice from the channel operator alone is
+   not an acknowledgement, because the operator is not a member of the quorum.
+
+**Example.** A sender constructs a message at 0 s, submits it at 2 s and
+resends it at 8 s. With a 10 s duration, verification at 11 s or 12 s counts.
+Verification at 13 s is late.
+
 ### 8.4 Negotiation patterns
 
 The closed v0.x set at this revision. Each is a DACS-3 phase type with a phase-handler contract.
@@ -236,7 +320,7 @@ type NegotiateFixedPriceOutput = PhaseHandlerResult & {
   contextDelta?: {   // present only on ok:true; a failed phase returns a bare PhaseHandlerResult (no agreement)
     "negotiate-fixed-price": {
       agreementHash: string
-      agreementRef: AttestationRef
+      agreementRef?: AttestationRef    // only for a separate agreement anchor (CA-4, §8.6)
     }
   }
 }
@@ -247,8 +331,7 @@ type NegotiateFixedPriceOutput = PhaseHandlerResult & {
 1. construct the AgreementArtifact selected by the listing's commitment phase with derivedFromPattern: "fixed-price", copying terms directly from the listing’s pricing, acceptedRails (using the buyer’s selected rail; `terms.rail` is omitted for a zero-pay pipeline per §8.5.2 rule 3), deliverable, and deadline (computed as now + listing.terms.deadlineSecAfterCommit), and including the required payout bindings when the selected artifact is payee-bound;
 2. collect buyer signature;
 3. collect seller co-signature;
-4. anchor the agreement artifact via SR-2;
-5. return agreementHash and agreementRef.
+4. return agreementHash, and agreementRef only as CA-4 (§8.6) states.
 
 **Seller-side auto-accept (optional)**
 
@@ -268,6 +351,7 @@ Listings using auto-accept MUST publish the AutoAcceptCommitment alongside the l
 #### 8.4.2 negotiate-rfq
 
 Bounded multi-turn offer-and-counter exchange in a private channel.
+The CH-11 acknowledgement duration is `timeoutSec` seconds for each message.
 
 ```
 type NegotiateRfqInput = {
@@ -279,7 +363,7 @@ type NegotiateRfqInput = {
   buyerVetRef: AttestationRef
   sellerVetRef: AttestationRef
   parameters: {
-    maxTurns: number                   // hard cap; default 6; MUST be >= 2
+    maxTurns: number                   // hard cap; default 6; MUST be >= 2; counted under RFQ-8
     timeoutSec: number                 // per-turn timeout
     channelSubnet?: string             // SR-4 channel id; substrate-specific
     rfqInitiator?: "buyer" | "seller"  // who sends the first offer; default "buyer"
@@ -290,8 +374,8 @@ type NegotiateRfqOutput = PhaseHandlerResult & {
   contextDelta?: {   // present only on ok:true; a failed phase (reject / maxTurns / timeout) returns a bare PhaseHandlerResult
     "negotiate-rfq": {
       agreementHash: string
-      agreementRef: AttestationRef
-      turnCount: number
+      agreementRef?: AttestationRef    // only for a separate agreement anchor (CA-4, §8.6)
+      turnCount: number                // the RFQ-8 count
       channelTranscriptRef?: AttestationRef  // optional; member-only-decryptable
     }
   }
@@ -302,18 +386,87 @@ type NegotiateRfqOutput = PhaseHandlerResult & {
 
 1. establish an SR-4 channel between buyerBundle.presentedBy and sellerBundle.presentedBy;
 2. send an initial offer — buyer (or seller, per the negotiate-rfq `rfqInitiator` phase parameter; default `buyer`) sends a turn of type offer with proposed terms;
-3. iterate — each side MAY respond with counter, accept, or reject; iteration continues until accept is received (proceed), reject is received (terminate; counterparty class), maxTurns is reached without accept (terminate; counterparty class), or timeoutSec elapses without a response (terminate; counterparty or substrate class);
-4. construct the AgreementArtifact selected by the listing's commitment phase with `derivedFromPattern: "rfq"` and the agreed terms, including the required payout bindings when payee-bound, then sign and send it as a final message;
+3. iterate — each side MAY respond with counter, accept, reject, or abort. Apply messages in RFQ-5 order. Proceed on an accept that counts under RFQ-9. Terminate on reject or exhaustion of `maxTurns` under RFQ-8 (counterparty class), abort (§8.3.4), or expiry of `timeoutSec` without a response (counterparty or substrate class);
+4. construct the AgreementArtifact selected by the listing's commitment phase with `derivedFromPattern: "rfq"` and the agreed terms, including the required payout bindings when payee-bound, then check, sign and send it under RFQ-12..RFQ-15;
 5. collect co-signatures from all parties;
-6. anchor the agreement via SR-2;
+6. set agreementHash in the output, and agreementRef only as CA-4 (§8.6) states;
 7. optionally, if all parties consent, anchor the encrypted transcript via SR-2 with a channelTranscriptRef. Consent MUST be explicit; default is no transcript anchoring.
 
 **Conformance.**
 
 - (RFQ-1) maxTurns MUST be ≥ 2.
-- (RFQ-2) Each turn MUST conform to the channel message envelope.
+- (RFQ-2) Each turn MUST conform to the channel message envelope. An answer to a turn — a `counter`, an `accept`, or a `reject` or `abort` where it answers a turn — MUST set `refs.repliesTo` to that turn's `sequence`. An opening message answers nothing. For a `counter`, the answered turn is the most recent authenticated `offer` or `counter` in the RFQ-5 order, even if that turn gave no terms, when the other member sent it; when the most recent one is the sender's own, the `counter` revises that turn and answers none. Without a matching `refs.repliesTo`, a `counter` gives no terms and counts as a turn (RFQ-8), and an `accept` does not count (RFQ-9). A `reject` or `abort` still ends the negotiation (RFQ-11).
 - (RFQ-3) Final terms MUST conform to the listing’s pricing band — counters proposing terms outside the band MUST be rejected client-side; signed agreements with out-of-band terms MUST be rejected by the declared agreement commitment phase.
 - (RFQ-4) Implementations MUST enforce the turn timeout; missed-timeout abandonment MUST be treated as channel failure.
+
+**Turn bodies.** `negotiate-rfq` uses five message types. Their `body` has one of these forms:
+
+```
+type RfqProposalBody = {               // type "offer" or "counter"
+  rfqBodyVersion: "1"
+  price: PriceTerm                     // complete price of the negotiated deal (RFQ-7)
+  meteredQuantity?: { quantity: string; unit: string }  // present iff the pinned Listing prices `metered`
+}
+type RfqAcceptBody = {                 // type "accept"
+  rfqBodyVersion: "1"
+  acceptedSequence: number             // positive integer; sequence of the accepted offer or counter
+}
+type RfqRejectBody = {                 // type "reject"
+  rfqBodyVersion: "1"
+  reason: "price" | "quantity" | "listing-terms" | "unspecified"
+}
+type RfqAbortBody = {                  // type "abort"
+  rfqBodyVersion: "1"
+  reason: "withdrawn" | "timeout" | "channel-failure" | "invalid-message" | "unspecified"
+}
+```
+
+These bodies negotiate price and quantity only. The other terms that the Agreement requires come from the pinned Listing as in §8.4.1 step 1. Optional Agreement members keep their own rules in §8.5.
+
+- (RFQ-5) **Message order and checks.** The channel MUST give both members the same sequence order of authenticated messages for this negotiation, including their own sends. It MUST put concurrent sends one after the other. Each member MUST apply RFQ-5 through RFQ-11 only to the settled prefix of that order, in order. A prefix is settled when no further message can precede one in it. Sending an `accept` alone therefore fixes nothing for its sender. The substrate decides how to establish the order. Sequence numbers may skip. A gap alone proves nothing.
+
+  If an authenticated message belongs before one already applied, or a member observes contradictory views of that order, the third condition of §8.3.4 holds. The channel has failed. A member detecting this MUST discard any terms fixed under that order. It MUST NOT sign an Agreement from that state. After a member has recorded closure under RFQ-15, such a message or view no longer changes the result for that member. For that member, §8.3.4 then no longer ends this negotiation.
+
+  An `offer` or `counter` gives terms only when it passes the §8.3.3 envelope check, the body check of RFQ-6, and the price check of RFQ-7. Each member MUST apply them in that order. The body check belongs to `negotiate-rfq`: it changes no envelope result, no historical import, and no other pattern. Before the member that `rfqInitiator` names has sent an authenticated `offer`, no `counter` gives terms, and no `offer` by the other member does. That opening `offer` opens the negotiation even if it gave no terms itself.
+- (RFQ-6) **Closed bodies.** Each body MUST match its type above exactly. A missing, unknown, or wrongly typed member at any depth makes the body invalid. For `offer` and `counter` only, `meteredQuantity` MUST be present if and only if the pinned Listing is `metered`. `price` is a DACS-4 `PriceTerm` with a positive CD-1 `amount`; `quantity` has the MTR-4 form.
+- (RFQ-7) **Complete price.** A receiver MUST read `price` as the complete price of the negotiated deal, as it would stand in `terms.price`. It is never a difference to an earlier turn, a percentage, or a unit price. Together with `meteredQuantity`, it MUST pass §8.5.2 checks 1 and 2 as Agreement terms would. For a metered total, `price.unit` MUST be absent. The unit belongs in `meteredQuantity.unit`.
+- (RFQ-8) **Failed turns and the count.** An authenticated `offer` or `counter` that fails RFQ-5 gives no terms that can be accepted. Its sequence number stays used. The receiver MAY answer it with `counter`, `reject`, or `abort`.
+
+  Until the terms are fixed, every authenticated message counts as one turn toward `maxTurns`, except `reject`, `abort`, and the `accept` that counts. A failed turn, any other `accept`, and a message of a type that this pattern does not use therefore count. The last allowed `offer` or `counter` can still be accepted. One more turn ends the negotiation as `maxTurns` reached. `turnCount` is this count.
+- (RFQ-9) **Accept that counts.** An `accept` counts only when its body is valid and all of these hold:
+  - `acceptedSequence` is the sequence of the most recent authenticated `offer` or `counter` in the channel, even if that turn gave no terms;
+  - the other member sent that turn;
+  - that turn gave terms;
+  - `refs.repliesTo` equals `acceptedSequence` (RFQ-2).
+
+  An `accept` that does not count settles nothing. It is a turn under RFQ-8.
+- (RFQ-10) **Fixed terms.** The first `accept` that counts in the RFQ-5 order fixes the terms. This protection applies only while that order holds. A later `offer`, `counter`, `accept`, or `reject` MUST NOT change them or end the negotiation. The `accept` is not a signed Agreement and commits nobody. Either member MAY still send `abort` until it records closure under RFQ-15.
+- (RFQ-11) **End.** An authenticated `reject` ends the negotiation if the terms are not yet fixed. A member MUST apply an authenticated `abort` in RFQ-5 order even when it crosses another message. It ends the negotiation for that member before RFQ-15 closure, even after an `accept` that counts. After closure it has no effect. An invalid body prevents neither end. The member MUST then record the reason as `unspecified`. The reason is the sender's own statement. It proves nothing and does not decide `errorClass`, fault, or the DACS-5 outcome.
+
+**Agreement exchange.**
+
+- (RFQ-12) **Outside the numbered messages.** The Agreement and its signatures are not channel messages. They use no sequence number, no message type, and no turn. The connection that carries them MUST authenticate the same members and keep the contents from everyone else, at least as well as CH-1 to CH-3 require of the channel. No signature is needed around the Agreement, because the §8.5.1 signatures authenticate it.
+
+  The orchestrator (driving the buyer-side flow) constructs the Agreement. It MUST sign first and send the complete Agreement with its signature. The other side MUST check it under RFQ-13 and verify that signature before it signs the same bytes. It answers with the complete Agreement carrying both signatures. `timeoutSec` applies to the wait for the first signed Agreement after the `accept` that counts, and to the wait for the answer. A miss of either has the same consequence as a missed turn (RFQ-4). Framing and transport stay with the deployment, as §8.3.2 leaves them for the channel.
+- (RFQ-13) **Check before signing.** Before it signs, each side MUST check on its own copy of the Agreement that:
+  - the checks that §8.5.2 puts before check 1 pass, checks 1 to 4 and 7 to 10 pass, and checks 5 and 6 pass provisionally against the current clock;
+  - `terms.price` and `terms.meteredQuantity` equal those of the accepted turn by full canonical value, or are absent where that turn has none;
+  - both parties, `jobId`, and `listingRef` are those of this session;
+  - it agrees to every other member that neither the accepted turn nor the pinned Listing fixes. Examples are `terms.rail` where several are accepted, `terms.deadline`, `additionalTerms`, and the optional disclosures.
+
+  It MUST NOT sign otherwise.
+- (RFQ-14) **Channel link.** If `derivedFromChannel` is present, it MUST be a non-null object of its §8.5 type. Its `subnet` MUST equal the session's SR-4 `channelId` exactly. Its `lastMessageHash` MUST be the CH-8 `message_hash` of the `accept` that counted.
+- (RFQ-15) **Co-signature.** Each side MUST verify a received signature over the unsigned bytes that it checked itself under RFQ-13. The complete Agreement carries exactly one signature of each side. A returned Agreement with other unsigned bytes is another Agreement, not a co-signature. A party that has signed an Agreement for a `jobId` MUST NOT sign another one for that `jobId`. It MAY send the same one again. A party that has not signed decides anew under RFQ-13. If the sides do not agree on the same unsigned bytes after one of them has signed, no Agreement for that `jobId` can complete: the negotiation ends without one, by `abort`, by `timeoutSec`, or under DACS-5 ST-3 or ST-9, and a new attempt needs a new `jobId` (DACS-5 §10.3.1).
+
+  Each member MUST record the trusted agreement closure of §8.3.3 when it has verified and durably saved the complete Agreement. This requires both signatures over the bytes it checked under RFQ-13. The second signer MUST do so before sending its answer. The first signer does so on receipt of a valid answer, provided it completes verification and storage before its RFQ-12 timeout. Neither member can close after its negotiation has ended. A repeat of the same Agreement changes no state or timeout. A late answer cannot reopen the negotiation.
+
+  If the answer is lost or crosses an `abort`, or the other member has failed the channel, one member can have closed while the other has not. Neither signatures nor local closure permit payment without the finalized commitment required by CA-1. DACS-5 ST-3 governs withdrawal from the session.
+
+**Example.** The Listing has `bandCenter` 9.99 USDC and 10 percent on each side, so the band is 8.99 to 10.99. The buyer offers `{ rfqBodyVersion: "1", price: { amount: "8.99", currency: "USDC" } }` as sequence 1. The seller counters with 10.99 as sequence 2. The buyer's `accept` with `acceptedSequence: 2` counts. With `acceptedSequence: 1` it would not, because the counter replaced the offer.
+
+> **Note (non-normative).** A channel can work without a sequencer. Only one member at a time may send an `offer`, `counter`, `accept` or `reject`. It counts its own message once the other member's acknowledgement or reply shows that it arrived. This covers turns only. An `abort` can cross any of them and another `abort`. The substrate still has to give each one place in the order, the same for both members.
+
+> **Note (non-normative).** A reader that skipped an unknown body member would agree to something other than what the sender wrote. The reasons are closed lists because free text could reveal a party's limit. Failed turns and unused message types still count, so nobody can stretch a negotiation with them. A badly formed `reject` or `abort` still ends it, so nobody is kept in a negotiation by a formatting error.
 
 **Substrate:** SR-2 + SR-4.
 
@@ -375,6 +528,8 @@ Exactly one contextDelta key is present on success, and it MUST equal the phase 
 **Procedure.** The orchestrator MUST:
 
 1. **Channels** — establish SR-4 channels between the seller and each bidder.
+   Each pair uses the authenticated agreement under CH-11 to set the
+   acknowledgement duration before opening. This step also applies to §8.4.4.
 2. **Bidder commit phase** (before commitDeadline) — each bidder constructs a bid and a fresh salt (per SE-7) and computes:
 
    `bidHash = sha256("dacs-sealed-bid:v1:" || sha256(canonical_JCS(bid)) || salt)`
@@ -1030,7 +1185,7 @@ For a `pay-alternative` listing, checks 3 and 9 MUST recompute APR-3/APR-4 from 
 
 **Ordering of the `committedAt`-relative checks.** For a newly produced `FinalityCommitmentRecord`, checks 5 and 6 reference the consensus timestamp in its finalized SR-2 receipt (§8.6), which only exists *after* the signed record is submitted. The checks therefore run in two phases:
 
-- **Pre-anchor (§8.6 step 3).** The value-independent checks — currency, price-band, rail, deliverable, pattern, sealed-envelope role direction, and artifact/commit-phase match — gate here. The orchestrator also runs a *provisional* check of the deadline and `notAfter` against the current clock.
+- **Pre-anchor (§8.6 step 3).** The value-independent checks — currency, price-band, rail, deliverable, pattern, sealed-envelope role direction, and artifact/commit-phase match — gate here. Check 10 (claimed replacement) also gates here where applicable. The orchestrator also runs a *provisional* check of the deadline and `notAfter` against the current clock.
 - **Post-finality (authoritative).** Once the finality commitment is finalized, the orchestrator MUST derive `committedAt` from `AnchorReceipt.blockRef.timestamp` and re-evaluate checks 5 and 6. Any consumer/verifier reading that type MUST likewise derive and check the value from the verified receipt; it MUST NOT accept a party- or orchestrator-supplied timestamp as `committedAt`. Historical legacy records follow the CA-8 legacy arm instead.
 
 A finality commitment whose receipt-derived `committedAt`, or a legacy commitment whose CA-8-verified signed `committedAt`, violates either check is invalid.
@@ -1256,7 +1411,16 @@ type AgreementCommitmentRecord = CommitmentRecord | FinalityCommitmentRecord
 - (CA-1) The orchestrator MUST NOT advance to any DACS-4 payment, value release, or irreversible delivery until the listing's declared agreement commitment phase returns `ok: true` with a verified `finalized` `anchorReceipt`. Signatures alone permit commitment submission, not irreversible effects.
 - (CA-2) Commitment records MUST be anchored on the public chain (not in a private channel).
 - (CA-3) Once either commitment-record type is anchored, its canonical record content is immutable for that `jobId`. A re-commitment that changes that content—including an attempt to replace a legacy record with a finality record or vice versa—MUST be rejected. This does not prohibit CORE §5.1 replacement of the **carrying native transaction** when the replacement carries byte-identical canonical record content at the same logical address and the replacement receipt is independently verified.
-- (CA-4) The agreement artifact itself MAY be anchored separately (publicly or privately). For institutional flows, the agreement artifact is typically NOT anchored on the public chain — only its hash is. Parties retain the agreement artifact off-chain (or encrypted-anchored).
+- (CA-4) The agreement artifact itself MAY be anchored separately (publicly or privately). For institutional flows, the agreement artifact is typically NOT anchored on the public chain — only its hash is. Parties retain the agreement artifact off-chain (or encrypted-anchored). For `negotiate-fixed-price` and `negotiate-rfq`:
+  - The phase itself anchors nothing for the agreement. The commitment of §8.6 step 6, written by the following commitment phase, is the only agreement record that negotiation and commitment have to put on the chain.
+  - Negotiation succeeds when the negotiation handler returns `ok: true`. On success, the output MUST carry the `agreementHash` of the signed agreement (§8.6 step 2) in the lowercase-hex form of CORE §B.7.
+  - It MAY also carry `agreementRef`, naming any one separate anchor, but only when the orchestrator has verified that the agreement is Anchored there (CORE §B.2: `included` or stronger). The reference's `contentHash` MUST equal `agreementHash`, so an anchor whose content does not resolve to that hash under DACS-2 §7.5.2, such as ciphertext, is not named.
+  - DACS-5 §10.4.3 requires `agreementRef` in the bundle after a successful commitment. A completed bundle needs the referenced agreement finalized and independently resolvable (CORE §5.1 SR2-9).
+
+  **Example.** The handler returns `ok: true` with only `agreementHash` under `contextDelta["negotiate-fixed-price"]`. After commitment succeeds, the producer anchors the signed agreement separately. It puts the resulting `agreementRef` in the bundle with `contentHash` equal to the original `agreementHash`.
+
+  > **Note (non-normative).** A future rule for encrypted agreements would need to define who may decrypt and how to verify both the stored ciphertext and the recovered signed agreement.
+
 - (CA-5) A commitment handler MUST enforce the exact five-way phase/artifact
   matrix before signature or listing-term interpretation. It MUST reject every
   off-diagonal pair and MUST NOT coerce an artifact by dropping or renaming a
@@ -1331,7 +1495,7 @@ type ChannelTranscript = {
 - "encrypted-anchored-recommended" — orchestrators SHOULD anchor transcripts encrypted to channel members; not required.
 - "encrypted-anchored-required" — orchestrators MUST anchor encrypted transcripts; absence of transcript anchor MUST fail the phase. Recommended for sessions whose counterparty is a regulated entity that may be subject to subpoena.
 
-If all channel members consent, the transcript MAY be encrypted to the member set and anchored via SR-2. The AgreementArtifact.derivedFromChannel.lastMessageHash provides a verifiable hook from the public agreement to the (private) transcript. A future DACS standard (proposed DACS-X dispute) MAY require selective transcript disclosure under signed party agreement or arbitrator order. v0.1 does not specify dispute resolution; parties intending to support dispute SHOULD anchor encrypted transcripts at agreement time so disclosure is technically possible later.
+If all channel members consent, the transcript MAY be encrypted to the member set and anchored via SR-2. The AgreementArtifact.derivedFromChannel.lastMessageHash provides a verifiable hook from the public agreement to the (private) transcript; for an RFQ, RFQ-14 says which message it names. A future DACS standard (proposed DACS-X dispute) MAY require selective transcript disclosure under signed party agreement or arbitrator order. v0.1 does not specify dispute resolution; parties intending to support dispute SHOULD anchor encrypted transcripts at agreement time so disclosure is technically possible later.
 
 ### 8.8 Pattern selection by listing
 
@@ -1359,9 +1523,9 @@ A DACS-1 listing’s pipeline declares which negotiation pattern is used. Each P
 
 | Role | Requirements |
 | --- | --- |
-| Channel implementation | CH-1 through CH-10; current message/signature wire; strict historical import; failure detection |
-| negotiate-fixed-price | §8.4.1 procedure; signature collection; SR-2 anchoring |
-| negotiate-rfq | §8.4.2 procedure; RFQ-1 through RFQ-4; channel turn timeouts |
+| Channel implementation | CH-1 through CH-16; current message/signature wire; strict historical import; failure detection |
+| negotiate-fixed-price | §8.4.1 procedure; signature collection; output per CA-4 |
+| negotiate-rfq | §8.4.2 procedure; RFQ-1 through RFQ-15; closed turn bodies; one turn count; accept bound to the most recent turn; checks before signing; one signed Agreement per `jobId`; channel turn timeouts; output per CA-4 |
 | negotiate-sealed-envelope / negotiate-sealed-envelope-procurement | §8.4.3 procedure; SE-1 through SE-9; deterministic selection; rule-ref content-hash binding; mode-bound role assignment; same-bidder commit authority |
 | complete sealed-envelope phases | §8.4.4 SAC-1 through SAC-12; authenticated current complete set; typed context-bound bidder records; built-in deterministic price selection; reproducible selection receipt; selection-bound agreement |
 | all five agreement commitment phases | CA-1 through CA-10; exact five-way dispatch; artifact-specific signature; identity proof only on the two identity-bound phases; SAC-8 only on the selection-bound phase; finalized receipt; timestamp separation; minor-safe type distinction; legacy-agreement activation gate for pay-bearing pipelines; conformance validation |
@@ -1398,6 +1562,8 @@ is introduced.
 
 **Commitment records.** DACS-3 v0.4 adds `FinalityCommitmentRecord` as a distinct artifact type; it does not mutate the v0.1-v0.3 `CommitmentRecord`. New producers emit only the finality type. New readers retain the legacy validation arm for historical audit, including the `"dacs-commitment:v1:"` signature and the cross-check between its signed `committedAt` and authenticated historical anchor time. Legacy readers encounter `finalityCommitmentVersion` instead of `dacsVersion` and reject the unsupported type before acting, as required by CA-9 and CORE §11.1.2.
 
+**Negotiation output.** In DACS-3 v0.6 the `agreementRef` of a `negotiate-fixed-price` or `negotiate-rfq` output is optional under CA-4, so a reader that required it has to accept its absence. A producer that anchors the agreement separately and returns a matching `agreementRef` stays conformant within the same corrective profile.
+
 **Complete sealed-envelope selection.** DACS-3 v0.6 does not retrofit completeness into the historical `negotiate-sealed-envelope` phase or either earlier agreement type. It adds two negotiation phase kinds, one agreement type, one commitment phase, typed bidder records, and a selection receipt. An older reader rejects the unknown phase/type before action. Historical auctions remain reproducible only to the extent of the records their released semantics supplied and MUST NOT be relabelled SAC-complete. New publishers requiring omission resistance use the complete profile; this is additive new-type refusal, not an optional action-bearing field.
 
 **Identity-bound agreement types.** The two earlier agreement types retain
@@ -1408,11 +1574,19 @@ entry to CORE IBH-1..IBH-6. An older reader refuses those phases and artifacts
 as unsupported; a current reader refuses an old artifact when the caller or
 signed Listing explicitly requires the stronger contract.
 
+**Channel acknowledgement.** `ChannelReceipt` (§8.3.4) is a new artifact type;
+`CanonicalChannelMessage`, its `type` set, and its signature domain are
+unchanged. A timely reply under CH-14 suffices for delivery. Proof of exact
+content requires a receipt under CH-16. A reader that does not know the type
+refuses it as unsupported and leaves the message unacknowledged by it.
+
+**RFQ turn bodies.** DACS-3 v0.6 defines the `negotiate-rfq` message bodies, which had no form before. This is a breaking pre-v1 correction under CORE §11.1.2, inside the boundary that already replaces the channel-message wire. The signed envelope, its domain, and the type set are unchanged, so every reader of the v0.6 CH-7/CH-8 channel-message wire still verifies these messages. An implementation has to write the RFQ-6 forms, because a turn without one gives no terms. It also counts turns under RFQ-8 and exchanges the Agreement under RFQ-12. DACS-5 SPA-2 resolves a message by its envelope and does not apply the body check.
+
 **Institutional RFQ workflows.** A negotiate-rfq run maps to existing bilateral RFQ as a Bloomberg-chat RFQ maps to a Symphony RFQ: same semantic shape, different transport (the SR-4 channel). Existing desks wrap their negotiation logic as a DACS-3 phase without changing it.
 
 **Sealed-bid government procurement.** negotiate-sealed-envelope-procurement covers FAR Part 14's commit-then-reveal with cryptographic commitment (vs physical envelopes); the selection-rule abstraction (lowest-price / first-acceptable / rule-ref) covers FAR's "lowest responsive responsible bidder" and "best value". EU/UK equivalents map similarly.
 
-**Off-chain negotiation systems.** An existing RFQ system / procurement portal / B2B negotiation tool MAY serve as the SR-4 channel provided it satisfies CH-1..CH-10. Its transport remains private to that system, but current DACS messages carried through it use the CH-7/CH-8 wire; the public-chain binding and agreement shape are the other DACS-3 additions.
+**Off-chain negotiation systems.** An existing RFQ system / procurement portal / B2B negotiation tool MAY serve as the SR-4 channel provided it satisfies CH-1..CH-16. Its transport remains private to that system, but current DACS messages carried through it use the CH-7/CH-8 wire; the public-chain binding and agreement shape are the other DACS-3 additions.
 
 **ERC-8183 escrow.** A DACS-3 agreement whose `terms.rail` is an EVM rail MAY reference an ERC-8183 escrow as the settlement vehicle; the DACS-4 rail definition carries the contract address.
 
@@ -1420,7 +1594,7 @@ signed Listing explicitly requires the stronger contract.
 
 ### 8.12 Security considerations
 
-**Channel-operator censorship.** *Threat:* the SR-4 channel operator drops messages, preventing a party from responding within the timeout. *Mitigation:* CH-4 mandates liveness detection. Members observing missed deliveries (no acknowledgement from a quorum) MUST treat the channel as failed. On Demos, Private Negotiation provides per-message acknowledgements; equivalent SR-4 implementations on other substrates SHOULD do the same.
+**Channel-operator censorship.** *Threat:* the SR-4 channel operator drops messages, preventing a party from responding within the timeout. *Mitigation:* CH-4 mandates liveness detection. Members observing missed deliveries (no acknowledgement from a quorum) MUST treat the channel as failed. On Demos, Private Negotiation provides per-message acknowledgements; equivalent SR-4 implementations on other substrates SHOULD do the same. In a channel with two members, §8.3.4 defines what acknowledges a message; a delivery notice from the channel operator alone does not.
 
 **Channel-operator forking.** *Threat:* the channel operator shows different views to different members, creating mutual misunderstanding. *Mitigation:* channel message envelopes carry monotonic sequence numbers and signatures; members SHOULD periodically exchange "current state" attestations and detect forks. SR-4 implementations are expected to provide a tamper-evident message log.
 
@@ -1434,7 +1608,7 @@ signed Listing explicitly requires the stronger contract.
 
 **Sealed-envelope same-bidder commit swapping.** *Threat:* one bidder anchors multiple in-window commitments and waits until reveal time to open whichever committed bid is then more favourable. Different implementations might also choose earliest, latest, or reject-all and derive different winners from the same anchored record set. *Mitigation:* SE-9 makes the earliest SR-2-anchored commit authoritative, uses ascending lowercase-hex `bidHash` as the same-anchor total-order limb, and makes every later same-bidder commit inert. A reveal opening only a later commit is excluded.
 
-**Agreement-listing mismatch.** *Threat:* a signed agreement contains terms outside the listing’s pricing band or with an unaccepted rail. *Mitigation:* validation rules; the declared agreement commitment phase must reject. Both sides also SHOULD validate before signing.
+**Agreement-listing mismatch.** *Threat:* a signed agreement contains terms outside the listing’s pricing band or with an unaccepted rail. *Mitigation:* validation rules; the declared agreement commitment phase must reject. Both sides also SHOULD validate before signing; for an RFQ, RFQ-13 requires it.
 
 **Fresh legacy agreement after payout-binding activation.** *Threat:* an
 orchestrator selects `commit-agreement` for a new pay-bearing session so the
@@ -1457,6 +1631,6 @@ producer dates and an unavailable checkpoint do not authorize the legacy path.
 
 **Orchestrator / publisher reveal manipulation.** *Threat:* each sealed-envelope channel has the exact fixed pairwise membership `{listing publisher, bidder}`. The publisher can read those SR-4 contents. A neutral orchestrator coordinates the session but is not a channel member and cannot read them; it selects from the public bidder-owned SR-2 anchors after the reveal deadline. When the publisher also acts as orchestrator, that party has both channel visibility and selection control and could try to suppress an honest low bid from the candidate list. Public reveal anchors also become visible to every observer as they arrive, although a bidder that sees an earlier reveal cannot change its already committed bid. The `bidHash` commitment prevents changing a bid but does not itself prove complete discovery. *Mitigation:* bidder-owned signed anchors prevent the orchestrator from suppressing the write. For the complete profile, SAC-3/SAC-4 additionally authenticate a current finalized complete prefix result, SAC-5 accounts for every returned record, SAC-6 removes unspecified rule execution, and SAC-7/SAC-8 bind reproducible selection into the co-signed agreement. Omission becomes detectable rather than merely challengeable by an excluded bidder. *Residual:* separating the publisher and orchestrator reduces combined channel-visibility and selection control but does not hide public reveals during the reveal window. Sensitive listings SHOULD use a commit-to-all-then-reveal-to-all discipline. A simultaneous-reveal cryptographic scheme remains a roadmap candidate. The historical §8.4.3 profile lacks SAC completeness and MUST disclose that limitation.
 
-**RFQ session-initiation flooding.** *Threat:* a malicious counterparty repeatedly opens RFQ sessions and sends valueless `counter` turns up to `maxTurns`, forcing the victim's orchestrator to establish an SR-4 channel and process and sign turns at near-zero cost to the attacker. *Mitigation:* RFQ-1..RFQ-4 and `timeoutSec` bound a single session's turn count and per-turn wait, but v0.1 does not standardise a cap on the rate of session initiations per counterparty. Orchestrators SHOULD enforce a per-counterparty session-initiation rate limit (analogous to the per-session ERC-8004 write rate limit of §10.11) and MAY require a DACS-2 verification floor before admitting an RFQ initiator. This is a partial defence: the asymmetry between the attacker's initiation cost and the victim's per-session processing cost is not removed by v0.1.
+**RFQ session-initiation flooding.** *Threat:* a malicious counterparty repeatedly opens RFQ sessions and sends valueless `counter` turns up to `maxTurns`, forcing the victim's orchestrator to establish an SR-4 channel and process and sign turns at near-zero cost to the attacker. *Mitigation:* RFQ-1..RFQ-8 and `timeoutSec` bound a single session's turn count and per-turn wait, but v0.1 does not standardise a cap on the rate of session initiations per counterparty. Orchestrators SHOULD enforce a per-counterparty session-initiation rate limit (analogous to the per-session ERC-8004 write rate limit of §10.11) and MAY require a DACS-2 verification floor before admitting an RFQ initiator. This is a partial defence: the asymmetry between the attacker's initiation cost and the victim's per-session processing cost is not removed by v0.1.
 
 **Sealed-envelope commit-spam.** *Threat:* SE-2 requires every bidder commit to be anchored via SR-2, and SE-1/SE-2 impose no stake and no bidder-eligibility check; an attacker floods an open auction with junk commits, each forcing an SR-2 anchor, inflating the seller's anchoring cost and the §10.4.2 extended-pointer bundle size. *Mitigation:* the optional bidder-stake mechanism noted above (escrowed at commit) makes commit-spam costly, and listings MAY restrict the bidder set or require a DACS-2 verification floor at commit; sellers SHOULD rate-limit commit anchoring per counterparty. This is a partial defence because v0.1 does not standardise stake or a bidder-eligibility check; an open, stakeless auction remains exposed to anchoring-cost amplification.

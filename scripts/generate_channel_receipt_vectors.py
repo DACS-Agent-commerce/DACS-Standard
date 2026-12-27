@@ -195,7 +195,7 @@ def build_vectors() -> list[dict]:
              note="an offer has no effect after a sealed-envelope commit, but it still shows receipt"),
         case("reply-without-replies-to", "fail", offer, failed=("repliesTo",),
              reply=bob_signs(no_refs), answers=True,
-             note="a valid counter answers the offer but names no message"),
+             note="a counter with a valid envelope answers the offer but names no message and gives no terms (RFQ-2)"),
         case("reply-names-another-message", "fail", offer, failed=("repliesTo",),
              reply=bob_signs(bob_message(sequence=4, refs={"repliesTo": 3})),
              note="a reply to message 3 does not acknowledge message 1"),

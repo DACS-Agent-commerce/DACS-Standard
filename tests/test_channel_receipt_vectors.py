@@ -221,7 +221,7 @@ class WaitingMember:
         return result
 
     def is_answered_by(self, item):
-        """RFQ step 3: the other member answers with counter, accept or reject."""
+        """RFQ-2: in these cases a counter answers the offer even if it gives no terms."""
 
         return (
             self.read(item) == "pass"

@@ -3,7 +3,7 @@
   "spec": "DACS-3 §8.3.4 + CORE §B.7 (acknowledgement in a two-member channel)",
   "decisionModel": "§7.5.1 four-value result; only pass acknowledges sentMessage; failedChecks names every check that decided the result",
   "count": 54,
-  "hash": "0f12722877be7d1121a6f3161b0fb09fa479ba9e1e8a825b2be2bf15ccdaec86",
+  "hash": "8daf0053bbcefaffb06a694821e7b8371ede1fffbd0ffaab4af993f1aad885ec",
   "vectors": [
     {
       "name": "reply-acknowledges",
@@ -108,7 +108,7 @@
       "failedChecks": [
         "repliesTo"
       ],
-      "note": "a valid counter answers the offer but names no message",
+      "note": "a counter with a valid envelope answers the offer but names no message and gives no terms (RFQ-2)",
       "members": [
         "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
         "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693"

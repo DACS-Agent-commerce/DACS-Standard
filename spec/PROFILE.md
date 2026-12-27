@@ -159,6 +159,17 @@ name or an older pin without this correction is insufficient. See the
 [reference-validator migration guide](../docs/pr333-reference-validator-migration.md)
 for the separate current and archival helper contracts and migration limits.
 
+This tuple also carries the **breaking pre-v1 correction** to the CF-1 string
+repertoire, affecting CORE v0.3 and, through X402-2, DACS-4 v0.8 under CORE
+§11.1.2. The changed behaviour is CF-1 canonicalisation (CORE §B.2): a string
+value containing a code point unassigned in Unicode 15.0.0 was accepted and is
+now refused with `UNASSIGNED-CODE-POINT`, so the document has no current
+canonical bytes, content hash, or signature authority. Older documents containing
+such values remain eligible only for the explicitly selected archival path of
+§11.1.2 condition 4. The tuple above, artifact shapes, and signature domains are
+unchanged. All participants must authenticate the same exact release pin before
+live use; an older pin without this correction is insufficient.
+
 CORE v0.3 also specifies registry-bootstrap v1 as an independently testable
 SR-2 registry-discovery and chain-validation capability. This candidate does
 **not** activate its descriptor hash in the existing `SessionContext`, Vet or

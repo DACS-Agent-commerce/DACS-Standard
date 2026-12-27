@@ -25,6 +25,7 @@ NATIVE_METHODS = {
     "domain-tls-control",
     "self-signed",
     "demos-gcr-domain",
+    "acdc-vlei",
 }
 
 
@@ -132,6 +133,7 @@ class RecipeParserApplicabilityVectorTests(unittest.TestCase):
                 "domain-tls-control",
                 "self-signed",
                 "demos-gcr-domain",
+                "acdc-vlei",
             },
         )
 

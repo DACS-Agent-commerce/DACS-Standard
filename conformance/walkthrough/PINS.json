@@ -1,6 +1,6 @@
 {
   "manifestSha256": "3bbe0f7cb388f397b34df372fd3d1b35c3d6e6e9a63ac46dcfc429d9013c5b39",
-  "profileSha256": "cbde504994d38cf7ecc78e154dcbe32c84d9bd20834d345b2ea7b50f60f61aae",
+  "profileSha256": "fe76637afe837e9d4ff7b659085476f2189bf03b623629afb93af68fcd7a7c2b",
   "settlementUniquenessVectorSha256": "22603d6eaf9181d9ee19aec672372a2675a02a5a1a154db0cb94b27ae8ab0858",
-  "traceSha256": "39f6c96210e82b9a21dbae05a40c9d86a9f651b25688d712acfcfff58bf32969"
+  "traceSha256": "ad251079a4c462599d052bbd4f804dfb0eab825cbb4ad1d1286623e5498b8852"
 }

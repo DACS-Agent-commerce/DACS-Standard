@@ -8,8 +8,7 @@
     "referenceShapePatch": "DACS-Standard #308: upstream f32684f generator with AgreementParty.vetRecordRef upgraded to DACS-2 §7.5.2 AttestationRef; agreement signatures re-emitted from the generator's published test JWKs and canonicalized to CORE SIG-6 unpadded Base64URL"
   },
   "gaps": [
-    "#231 PB conformance row and vectors",
-    "#236 PayeeBoundAgreementDocument redesign compatibility matrix"
+    "#410 PB vector coverage follow-up"
   ],
   "decisionModel": "artifact gate plus pre-pay destination gate. Agreement artifact gate order is discriminator, reader support, legacy payoutBindings ban, commit phase, signatures, then payee-bound payout coverage. Artifact failures are permanent pre-Settle failures; payout coverage precedence is omitted field, duplicate key, wrong pay-phase rail, non-pay tuple, then missing expected tuple; PB destination mismatch is counterparty; applicable-but-unresolvable tier 2 pauses as substrate with mustNotUseTier3; resolver errors remain error; valid legacy AgreementDocument carries no PB claim.",
   "publicKeys": {

@@ -798,7 +798,7 @@ The v0.1 set of identity schemes (DACS-1), verification methods (DACS-2), negoti
 
 ### B.7 Universal signature scheme — domain-separated signing
 
-Every signature in DACS — across DACS-1 (listings, revocations), DACS-2 (VerifyResults, composite records, recipes), DACS-3 (channel messages, agreements, commitments), DACS-4 (settlement evidence, payload attestations, amendments, rails, entitlements), and DACS-5 (bundles, participation admissions, ratings) — MUST be computed over a domain-separated payload. The domain separator prevents cross-protocol signature replay: a signature produced under one artifact kind MUST NOT validate as a signature under any other artifact kind, even when the underlying hash bytes coincide.
+Every signature in DACS — across DACS-1 (listings, revocations), DACS-2 (VerifyResults, composite records, recipes), DACS-3 (channel messages, channel receipts, agreements, commitments), DACS-4 (settlement evidence, payload attestations, amendments, rails, entitlements), and DACS-5 (bundles, participation admissions, ratings) — MUST be computed over a domain-separated payload. The domain separator prevents cross-protocol signature replay: a signature produced under one artifact kind MUST NOT validate as a signature under any other artifact kind, even when the underlying hash bytes coincide.
 The canonical payload to be signed is:
 
 ```
@@ -825,6 +825,7 @@ The v0.x registry of domain separators at this revision is closed:
 | DACS-2 composite verification record | "dacs-composite:v1:" | §7.7 |
 | DACS-2 recipe | "dacs-recipe:v1:" | §7.4 |
 | DACS-3 canonical channel message | "dacs-canonical-channel-message:v1:" | §8.3.3 |
+| DACS-3 channel receipt | "dacs-channel-receipt:v1:" | §8.3.4 |
 | DACS-3 agreement | "dacs-agreement:v1:" | §8.5 |
 | DACS-3 payee-bound agreement | "dacs-payee-bound-agreement:v1:" | §8.5 |
 | DACS-3 complete sealed-auction record | "dacs-sealed-auction-record:v1:" | §8.4.4 |

@@ -119,6 +119,58 @@
         }
       ]
     },
+    "per-call": {
+      "jobId": "01KTY8ZJ00CW7KSECW3FS6PQ0C",
+      "channelId": "channel-349",
+      "listingRef": {
+        "listingId": "rfq-per-call",
+        "version": 1,
+        "contentHash": "c8e534668dfd023d3b3a1108e6fd42b30bf8717538ea6325bb55b9e42e5bfdde"
+      },
+      "commitmentPhase": "commit-agreement",
+      "pricing": {
+        "kind": "negotiable",
+        "bandCenter": {
+          "amount": "9.99",
+          "currency": "USDC",
+          "unit": "per-call"
+        },
+        "minPct": 10,
+        "maxPct": 10
+      },
+      "maxTurns": 6,
+      "rfqInitiator": "buyer",
+      "members": [
+        {
+          "role": "buyer",
+          "primaryClaim": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "algorithm": "ed25519",
+          "publicKey": "e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "bundleHash": "fbe33b8d2608c3f8da14cd938b9cbcffdc708c8534a49b11713fafd88b651d99",
+          "vetRecordRef": {
+            "anchor": {
+              "kind": "storage-program",
+              "locator": "stor-rfq-buyer-vet"
+            },
+            "contentHash": "11de8f674180a7905c606d0b49963a308f6661e800078a355289d5df0559b8a1"
+          }
+        },
+        {
+          "role": "seller",
+          "primaryClaim": "key:ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "algorithm": "ed25519",
+          "publicKey": "ea0c2afe8504c5500e1c28d05d4a2f214c076c8fc2c0db3225d13d1c1513d693",
+          "bundleHash": "c73cdcd83410235fb02bd50fc08249adc36994c7e1bc960c0cf63979fd2c8d67",
+          "vetRecordRef": {
+            "anchor": {
+              "kind": "storage-program",
+              "locator": "stor-rfq-seller-vet"
+            },
+            "contentHash": "02316d1d0d9af6c122fb16f118032615efd92e553e0bfdaf7d47132e193a47f1"
+          }
+        }
+      ]
+    },
     "two-turns": {
       "jobId": "01KTY8ZJ00CW7KSECW3FS6PQ0A",
       "channelId": "channel-349",
@@ -273,8 +325,8 @@
       ]
     }
   },
-  "count": 103,
-  "hash": "32086a172796c38d1839e0951c9b37e59e750be278c10f694673cd7c035a7ded",
+  "count": 108,
+  "hash": "f90980abaa7e0285324c4608be10a290377ec90730175848a80925e832bee8d6",
   "vectors": [
     {
       "name": "negotiable-both-band-ends-then-accept",
@@ -375,6 +427,222 @@
             }
           },
           "acceptMessageHash": "3a6e1be28d1d0f4825e469b3947d0e8d6054ebbe6d5774661e7b12ec41614f8d"
+        }
+      }
+    },
+    {
+      "name": "negotiable-units-match",
+      "surface": "negotiation",
+      "expected": "accept",
+      "note": "both prices are per call",
+      "session": "per-call",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "9.99",
+              "currency": "USDC",
+              "unit": "per-call"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "dKH_YIjP_AQL51NNcTYahJBvNH5bzjWWuU8IcZjSIfLT9556yhAAbaAluLMrJzi61uM32P3NNriLgnuNtuHVCw"
+          }
+        }
+      ],
+      "want": {
+        "turns": [
+          {
+            "effect": "gives-terms",
+            "rule": "RFQ-5"
+          }
+        ],
+        "final": {
+          "state": "open",
+          "turnCount": 1
+        }
+      }
+    },
+    {
+      "name": "negotiable-units-absent",
+      "surface": "negotiation",
+      "expected": "accept",
+      "note": "neither price has a unit",
+      "session": "negotiable",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "9.99",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "zL78PKXFQ1PUMfOCVaqYC1Z8ahmPnKjN_5a-XMda5aKy1NSvnz4lrpeOUG7eReyag8FQCbVQzMCXh5PCF_-yCg"
+          }
+        }
+      ],
+      "want": {
+        "turns": [
+          {
+            "effect": "gives-terms",
+            "rule": "RFQ-5"
+          }
+        ],
+        "final": {
+          "state": "open",
+          "turnCount": 1
+        }
+      }
+    },
+    {
+      "name": "negotiable-units-differ",
+      "surface": "negotiation",
+      "expected": "reject",
+      "note": "per job is not per call",
+      "session": "per-call",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "9.99",
+              "currency": "USDC",
+              "unit": "per-job"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "vJpQJVOowLJ_fLw_fbdTWHlWg2AF8COMlCuC4WC8KRPzhK-pX6ays1Y6CGIOQvfy2FybXMEjuSSkRvNEDf0LBg"
+          }
+        }
+      ],
+      "want": {
+        "turns": [
+          {
+            "effect": "none",
+            "rule": "RFQ-7",
+            "detail": "negotiable-unit-mismatch"
+          }
+        ],
+        "final": {
+          "state": "open",
+          "turnCount": 1
+        }
+      }
+    },
+    {
+      "name": "negotiable-unit-missing",
+      "surface": "negotiation",
+      "expected": "reject",
+      "note": "only the band center has a unit",
+      "session": "per-call",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "9.99",
+              "currency": "USDC"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "zL78PKXFQ1PUMfOCVaqYC1Z8ahmPnKjN_5a-XMda5aKy1NSvnz4lrpeOUG7eReyag8FQCbVQzMCXh5PCF_-yCg"
+          }
+        }
+      ],
+      "want": {
+        "turns": [
+          {
+            "effect": "none",
+            "rule": "RFQ-7",
+            "detail": "negotiable-unit-mismatch"
+          }
+        ],
+        "final": {
+          "state": "open",
+          "turnCount": 1
+        }
+      }
+    },
+    {
+      "name": "negotiable-unit-added",
+      "surface": "negotiation",
+      "expected": "reject",
+      "note": "only the offer has a unit",
+      "session": "negotiable",
+      "messages": [
+        {
+          "canonicalChannelMessageVersion": "1",
+          "channelId": "channel-349",
+          "sequence": 1,
+          "sender": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+          "sentAt": 1900000000001,
+          "type": "offer",
+          "body": {
+            "rfqBodyVersion": "1",
+            "price": {
+              "amount": "9.99",
+              "currency": "USDC",
+              "unit": "per-call"
+            }
+          },
+          "signature": {
+            "signatureVersion": "1",
+            "signer": "key:e70a5bcf97758337d7191df8e32ddd310933ce077937e36723b8b3be4dd69f57",
+            "algorithm": "ed25519",
+            "value": "dKH_YIjP_AQL51NNcTYahJBvNH5bzjWWuU8IcZjSIfLT9556yhAAbaAluLMrJzi61uM32P3NNriLgnuNtuHVCw"
+          }
+        }
+      ],
+      "want": {
+        "turns": [
+          {
+            "effect": "none",
+            "rule": "RFQ-7",
+            "detail": "negotiable-unit-mismatch"
+          }
+        ],
+        "final": {
+          "state": "open",
+          "turnCount": 1
         }
       }
     },

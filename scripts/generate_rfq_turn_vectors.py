@@ -99,6 +99,10 @@ SESSIONS = {
         "minTotal": {"amount": "5", "currency": "USDC"},
     }),
 }
+SESSIONS["per-call"] = session("per-call", "01KTY8ZJ00CW7KSECW3FS6PQ0C", {
+    **SESSIONS["negotiable"]["pricing"],
+    "bandCenter": {"amount": "9.99", "currency": "USDC", "unit": "per-call"},
+})
 SESSIONS["two-turns"] = {**SESSIONS["negotiable"], "maxTurns": 2}
 SESSIONS["seller-opens"] = {**SESSIONS["negotiable"], "rfqInitiator": "seller"}
 SESSIONS["payee-bound"] = {
@@ -205,6 +209,10 @@ def negotiation_vectors() -> list[dict]:
     qualified["price"]["unit"] = "per-call"
     unit = price("9.5")
     unit["price"]["unit"] = 1
+    per_call = price("9.99")
+    per_call["price"]["unit"] = "per-call"
+    per_job = price("9.99")
+    per_job["price"]["unit"] = "per-job"
     nested = price("9.5")
     nested["price"]["discount"] = "1"
 
@@ -213,6 +221,18 @@ def negotiation_vectors() -> list[dict]:
             "negotiable-both-band-ends-then-accept",
             "8.99 and 10.99 are the inclusive rounded band ends; the accept names the counter",
             agreed, agreed_turns, **done),
+        negotiation(
+            "negotiable-units-match", "both prices are per call",
+            [turn(1, "buyer", "offer", per_call)], [TERMS], counted=1, kind="per-call"),
+        negotiation(
+            "negotiable-units-absent", "neither price has a unit",
+            [turn(1, "buyer", "offer", price("9.99"))], [TERMS], counted=1),
+        refused("negotiable-units-differ", "per job is not per call",
+                per_job, "RFQ-7", "negotiable-unit-mismatch", "per-call"),
+        refused("negotiable-unit-missing", "only the band center has a unit",
+                price("9.99"), "RFQ-7", "negotiable-unit-mismatch", "per-call"),
+        refused("negotiable-unit-added", "only the offer has a unit",
+                per_call, "RFQ-7", "negotiable-unit-mismatch"),
         negotiation(
             "metered-exact-totals-then-accept",
             "100 units give 25; 10 units give 2.5, so minTotal 5 applies",

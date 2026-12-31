@@ -235,6 +235,8 @@ def price_failure(pricing: dict, terms: dict) -> str | None:
     reference = pricing["bandCenter"] if kind == "negotiable" else pricing["unitPrice"]
     if terms["price"]["currency"] != reference["currency"]:
         return "currency-mismatch"
+    if kind == "negotiable" and terms["price"].get("unit") != reference.get("unit"):
+        return "negotiable-unit-mismatch"
     amount = Fraction(terms["price"]["amount"])
     if kind == "negotiable":
         lower, upper = band(pricing)

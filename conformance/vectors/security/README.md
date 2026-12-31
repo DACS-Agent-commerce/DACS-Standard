@@ -92,7 +92,7 @@ promotion path — is specified in [CROSS-RUN.md](CROSS-RUN.md).
 | [`reputation-settlement-semantics-v0.4.json`](reputation-settlement-semantics-v0.4.json) | DACS-5 v0.4 §10.5.1 RSV-1..RSV-4; settlement-verified types; consumes existing DACS-4 rules | 24 | `accept` / `indeterminate` / `reject` |
 | [`revocation-binding-v0.3.json`](revocation-binding-v0.3.json) | DACS-1 v0.3 §6.3.4 RB-1..RB-6 historical revocation-marker discovery and fail-closed resolution | 14 | `fail` / `indeterminate` / `pass` |
 | [`revocation-state-completeness-v0.8.json`](revocation-state-completeness-v0.8.json) | DACS-1 v0.8 §6.3.4 RSC-1..RSC-10 authoritative revocation completeness | 118 | `fail` / `indeterminate` / `pass` |
-| [`rfq-turn-bodies-v0.6.json`](rfq-turn-bodies-v0.6.json) | DACS-3 §8.4.2 RFQ-5..RFQ-15 | 103 | `accept` / `reject` |
+| [`rfq-turn-bodies-v0.6.json`](rfq-turn-bodies-v0.6.json) | DACS-3 §8.4.2 RFQ-5..RFQ-15 | 108 | `accept` / `reject` |
 | [`sb2-collision-authority-v0.8.json`](sb2-collision-authority-v0.8.json) | DACS-4 §9.5.8 SB-2 authenticated collision authority | 32 | `error` / `fail` / `indeterminate` / `pass` |
 | [`sb2-settlement-uniqueness-v0.1.json`](sb2-settlement-uniqueness-v0.1.json) | Historical DACS v0.1 §9.5.8 (SB-2); SB-1 key only | 20 | `error` / `fail` / `indeterminate` / `pass` |
 | [`sb3-binding-required-v0.8.json`](sb3-binding-required-v0.8.json) | DACS-4 §9.5.8 SB-3 required-binding four-value gate | 22 | `error` / `fail` / `indeterminate` / `pass` |
@@ -1836,7 +1836,7 @@ current, mixed, and frozen historical verdict with
 
 ### `rfq-turn-bodies-v0.6.json` — §8.4.2 RFQ-5..RFQ-15
 
-103 deterministic cases cover bilateral `negotiate-rfq`. Messages carry real CH-7/CH-8
+108 deterministic cases cover bilateral `negotiate-rfq`. Messages carry real CH-7/CH-8
 signatures and Agreements real §8.5.1 signatures, with the fixture keys of the
 canonical channel-message set.
 
@@ -1845,7 +1845,7 @@ canonical channel-message set.
 commitment phase, `maxTurns`, `rfqInitiator`, the two members, and the session's
 `jobId` and `listingRef`. A vector has one of four forms, named by `surface`:
 
-- `negotiation` (56) — a settled list of `messages`. `want.turns` gives one outcome
+- `negotiation` (61) — a settled list of `messages`. `want.turns` gives one outcome
   per message: `gives-terms`, `accepts`, `ends`, or `none`, with the deciding
   rule. `want.final` gives the state at the end, the accepted terms, the CH-8
   hash of the accept that counted, and the RFQ-8 `turnCount`.

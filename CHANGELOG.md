@@ -13,6 +13,12 @@ The format used per release:
 
 ## [Unreleased]
 
+### Fixed — negotiable price units (DACS-3 §8.5.2, #476)
+
+- Before comparing amounts in any negotiation pattern that uses the price band,
+  require `terms.price.unit` and `bandCenter.unit` to match exactly or both be
+  absent. Fixed prices and metered totals are unchanged.
+
 ### Added — `acdc-vlei` method for vLEI credentials (DACS-2 v0.6 §7.3.12, §7.4.1–§7.4.3, §7.7.1; DACS-1 v0.8 §6.3.2, §6.3.3; CORE v0.3 §B.7)
 
 - **AVL-1..AVL-16** — a method-native check of a Legal Entity vLEI credential and
